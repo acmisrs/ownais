@@ -26,6 +26,7 @@ apps/<app-id>/
     contract-gaps.md
     adr/ADR-nnnn-<slug>.md
     specs/                  architecture and module specifications
+    reports/YYYY-MM-DD-<slug>.md  plans for upcoming updates (panel section "Informes")
 ```
 
 Shared Ownais conventions live once in `docs/` and are referenced, never copied, by applications.
@@ -54,6 +55,7 @@ Each row: purpose, format, owner and required sections. "Integrator" is the agen
 | Phase | Gate between groups of tasks | `plan/phases.json` | integrator | Objective, Dependencies, Completion criteria |
 | Agent coordination | Roles, ownership, protocol | `docs/coordination.md` (shared) | integrator | Shared for all apps |
 | Progress log | What happened in each session | `logs/<agent>.json` ([template](templates/agent-log.md)) | each agent | Session fields of the planning model |
+| Update plan (report) | Planning of an upcoming update or version, written for the owner in Spanish; never a status report | `docs/reports/YYYY-MM-DD-<slug>.md`, shown in the panel section «Informes» | integrator, approved by owner | Objetivo, Alcance, Fases y tareas propuestas, Decisiones que necesita el propietario, Riesgos |
 | Handoff | What the next session needs | last field of each session and end of each answer ([template](templates/handoff.md)) | each agent | Hecho, Pendiente, Bloqueos, Decisiones, Siguiente paso |
 
 ## 4. Naming and stable identifiers

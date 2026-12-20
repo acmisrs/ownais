@@ -19,7 +19,6 @@ const SECCIONES = [
   { id: "orden", nombre: "Orden de envío", icono: "➜" },
   { id: "checklist", nombre: "Checklist", icono: "☑" },
   { id: "progreso", nombre: "Progreso", icono: "▲" },
-  { id: "prompts", nombre: "Prompts", icono: "✎" },
   { id: "informes", nombre: "Informes", icono: "✦" },
   { id: "arquitectura", nombre: "Arquitectura", icono: "◇" },
   { id: "agentes", nombre: "Agentes", icono: "●" },
@@ -276,8 +275,8 @@ function documento(id) {
 
 function seccionDeDocumento(doc) {
   if (!doc.application) return "normas";
-  if (doc.section === "adr") return "arquitectura";
-  return "informes";
+  if (doc.section === "reports") return "informes";
+  return "arquitectura";
 }
 
 function tituloPlano(texto) {
@@ -304,9 +303,18 @@ function enlace(texto, seccion, elemento, titulo) {
   return boton;
 }
 
+function destinoPrompt(id) {
+  const item = prompt(id);
+  return item ? `${item.phase}@prompt-${id}` : null;
+}
+
+function irAPrompt(id) {
+  ir("plan", destinoPrompt(id));
+}
+
 function enlacePrompt(id) {
   const item = prompt(id);
-  return enlace(corto(id), "prompts", id, item ? item.titleEs : null);
+  return enlace(corto(id), "plan", destinoPrompt(id), item ? item.titleEs : null);
 }
 
 function enlaceTarea(id) {
@@ -370,8 +378,19 @@ function chipsTareas(ids) {
   return caja;
 }
 
+function listaRutas(titulo, rutas, vacio) {
+  const caja = nodo("div");
+  caja.append(nodo("strong", null, titulo));
+  const lista = nodo("ul");
+  for (const ruta of rutas) lista.append(enriquecido("li", null, `\`${ruta}\``));
+  if (!rutas.length) lista.append(nodo("li", "tenue", vacio));
+  caja.append(lista);
+  return caja;
+}
+
 function tarjetaPrompt(item) {
   const tarjeta = nodo("article", "tarjeta");
+  tarjeta.id = `prompt-${item.id}`;
   const arriba = nodo("div", "tarjeta-arriba");
   arriba.append(chipAgente(item.agent), chipEstado(item.status), chip(ROLES[item.role] ?? item.role, ""));
   arriba.append(nodo("strong", null, `${corto(item.id)} · ${item.titleEs}`));
@@ -400,6 +419,11 @@ function tarjetaPrompt(item) {
   const plegable = nodo("details", "prompt");
   plegable.append(nodo("summary", null, `Ver prompt (${Math.max(1, Math.round(item.text.length / 1000))} mil caracteres, en inglés)`), nodo("pre", null, item.text));
   acciones.append(plegable);
+  const archivos = nodo("details", "prompt");
+  archivos.append(nodo("summary", null, "Archivos y comprobaciones"));
+  archivos.append(listaRutas("Puede modificar", item.owns, "—"), listaRutas("No puede tocar", item.forbids, "Nada explícito; el resto es de solo lectura."), listaRutas("Comprobaciones", item.checks, "—"));
+  archivos.append(enriquecido("p", "tenue", `Fuente: \`${item.source}\``));
+  acciones.append(archivos);
   tarjeta.append(acciones);
   return tarjeta;
 }
@@ -563,21 +587,14 @@ function elementosDe(seccion) {
       ["bloqueos", "Bloqueos", chip(String(bloqueadas), bloqueadas ? "estado-blocked" : "")],
     ].map(([clave, titulo, extra]) => ({ clave, fila: () => filaLista(clave, titulo, null, extra) }));
   }
-  if (seccion === "prompts") {
-    const lista = [];
-    for (const item of actual.phases.filter((f) => f.prompts.length)) {
-      lista.push({ titulo: item.name });
-      for (const [grupo, prompts] of gruposDeFase(item)) {
-        for (const p of prompts) lista.push({ clave: p.id, fila: () => filaLista(p.id, `${corto(p.id)} · ${p.titleEs}`, `${etiquetaAgente(p.agent)} · Grupo ${numeroGrupo(grupo)}`, chipEstado(p.status), colorAgente(p.agent)) });
-      }
-    }
-    return lista;
-  }
   if (seccion === "informes" || seccion === "arquitectura" || seccion === "normas") {
     const propios = documentos().filter((doc) => seccionDeDocumento(doc) === seccion && (!doc.application || doc.application === actual.id));
     const lista = [];
     if (seccion === "arquitectura") lista.push({ clave: "decisiones", fila: () => filaLista("decisiones", "Decisiones registradas", `${datos.plan.decisions.filter(deApp).length} decisiones`, null) });
-    const titulos = { general: seccion === "normas" ? "Normas" : "Producto y plan", specs: "Especificaciones", adr: "Decisiones de arquitectura (ADR)", templates: "Plantillas" };
+    const titulos = { general: seccion === "normas" ? "Normas" : "Producto y plan", specs: "Especificaciones", adr: "Decisiones de arquitectura (ADR)", templates: "Plantillas", reports: "Próximas actualizaciones" };
+    const orden = { general: 0, specs: 1, adr: 2, templates: 3, reports: 4 };
+    if (seccion === "informes") propios.sort((a, b) => b.path.localeCompare(a.path));
+    else propios.sort((a, b) => (orden[a.section] ?? 9) - (orden[b.section] ?? 9));
     let anterior = null;
     for (const doc of propios) {
       if (doc.section !== anterior) {
@@ -614,10 +631,6 @@ function porDefecto(elementos) {
   if (estado.seccion === "plan") {
     const activa = app().phases.find((item) => item.status === "active");
     if (activa) return activa.id;
-  }
-  if (estado.seccion === "prompts") {
-    const siguiente = app().prompts.find((item) => item.status !== "done");
-    if (siguiente) return siguiente.id;
   }
   return elementos.find((e) => e.clave)?.clave ?? null;
 }
@@ -702,7 +715,7 @@ function detalleOrden() {
       for (const p of prompts) {
         const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${etiquetaAgente(p.agent)} · ${p.titleEs}`);
         boton.type = "button";
-        boton.addEventListener("click", () => ir("prompts", p.id));
+        boton.addEventListener("click", () => irAPrompt(p.id));
         ola.append(boton);
       }
       bloque.append(ola);
@@ -864,40 +877,11 @@ function detalleEstadisticas() {
   return zona;
 }
 
-function detallePrompt(item) {
+function detalleInformesVacio() {
   const zona = document.createDocumentFragment();
-  zona.append(cabeceraDetalle(`${corto(item.id)} · ${item.titleEs}`, item.title));
-  const datosPrompt = nodo("p", "tenue");
-  datosPrompt.append(enlace(fase(item.phase)?.name ?? item.phase, "plan", item.phase), ` · Grupo ${numeroGrupo(item.group)} · ${item.source}`);
-  zona.append(datosPrompt);
-  zona.append(tarjetaPrompt(item));
-  const archivos = seccionGrupo("Propiedad de archivos");
-  const rejilla = nodo("div", "rejilla");
-  const propios = nodo("div", "tarjeta");
-  propios.append(nodo("strong", null, "Puede modificar"));
-  const listaPropios = nodo("ul");
-  for (const ruta of item.owns) listaPropios.append(enriquecido("li", null, `\`${ruta}\``));
-  propios.append(listaPropios);
-  const prohibidos = nodo("div", "tarjeta");
-  prohibidos.append(nodo("strong", null, "No puede tocar"));
-  const listaProhibidos = nodo("ul");
-  for (const ruta of item.forbids) listaProhibidos.append(enriquecido("li", null, `\`${ruta}\``));
-  if (!item.forbids.length) listaProhibidos.append(nodo("li", "tenue", "Nada explícito; el resto es de solo lectura."));
-  prohibidos.append(listaProhibidos);
-  rejilla.append(propios, prohibidos);
-  archivos.append(rejilla);
-  zona.append(archivos);
-  if (item.checks.length) {
-    const comprobaciones = seccionGrupo("Comprobaciones");
-    for (const orden of item.checks) comprobaciones.append(enriquecido("div", "linea", `\`${orden}\``));
-    zona.append(comprobaciones);
-  }
-  const tareas = seccionGrupo("Tareas");
-  for (const id of item.tasks) {
-    const t = tarea(id);
-    if (t) tareas.append(filaTarea(t));
-  }
-  zona.append(tareas);
+  zona.append(cabeceraDetalle("Informes", `Planificación de las próximas actualizaciones de ${app().name}.`));
+  zona.append(nodo("p", "nota", "Todavía no hay informes."));
+  zona.append(enriquecido("p", "nota", `Cada informe es un documento \`apps/${app().id}/docs/reports/AAAA-MM-DD-nombre.md\` del repositorio de Ownais con un título \`# \` y aparece aquí al publicar el panel.`));
   return zona;
 }
 
@@ -956,7 +940,7 @@ function detalleAgente(item) {
     for (const p of prompts) {
       const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${p.titleEs}`);
       boton.type = "button";
-      boton.addEventListener("click", () => ir("prompts", p.id));
+      boton.addEventListener("click", () => irAPrompt(p.id));
       caja.append(boton);
     }
     bloque.append(caja);
@@ -1230,11 +1214,9 @@ function pintarDetalle() {
     if (item) contenido = detalleModulo(item, ancla);
   } else if (estado.seccion === "progreso") {
     if (clave) contenido = detalleProgreso(clave);
-  } else if (estado.seccion === "prompts") {
-    const item = prompt(clave);
-    if (item) contenido = detallePrompt(item);
   } else if (estado.seccion === "informes" || estado.seccion === "arquitectura" || estado.seccion === "normas") {
     if (clave === "decisiones") contenido = detalleDecisiones();
+    else if (!clave && estado.seccion === "informes") contenido = detalleInformesVacio();
     else {
       const doc = documento(clave);
       if (doc) contenido = detalleDocumento(doc);
@@ -1253,8 +1235,11 @@ function pintarDetalle() {
   columna.replaceChildren(contenido ?? nodo("p", "nota", "Elige un elemento de la lista."));
   columna.scrollTop = 0;
   if (ancla) {
-    const destino = document.getElementById(`tarea-${ancla}`) ?? document.getElementById(`h-${ancla}`);
-    if (destino) requestAnimationFrame(() => destino.scrollIntoView({ block: "start" }));
+    const destino = document.getElementById(ancla) ?? document.getElementById(`tarea-${ancla}`) ?? document.getElementById(`h-${ancla}`);
+    if (destino) {
+      destino.classList.add("resaltada");
+      requestAnimationFrame(() => destino.scrollIntoView({ block: "start" }));
+    }
   }
 }
 
