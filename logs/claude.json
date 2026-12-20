@@ -201,6 +201,178 @@
    ],
    "summary": "He creado la norma de documentación de Ownais, el modelo de planificación versionado, el generador determinista con pruebas y el plan completo de Picnais (fases, tareas, prompts y ADR). El panel se genera en build/panel y está listo para publicarse en Masific mediante un pull request.",
    "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, fusionar el pull request https://github.com/acmisrs/masific/pull/2 tras la aprobación de acmis y confirmar el panel en masific.com/admin#ownais/plan.\nBloqueos: ninguno; X-001 resuelto.\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
+  },
+  {
+   "id": "claude-2026-12-20-2",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "PCN-P02",
+   "tasks": [
+    "PCN-FND-05",
+    "PCN-FND-06"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-FND-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:45:00+01:00"
+    },
+    {
+     "task": "PCN-FND-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:56:00+01:00"
+    },
+    {
+     "task": "PCN-FND-05",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:57:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter ArchitectureDependencyTests",
+       "result": "packageManifestEnforcesExactArchitectureDependencyGraph() passed: all 12 targets (Domain, RenderContracts, ProfileSchema, ProfileStore, AssetIO, DocumentState, CPUReference, FixtureKit, MetalKernels, MetalRenderer, Lifecycle, AppKitUI) match the exact architecture graph and AppHost excludes CPUReference and FixtureKit"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "swift build --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors && swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+       "result": "Build complete and all 22 tests across 14 test suites passed with Swift 6 language mode, complete strict concurrency and MemberImportVisibility enabled and zero compiler warnings"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "scratch branch scratch/forbidden-import-test adding import AppKit to Domain/DomainModule.swift and import Metal to RenderContracts/RenderContractsModule.swift; swift test --package-path Packages/PicnaisKit --filter ArchitectureDependencyTests",
+       "result": "Failed as expected (exit 1): domainAndRenderContractsNeverImportForbiddenFrameworks() recorded 2 issues reporting DomainModule.swift importing AppKit and RenderContractsModule.swift importing Metal"
+      }
+     ]
+    },
+    {
+     "task": "PCN-FND-06",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:57:05+01:00"
+    },
+    {
+     "task": "PCN-FND-06",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:57:10+01:00"
+    },
+    {
+     "task": "PCN-FND-06",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:57:15+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "swift test --package-path Packages/PicnaisKit",
+       "result": "All 14 test targets (12 module test targets plus ParityTests and IntegrationTests) passed: 22 tests passed, 0 failures"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination platform=macOS,arch=arm64 test && xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination platform=macOS test",
+       "result": "TEST SUCCEEDED: built Picnais.app linked only to AppHost-product from Packages/PicnaisKit and executed all 14 package test targets (22 tests passed, 0 failures)"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter FixtureKitTests",
+       "result": "5 of 5 tests passed: loads fixtures by id and version from direct JSON and version manifest, rejects path traversal, and throws typed FixtureError.missingFixture for missing fixtures under Fixtures/"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-006",
+     "text": "Packages/PicnaisKit exposes the AppHost library product (AppKitUI, DocumentState, AssetIO, MetalRenderer, ProfileStore, Lifecycle) alongside per-module library products; Picnais.xcodeproj references Packages/PicnaisKit and links only AppHost into the Picnais app target, keeping CPUReference and FixtureKit out of the app target without modifying Picnais/App."
+    },
+    {
+     "id": "D-007",
+     "text": "Line 1 of Package.swift (// swift-tools-version: 6.0) is a mandatory SwiftPM manifest directive analogous to a shell shebang under docs/source-code-policy.md §1; all other authored Swift and Metal sources in Packages/PicnaisKit contain zero comments (28 files checked, 0 violations)."
+    }
+   ],
+   "requests": [
+    {
+     "id": "R-003",
+     "to": "grok",
+     "text": "PCN-P03 (Tools/SourceCheck): treat the mandatory line-1 // swift-tools-version: directive in Package.swift manifests like a shell shebang so PicnaisKit/Package.swift and Tool manifests pass while every other comment remains a violation.",
+     "status": "open"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Package.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/DomainModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/RenderContractsModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/ProfileSchemaModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileStoreModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetIOModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/DocumentStateModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/CPUReferenceModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/Fixture.swift",
+    "Picnais/Packages/PicnaisKit/Sources/MetalKernels/MetalKernelsModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/MetalKernels/Color/IdentityPlaceholder.metal",
+    "Picnais/Packages/PicnaisKit/Sources/MetalRenderer/MetalRendererModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Lifecycle/LifecycleModule.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AppKitUI/AppKitUIModule.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DomainTests/DomainModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/RenderContractsTests/RenderContractsModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileSchemaTests/ProfileSchemaModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileStoreTests/ProfileStoreModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetIOModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DocumentStateTests/DocumentStateModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/CPUReferenceModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/FixtureKitTests/FixtureKitTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/MetalKernelsTests/MetalKernelsModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/MetalRendererTests/MetalRendererModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/LifecycleTests/LifecycleModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AppKitUITests/AppKitUIModuleTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ParityTests/ParityPlaceholderTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/IntegrationTests/ArchitectureDependencyTests.swift",
+    "Picnais/Fixtures/README.md",
+    "Picnais/Picnais.xcodeproj/project.xcproj",
+    "Picnais/Picnais.xcodeproj/xcshareddata/xcschemes/Picnais.xcscheme"
+   ],
+   "verification": [
+    {
+     "command": "swift build --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed with zero warnings in Swift 6 language mode with complete strict concurrency"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 22 tests across 14 test targets, 0 failures, 0 warnings"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination platform=macOS,arch=arm64 test",
+     "result": "TEST SUCCEEDED: Picnais.app linked only to AppHost-product and all 14 package test targets passed"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination platform=macOS test",
+     "result": "TEST SUCCEEDED"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -configuration Release build -quiet",
+     "result": "passed (exit 0)"
+    },
+    {
+     "command": "scratch branch scratch/forbidden-import-test with import AppKit in Domain and import Metal in RenderContracts",
+     "result": "failed as expected (exit 1): ArchitectureDependencyTests reported AppKit in DomainModule.swift and Metal in RenderContractsModule.swift"
+    },
+    {
+     "command": "Ownais comments.mjs audit over Packages/PicnaisKit (28 Swift and Metal files)",
+     "result": "0 comment violations (line-1 swift-tools-version directive only in Package.swift)"
+    }
+   ],
+   "summary": "He creado el paquete Packages/PicnaisKit en Swift 6 con concurrencia estricta completa y un target por cada uno de los 12 módulos de la arquitectura, FixtureKit con Fixture.load(id:version:) y errores tipados, los 14 targets de pruebas con comprobación automática del grafo de dependencias e importaciones prohibidas, y el enlace exclusivo mediante el producto AppHost junto al esquema compartido de pruebas en Picnais.xcodeproj (commit local 2dfc946).",
+   "handoff": "Hecho: PCN-FND-05 y PCN-FND-06 terminadas con evidencia completa en el commit local 2dfc946 de Picnais (12 módulos en Packages/PicnaisKit en Swift 6 sin advertencias, FixtureKit + Fixtures/README.md, 14 targets de pruebas con 22 tests en verde en swift test y xcodebuild test, prueba negativa de importaciones prohibidas en rama scratch fallando con salida registrada y 0 comentarios en 28 archivos fuente).\nPendiente: ninguno de PCN-P02.\nBloqueos: ninguno.\nDecisiones: D-006 (producto AppHost en PicnaisKit como único enlace del target de la app sin tocar Picnais/App) y D-007 (directiva obligatoria // swift-tools-version: 6.0 en línea 1 de Package.swift equivalente a shebang; petición R-003 enviada a grok para PCN-P03).\nSiguiente paso: integrar PCN-P03 (Tools/SourceCheck) al terminar el grupo G2 y ejecutar PCN-P04 (CI en macOS arm64 y swift-format)."
   }
  ]
 }
