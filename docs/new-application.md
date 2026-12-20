@@ -27,4 +27,4 @@ Create the code repository (private) only with the owner's approval. Its foundat
 
 ## 6. Build and publish
 
-Run `npm run build` and `npm run verify`, fix every error, commit, then follow [publication](publication.md). The panel lists the new application automatically; the Masific admin needs no change.
+Run `npm run build` and `npm run verify`, fix every error, commit, then follow [publication](publication.md). The Ownais panel lists the new application automatically and the Masific Worker needs no change, but the admin sidebar does: add `['<id>', '<Name>']` to `SITES.ownais.tabs` in `acmisrs/plasmia` (`public/admin/admin.js`), raise the `admin.js?v=` number in `public/admin/index.html`, update `test/ownais.test.js`, merge and deploy Plasmia with `npx wrangler deploy`. The application then opens at `https://masific.com/admin#ownais/<id>`.
