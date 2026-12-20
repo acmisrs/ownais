@@ -28,6 +28,8 @@ A 512×512 rgba16Float texture costs approximately 2 MiB before alignment. Six s
 
 The internal export sink accepts extent, pixel format, color space and ordered strips. Each strip includes origin, row count and owned bytes valid until the sink acknowledges consumption. Cancellation closes and deletes the temporary output. Progress counts committed rows. Atomic replacement occurs only after encoder finalization. Use an encoder supporting bounded streaming for large outputs; CGImageDestination alone does not guarantee bounded memory.
 
+In `RenderContracts` (`contract-v1`), this boundary is frozen as `ExportStreamingSink` (`ExportSinkConfiguration`, `ExportStrip`, `ExportSinkFailure`) and the budget coordinator is frozen as `MemoryGoverning` (`MemoryBudgetDomain`, `MemoryPressureLevel`, `MemoryBudgetLimits`, `MemoryReservation`, `MemoryUsageSnapshot`, `MemoryGovernorFailure`), with default caps of 256 MiB for preview, 512 MiB for export, two in-flight preview frames, two in-flight export tiles and overflow-safe 25% overhead estimation helpers.
+
 ## Failure and tests
 
 Inspect MTLCommandBuffer.status and error. On device removal or revoked access invalidate the device generation, release affected pools after completion and recreate pipelines once. On out-of-memory trim caches and retry once with smaller tiles. On repeat failure surface RenderFailure and keep the last valid preview. Test tile seams, CPU reference tolerance, cancellation, stale ticket release and simulated allocation failure. Profile with Metal System Trace and GPU capture.
@@ -66,6 +68,8 @@ Compile pipelines before first interaction where possible. Record compile failur
 ## Presentation and cancellation
 
 The renderer owns the command queue and completion handlers. The UI owns window and drawable acquisition. Do not retain a drawable while waiting for unrelated work. Acquire it only when a completed preview is ready for presentation. Use generation checks before encoding presentation. Keep the last valid frame visible during recovery. GPU work already committed may finish after cancellation, and its resources remain leased until completion.
+
+In `RenderContracts` (`contract-v1`), presentation is declared as `PresentationAdapting` (`@MainActor func present(_:expectedGeneration:to:) async throws(PresentationFailure)`), paired with `PresentationDrawableProviding`, `PresentationDrawableToken` and the reference test double `FakeRenderer` implementing both `ImageRendering` and `PresentationAdapting`.
 
 ## Performance gates
 

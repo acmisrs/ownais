@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "931d7dbdc86acd4931b9294e92e695b81ea65985ba13fbc95d6b1a1a9475d234",
+ "sourceDigest": "d456fa8bfc27486424c8ded9e3ebdfd325c08237b259a6edb26095fb34bfb9c5",
  "project": {
   "schemaVersion": 1,
   "id": "ownais",
@@ -114,14 +114,14 @@
     "tasks": 40,
     "counted": 40,
     "weight": 80,
-    "earned": 21,
-    "percent": 26.3,
+    "earned": 30,
+    "percent": 37.5,
     "counts": {
-     "pending": 28,
+     "pending": 24,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 12,
+     "done": 16,
      "cancelled": 0
     }
    },
@@ -138,7 +138,11 @@
     "PCN-FND-06",
     "PCN-FND-08",
     "PCN-FND-09",
-    "PCN-FND-10"
+    "PCN-FND-10",
+    "PCN-CTR-01",
+    "PCN-CTR-02",
+    "PCN-CTR-03",
+    "PCN-CTR-04"
    ],
    "assignedTasks": [
     "PCN-PLN-01",
@@ -193,10 +197,10 @@
     "PCN-WEB-04"
    ],
    "latestSession": {
-    "id": "claude-2026-12-20-4",
+    "id": "claude-2026-12-20-5",
     "date": "2026-12-20",
-    "summary": "Con el visto bueno del propietario (acmis), he cerrado PCN-PLN-04 con la evidencia completa de los PR #2 y #6 de Masific y la confirmación en vivo en masific.com/admin#ownais/picnais, cerrando toda la Fase 0 (PCN-F0) como hecha. He regenerado build/panel, verificado los 45 tests y lanzado la republicación del panel en acmisrs/masific.",
-    "handoff": "Hecho: PCN-PLN-04 cerrada con evidencia completa (R-002 respondida en D-011) y Fase 0 (PCN-F0 · Cimientos) marcada como done al 100% (PCN-PLN-01..04 y PCN-FND-01..10 todas en done); build/panel regenerado, verificado (45/45 pruebas) y subido a acmisrs/ownais, y PR de publicación abierto en acmisrs/masific mediante npm run publish:masific.\nPendiente: fusionar el PR recién abierto en acmisrs/masific para que Cloudflare Workers Builds despliegue el panel actualizado en masific.com/admin#ownais/picnais.\nBloqueos: ninguno.\nDecisiones: D-011 (cierre de PCN-PLN-04 y de la fase PCN-F0 con aprobación del propietario).\nSiguiente paso: fusionar el PR de Masific y comenzar la Fase 1 (PCN-F1 · Contratos, esquemas y fixtures) con PCN-P05."
+    "summary": "He congelado el contrato compartido v1 (etiqueta Git contract-v1 en el commit 4822abb de Picnais) implementando los tipos de dominio validados, la representación JSON explícita de capas, el códec de documento v1 con guardado atómico y manejo de versiones desconocidas, y los protocolos de RenderContracts junto con FakeRenderer. También he actualizado 00_MASTER_ARCHITECTURE.md (esquema JSON y ejemplo canónico de documento v1), 03_METAL_RENDER_ENGINE.md y contract-gaps.md, con todas las pruebas, swift-format --strict y source-check en verde sin comentarios.",
+    "handoff": "Hecho: PCN-CTR-01, PCN-CTR-02, PCN-CTR-03 y PCN-CTR-04 terminadas y verificadas (DomainTests 20/20, RenderContractsTests 11/11, IntegrationTests 5/5, source-check 0 violaciones, swift-format --strict limpio); commit 4822abb etiquetado como contract-v1 en Picnais; esquema JSON y ejemplo de documento v1 añadidos a 00_MASTER_ARCHITECTURE.md, protocolos documentados en 03_METAL_RENDER_ENGINE.md y huecos cerrados marcados en contract-gaps.md; panel regenerado y verificado en Ownais (45/45 pruebas).\nPendiente: ninguna tarea de PCN-P05; queda integrar el trabajo paralelo de PCN-P06 (corpus de fixtures v1 de gemini) y publicar/subir los cambios cuando el propietario lo apruebe.\nBloqueos: ninguno.\nDecisiones: D-012 (congelación del contrato v1 bajo la etiqueta contract-v1; cualquier cambio futuro en Domain o RenderContracts requiere un cambio de contrato versionado según docs/coordination.md).\nSiguiente paso: integrar PCN-P06 para cerrar el grupo G1 de PCN-F1 y abrir la Fase 2 (PCN-P07 a PCN-P10)."
    }
   },
   {
@@ -430,14 +434,14 @@
      "tasks": 68,
      "counted": 68,
      "weight": 136,
-     "earned": 24,
-     "percent": 17.6,
+     "earned": 33,
+     "percent": 24.3,
      "counts": {
-      "pending": 54,
+      "pending": 50,
       "in-progress": 0,
       "review": 0,
       "blocked": 0,
-      "done": 14,
+      "done": 18,
       "cancelled": 0
      }
     },
@@ -476,14 +480,14 @@
       "tasks": 6,
       "counted": 6,
       "weight": 13,
-      "earned": 0,
-      "percent": 0,
+      "earned": 9,
+      "percent": 69.2,
       "counts": {
-       "pending": 6,
+       "pending": 2,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 4,
        "cancelled": 0
       }
      },
@@ -598,14 +602,14 @@
       "tasks": 6,
       "counted": 6,
       "weight": 13,
-      "earned": 0,
-      "percent": 0,
+      "earned": 9,
+      "percent": 69.2,
       "counts": {
-       "pending": 6,
+       "pending": 2,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 4,
        "cancelled": 0
       }
      },
@@ -720,14 +724,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -735,14 +739,14 @@
       "tasks": 2,
       "counted": 2,
       "weight": 5,
-      "earned": 0,
-      "percent": 0,
+      "earned": 5,
+      "percent": 100,
       "counts": {
-       "pending": 2,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 2,
        "cancelled": 0
       }
      },
@@ -750,14 +754,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1382,14 +1386,14 @@
       "tasks": 40,
       "counted": 40,
       "weight": 80,
-      "earned": 21,
-      "percent": 26.3,
+      "earned": 30,
+      "percent": 37.5,
       "counts": {
-       "pending": 28,
+       "pending": 24,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 12,
+       "done": 16,
        "cancelled": 0
       }
      },
@@ -1478,7 +1482,7 @@
       "Document v1 and layer wire JSON round-trip with golden files.",
       "The fixture corpus v1 is versioned with its format documented."
      ],
-     "status": "pending",
+     "status": "active",
      "tasks": [
       "PCN-CTR-01",
       "PCN-CTR-02",
@@ -1863,11 +1867,58 @@
       "Tests reject nonpositive extents, nonfinite or out-of-range opacity and duplicate layer IDs.",
       "Domain imports only the Swift standard library and Foundation value types."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P05",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T18:35:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T18:40:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T18:40:30+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "file",
+         "value": "Packages/PicnaisKit/Sources/Domain/{PixelExtent,BlendMode,ProfileReference,OpticalEffect,RecipeLayer,RecipeSnapshot,DocumentCommand,ExportModels,DomainValidationError}.swift",
+         "result": "Every master architecture value type is public, Sendable and exposes validating public initializers and throwing factories with Swift 6 strict concurrency and zero warnings"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (DomainValidationTests)",
+         "result": "Passed: nonpositive and overflow extents, nonfinite and out-of-range opacity, invalid effect parameters and duplicate layer IDs are rejected with DomainValidationError"
+        },
+        {
+         "criterion": 3,
+         "kind": "test",
+         "value": "DomainValidationTests.domainSourcesImportOnlyStandardLibraryAndFoundation and ArchitectureDependencyTests.domainAndRenderContractsNeverImportForbiddenFrameworks",
+         "result": "Passed: every Swift file in Sources/Domain imports only Swift standard library and Foundation"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-CTR-02",
@@ -1886,11 +1937,58 @@
       "RenderTicket carries generation, extent and pixel format and release is idempotent in the fake renderer tests.",
       "The contract is tagged v1 and every gap closed is marked resolved in apps/picnais/docs/contract-gaps.md."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P05",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T18:47:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T18:49:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T18:49:30+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter RenderContractsTests",
+         "result": "11 of 11 tests in 4 suites passed covering ImageRendering, PresentationAdapting, ExportStreamingSink, MemoryGoverning, InMemoryExportSink, InMemoryMemoryGovernor and typed failures"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "RenderContractsTests (FakeRendererAndPresentationTests)",
+         "result": "Passed: RenderTicket carries id, generation, extent and pixelFormat; release is idempotent, expired and mismatched-generation tickets are rejected before drawable acquisition, and active presentation defers reclamation until completion"
+        },
+        {
+         "criterion": 3,
+         "kind": "commit",
+         "value": "Picnais commit 4822abb tagged contract-v1; apps/picnais/docs/contract-gaps.md",
+         "result": "Annotated Git tag contract-v1 created on 4822abb, RenderContractVersion.tag == contract-v1, and resolved contract gaps marked in apps/picnais/docs/contract-gaps.md"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-CTR-03",
@@ -1910,11 +2008,64 @@
       "Saving writes a sibling temporary file and atomically replaces the target; a test interrupts before replacement and the previous file is intact.",
       "Bounds are validated before any image allocation and an unknown version opens read-only or fails with a typed error."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P05",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T18:44:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T18:46:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T18:46:30+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md (Document v1 format) and DocumentCodecTests.goldenDocumentV1RoundTripsByteForByteIncludingUInt64MaxSeed",
+         "result": "Passed: JSON Schema urn:picnais:document:1 and canonical example added to master architecture; DocumentCodec round-trips the exact example byte for byte with sorted keys"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "DocumentCodecTests.goldenDocumentV1RoundTripsByteForByteIncludingUInt64MaxSeed and LayerWireTests",
+         "result": "Passed: seeds serialize as canonical decimal strings and decode losslessly for 0, 9007199254740993 and UInt64.max (18446744073709551615), rejecting overflow 18446744073709551616"
+        },
+        {
+         "criterion": 3,
+         "kind": "test",
+         "value": "DocumentCodecTests.atomicSaveWritesSiblingTempFileAndPreservesPreviousFileWhenInterrupted",
+         "result": "Passed: save writes and syncs a sibling temp file in the destination directory and atomically replaces the target; interruption before replacement leaves the previous file byte-for-byte intact and removes the temp file"
+        },
+        {
+         "criterion": 4,
+         "kind": "test",
+         "value": "DocumentCodecTests.validatesBoundsBeforeAnyImageAllocation and unknownVersionOpensReadOnlyWhenSafelyInspectableAndFailsForEditableDecode",
+         "result": "Passed: nonpositive and oversized extents fail before any image allocation; unknown schemaVersion 2 opens as readOnlyUnknownVersion when safely inspectable and throws unsupportedSchemaVersion(2) on editable decode"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-CTR-04",
@@ -1932,11 +2083,52 @@
       "Explicit Codable implementations produce the tagged layer objects of the master architecture for camera, unsharp, vignette, bloom and noise.",
       "Unknown keys, unknown effect kinds and out-of-bounds parameters are rejected with a field path."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P05",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T18:41:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T18:43:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T18:43:30+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-5",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (LayerWireTests.explicitCodableProducesTaggedObjectsForAllFiveLayerKinds)",
+         "result": "Passed: explicit Codable produces tagged JSON objects without Swift enum synthesis for camera, unsharp, vignette, bloom and noise with lowercase UUIDs and decimal string seeds"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (LayerWireTests and DocumentCodecTests.rejectsNestedDocumentUnknownKeysWithExactFieldPath)",
+         "result": "Passed: unknown keys, unknown layer types, unknown effect kinds and out-of-bounds parameters are rejected with WireDecodeError carrying exact fieldPath (for example profile.extraProfileKey, effect.kind, effect.parameters.verticalSigma, layers[1].effect.parameters.unknownParam)"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-CTR-05",
@@ -4249,7 +4441,7 @@
       "swift run --package-path Tools/SourceCheck source-check ."
      ],
      "source": "apps/picnais/prompts/PCN-P05-domain-contracts.md",
-     "status": "pending",
+     "status": "done",
      "text": "You are agent `claude` (Claude, Claude Opus 5.5) working on Picnais, an application of the Ownais suite.\nThis is prompt PCN-P05: Domain values, render contracts, document v1 and layer wire format.\nPhase: Fase 1 · Contratos y dominio (PCN-F1), parallel group G1. Role: integrator.\nPrerequisites: PCN-P04 must be integrated before you start.\nParallel sessions in the same group: PCN-P06. Never edit their owned paths.\n\n=== STANDING ORDERS ===\nRead AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.\n\n=== FILE OWNERSHIP ===\nRepository: https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais).\nYou may write only: Packages/PicnaisKit/Sources/Domain, Packages/PicnaisKit/Sources/RenderContracts, Packages/PicnaisKit/Tests/DomainTests, Packages/PicnaisKit/Tests/RenderContractsTests, ownais:apps/picnais/docs/specs, ownais:apps/picnais/docs/contract-gaps.md.\nYou must not write: Fixtures, Packages/PicnaisKit/Sources/FixtureKit, Picnais.\nEvery other path is read-only. To change a shared contract or a path you do not own, add a request entry to your log addressed to its owner and continue with a local stub.\n\n=== TASKS AND ACCEPTANCE CRITERIA ===\nPCN-CTR-01 Tipos de dominio con construcción validada [P0, M] depends on PCN-FND-06\n  1. Every value type of the master architecture is public, Sendable and constructed only through validating public initializers or throwing factories.\n  2. Tests reject nonpositive extents, nonfinite or out-of-range opacity and duplicate layer IDs.\n  3. Domain imports only the Swift standard library and Foundation value types.\nPCN-CTR-02 Contratos de render, presentación, sumidero de exportación y gobernador de memoria [P0, M] depends on PCN-CTR-01\n  1. RenderContracts declares ImageRendering, the presentation adapter, the export sink with ordered strips and the memory governor as protocols with typed errors.\n  2. RenderTicket carries generation, extent and pixel format and release is idempotent in the fake renderer tests.\n  3. The contract is tagged v1 and every gap closed is marked resolved in apps/picnais/docs/contract-gaps.md.\nPCN-CTR-03 Formato de documento v1: esquema, códec y migraciones [P0, L] depends on PCN-CTR-01\n  1. A JSON Schema and an example for document v1 are added to the specifications and the codec round-trips the example byte for byte.\n  2. Seeds serialize as decimal strings and decode losslessly up to UInt64.max.\n  3. Saving writes a sibling temporary file and atomically replaces the target; a test interrupts before replacement and the previous file is intact.\n  4. Bounds are validated before any image allocation and an unknown version opens read-only or fails with a typed error.\nPCN-CTR-04 Representación JSON de capas [P0, M] depends on PCN-CTR-01\n  1. Explicit Codable implementations produce the tagged layer objects of the master architecture for camera, unsharp, vignette, bloom and noise.\n  2. Unknown keys, unknown effect kinds and out-of-bounds parameters are rejected with a field path.\n\n=== REQUIRED CHECKS ===\n- swift test --package-path Packages/PicnaisKit --filter DomainTests\n- swift test --package-path Packages/PicnaisKit --filter RenderContractsTests\n- swift run --package-path Tools/SourceCheck source-check .\n\n=== BRIEF ===\n## Objective\n\nFreeze the shared contract v1 that every later prompt implements against: validated domain values, rendering protocols that are only prose today, the document v1 format and the explicit layer wire representation.\n\n## Required reading\n\n- apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md (complete)\n- apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md (Streaming contract, Presentation and cancellation)\n- apps/picnais/docs/contract-gaps.md\n- docs/coordination.md (shared contracts)\n\n## Deliverables\n\n- Domain: public Sendable values with validating initializers and throwing factories; `Document/` codec with sorted keys, decimal string seeds, atomic save helper and version handling; `Wire/` explicit Codable for tagged layers.\n- RenderContracts: `ImageRendering`, `RenderTicket` (generation, extent, pixel format), presentation adapter, export sink with ordered strips, memory governor, typed failures and a `FakeRenderer` for UI tests.\n- Specification updates in the Ownais repository: document v1 JSON Schema and example added to the master architecture; resolved gaps marked in contract-gaps.md; an entry in the decision log of your session.\n\n## Tests\n\nValidation rejects every invalid input named in the architecture; golden round-trip of the document example; UInt64.max seed round-trip; interrupted atomic save keeps the old file; unknown layer keys rejected with a field path.\n\n## Handoff\n\nTag the contract `contract-v1` in Git. Log in `logs/claude.json`. From now on any change to these targets requires a versioned contract change (docs/coordination.md).\n\n=== SESSION LOG ===\nRecord the session in logs/claude.json of the Ownais repository (format: docs/templates/agent-log.json). A task reaches done only with one evidence item per acceptance criterion. End your answer with the Spanish handoff of docs/templates/handoff.md."
     },
     {
@@ -4919,14 +5111,14 @@
    "tasks": 68,
    "counted": 68,
    "weight": 136,
-   "earned": 24,
-   "percent": 17.6,
+   "earned": 33,
+   "percent": 24.3,
    "counts": {
-    "pending": 54,
+    "pending": 50,
     "in-progress": 0,
     "review": 0,
     "blocked": 0,
-    "done": 14,
+    "done": 18,
     "cancelled": 0
    }
   },
@@ -4965,14 +5157,14 @@
     "tasks": 40,
     "counted": 40,
     "weight": 80,
-    "earned": 21,
-    "percent": 26.3,
+    "earned": 30,
+    "percent": 37.5,
     "counts": {
-     "pending": 28,
+     "pending": 24,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 12,
+     "done": 16,
      "cancelled": 0
     }
    },
@@ -5313,6 +5505,247 @@
    ],
    "summary": "He sustituido la plantilla multiplataforma SwiftUI de Picnais por un host AppKit puro solo para macOS 26.0 y Apple Silicon (arm64), con identificador com.masific.picnais, sandbox y bookmarks de alcance de aplicación, .gitignore sin xcuserdata versionado e icono AppIcon en variantes clara y oscura sin advertencias de actool. El repositorio privado acmisrs/picnais ya está subido en el commit 4f640e9.",
    "handoff": "Hecho: PCN-FND-01, PCN-FND-02, PCN-FND-03, PCN-FND-04 y PCN-FND-08 terminadas con evidencia completa y subidas a acmisrs/picnais (commit 4f640e9).\nPendiente: ninguno de PCN-P01.\nBloqueos: ninguno.\nDecisiones: D-004 (ADR-0002: acmisrs/picnais, com.masific.picnais, macOS 26.0) y D-005 (variantes clara y oscura del icono sin advertencias de actool).\nSiguiente paso: ejecutar en paralelo el grupo G2 de PCN-F0 (PCN-P02 paquete PicnaisKit y pruebas, y PCN-P03 SourceCheck)."
+  },
+  {
+   "agent": "claude",
+   "id": "claude-2026-12-20-5",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "PCN-P05",
+   "tasks": [
+    "PCN-CTR-01",
+    "PCN-CTR-02",
+    "PCN-CTR-03",
+    "PCN-CTR-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-CTR-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:35:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:40:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:40:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Packages/PicnaisKit/Sources/Domain/{PixelExtent,BlendMode,ProfileReference,OpticalEffect,RecipeLayer,RecipeSnapshot,DocumentCommand,ExportModels,DomainValidationError}.swift",
+       "result": "Every master architecture value type is public, Sendable and exposes validating public initializers and throwing factories with Swift 6 strict concurrency and zero warnings"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (DomainValidationTests)",
+       "result": "Passed: nonpositive and overflow extents, nonfinite and out-of-range opacity, invalid effect parameters and duplicate layer IDs are rejected with DomainValidationError"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "DomainValidationTests.domainSourcesImportOnlyStandardLibraryAndFoundation and ArchitectureDependencyTests.domainAndRenderContractsNeverImportForbiddenFrameworks",
+       "result": "Passed: every Swift file in Sources/Domain imports only Swift standard library and Foundation"
+      }
+     ]
+    },
+    {
+     "task": "PCN-CTR-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:41:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:43:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:43:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (LayerWireTests.explicitCodableProducesTaggedObjectsForAllFiveLayerKinds)",
+       "result": "Passed: explicit Codable produces tagged JSON objects without Swift enum synthesis for camera, unsharp, vignette, bloom and noise with lowercase UUIDs and decimal string seeds"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DomainTests (LayerWireTests and DocumentCodecTests.rejectsNestedDocumentUnknownKeysWithExactFieldPath)",
+       "result": "Passed: unknown keys, unknown layer types, unknown effect kinds and out-of-bounds parameters are rejected with WireDecodeError carrying exact fieldPath (for example profile.extraProfileKey, effect.kind, effect.parameters.verticalSigma, layers[1].effect.parameters.unknownParam)"
+      }
+     ]
+    },
+    {
+     "task": "PCN-CTR-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:44:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:46:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:46:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md (Document v1 format) and DocumentCodecTests.goldenDocumentV1RoundTripsByteForByteIncludingUInt64MaxSeed",
+       "result": "Passed: JSON Schema urn:picnais:document:1 and canonical example added to master architecture; DocumentCodec round-trips the exact example byte for byte with sorted keys"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "DocumentCodecTests.goldenDocumentV1RoundTripsByteForByteIncludingUInt64MaxSeed and LayerWireTests",
+       "result": "Passed: seeds serialize as canonical decimal strings and decode losslessly for 0, 9007199254740993 and UInt64.max (18446744073709551615), rejecting overflow 18446744073709551616"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "DocumentCodecTests.atomicSaveWritesSiblingTempFileAndPreservesPreviousFileWhenInterrupted",
+       "result": "Passed: save writes and syncs a sibling temp file in the destination directory and atomically replaces the target; interruption before replacement leaves the previous file byte-for-byte intact and removes the temp file"
+      },
+      {
+       "criterion": 4,
+       "kind": "test",
+       "value": "DocumentCodecTests.validatesBoundsBeforeAnyImageAllocation and unknownVersionOpensReadOnlyWhenSafelyInspectableAndFailsForEditableDecode",
+       "result": "Passed: nonpositive and oversized extents fail before any image allocation; unknown schemaVersion 2 opens as readOnlyUnknownVersion when safely inspectable and throws unsupportedSchemaVersion(2) on editable decode"
+      }
+     ]
+    },
+    {
+     "task": "PCN-CTR-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:47:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:49:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:49:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter RenderContractsTests",
+       "result": "11 of 11 tests in 4 suites passed covering ImageRendering, PresentationAdapting, ExportStreamingSink, MemoryGoverning, InMemoryExportSink, InMemoryMemoryGovernor and typed failures"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "RenderContractsTests (FakeRendererAndPresentationTests)",
+       "result": "Passed: RenderTicket carries id, generation, extent and pixelFormat; release is idempotent, expired and mismatched-generation tickets are rejected before drawable acquisition, and active presentation defers reclamation until completion"
+      },
+      {
+       "criterion": 3,
+       "kind": "commit",
+       "value": "Picnais commit 4822abb tagged contract-v1; apps/picnais/docs/contract-gaps.md",
+       "result": "Annotated Git tag contract-v1 created on 4822abb, RenderContractVersion.tag == contract-v1, and resolved contract gaps marked in apps/picnais/docs/contract-gaps.md"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-012",
+     "text": "Frozen shared contract v1 (Git tag contract-v1 on Picnais commit 4822abb): validated Sendable Domain values with throwing factories; explicit tagged layer wire format rejecting unknown keys and duplicate keys with exact field paths; Document v1 JSON Schema (urn:picnais:document:1) with canonical two-space sorted-key UTF-8 formatting without spaces before colons, decimal string UInt64 seeds, sibling-temp atomic replacement and safe read-only inspection for unknown future versions; RenderContracts v1 protocols (ImageRendering, PresentationAdapting, ExportStreamingSink, MemoryGoverning), RenderTicket carrying generation, extent and pixelFormat, and FakeRenderer with deferred reclamation semantics. Any subsequent change to Domain or RenderContracts requires a versioned contract change per docs/coordination.md."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/Domain/DomainValidationError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/SHA256Validator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/PixelExtent.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/BlendMode.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/ProfileReference.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/OpticalEffect.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/RecipeLayer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/RecipeSnapshot.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/DocumentCommand.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/ExportModels.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Wire/WireDecodeError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Wire/StrictJSONScanner.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Wire/LayerWireCoding.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Document/DocumentCodecError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Document/PicnaisDocument.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Document/DocumentMigration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/Domain/Document/DocumentCodec.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/RenderContractVersion.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/RenderTypes.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/ImageRendering.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/PresentationAdapter.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/ExportSink.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/MemoryGovernor.swift",
+    "Picnais/Packages/PicnaisKit/Sources/RenderContracts/FakeRenderer.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DomainTests/DomainValidationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DomainTests/LayerWireTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DomainTests/DocumentCodecTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/RenderContractsTests/FakeRendererAndPresentationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/RenderContractsTests/ExportSinkTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/RenderContractsTests/MemoryGovernorTests.swift",
+    "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
+    "apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md",
+    "apps/picnais/docs/contract-gaps.md",
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter DomainTests",
+     "result": "20 of 20 tests in 4 suites passed"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter RenderContractsTests",
+     "result": "11 of 11 tests in 4 suites passed"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter IntegrationTests",
+     "result": "5 of 5 tests in 1 suite passed (dependency graph and zero forbidden framework imports)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 81 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/Domain Packages/PicnaisKit/Sources/RenderContracts Packages/PicnaisKit/Tests/DomainTests Packages/PicnaisKit/Tests/RenderContractsTests",
+     "result": "exit 0: zero warnings or formatting violations"
+    },
+    {
+     "command": "npm run build && npm run verify",
+     "result": "ownais build & verify ok, source policy ok, 45 of 45 tests passed"
+    }
+   ],
+   "summary": "He congelado el contrato compartido v1 (etiqueta Git contract-v1 en el commit 4822abb de Picnais) implementando los tipos de dominio validados, la representación JSON explícita de capas, el códec de documento v1 con guardado atómico y manejo de versiones desconocidas, y los protocolos de RenderContracts junto con FakeRenderer. También he actualizado 00_MASTER_ARCHITECTURE.md (esquema JSON y ejemplo canónico de documento v1), 03_METAL_RENDER_ENGINE.md y contract-gaps.md, con todas las pruebas, swift-format --strict y source-check en verde sin comentarios.",
+   "handoff": "Hecho: PCN-CTR-01, PCN-CTR-02, PCN-CTR-03 y PCN-CTR-04 terminadas y verificadas (DomainTests 20/20, RenderContractsTests 11/11, IntegrationTests 5/5, source-check 0 violaciones, swift-format --strict limpio); commit 4822abb etiquetado como contract-v1 en Picnais; esquema JSON y ejemplo de documento v1 añadidos a 00_MASTER_ARCHITECTURE.md, protocolos documentados en 03_METAL_RENDER_ENGINE.md y huecos cerrados marcados en contract-gaps.md; panel regenerado y verificado en Ownais (45/45 pruebas).\nPendiente: ninguna tarea de PCN-P05; queda integrar el trabajo paralelo de PCN-P06 (corpus de fixtures v1 de gemini) y publicar/subir los cambios cuando el propietario lo apruebe.\nBloqueos: ninguno.\nDecisiones: D-012 (congelación del contrato v1 bajo la etiqueta contract-v1; cualquier cambio futuro en Domain o RenderContracts requiere un cambio de contrato versionado según docs/coordination.md).\nSiguiente paso: integrar PCN-P06 para cerrar el grupo G1 de PCN-F1 y abrir la Fase 2 (PCN-P07 a PCN-P10)."
   },
   {
    "agent": "claude",
@@ -5998,6 +6431,13 @@
    "text": "Executed PCN-P01 on Gemini Neon (Antigravity) acting as integrator per owner instruction because Claude was unavailable; kept Xcode 27 text project format, disabled ENABLE_PREVIEWS and ENABLE_DEBUG_DYLIB, and compiled dark macOS AppIcon variants cleanly via AppIconDark.appiconset (ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES) plus AppIconAppearance.imageset (NSAppearanceNameDarkAqua) so actool produces zero unassigned-children warnings.",
    "agent": "gemini",
    "session": "gemini-2026-12-20-1",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "D-012",
+   "text": "Frozen shared contract v1 (Git tag contract-v1 on Picnais commit 4822abb): validated Sendable Domain values with throwing factories; explicit tagged layer wire format rejecting unknown keys and duplicate keys with exact field paths; Document v1 JSON Schema (urn:picnais:document:1) with canonical two-space sorted-key UTF-8 formatting without spaces before colons, decimal string UInt64 seeds, sibling-temp atomic replacement and safe read-only inspection for unknown future versions; RenderContracts v1 protocols (ImageRendering, PresentationAdapting, ExportStreamingSink, MemoryGoverning), RenderTicket carrying generation, extent and pixelFormat, and FakeRenderer with deferred reclamation semantics. Any subsequent change to Domain or RenderContracts requires a versioned contract change per docs/coordination.md.",
+   "agent": "claude",
+   "session": "claude-2026-12-20-5",
    "date": "2026-12-20"
   },
   {

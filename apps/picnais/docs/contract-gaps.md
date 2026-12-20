@@ -4,9 +4,9 @@ Open points found while importing the specifications (2026-12-20). Each gap has 
 
 | Specification | Gap | Closed by |
 | --- | --- | --- |
-| [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | No full document v1 JSON schema or example | PCN-CTR-03 |
+| [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | Document v1 JSON schema, canonical example, validation, compatibility and migration rules added (`urn:picnais:document:1`) | Resolved (PCN-CTR-03, `contract-v1`) |
 | Master architecture | Undo and add-layer commands deferred | PCN-MAC-01 |
-| Master architecture | Presentation adapter and export sink only in prose; `RenderTicket` lacks extent and format | PCN-CTR-02 |
+| Master architecture | `PresentationAdapting`, `ExportStreamingSink`, `MemoryGoverning` and `RenderTicket` (`extent`, `pixelFormat`) frozen in `RenderContracts` | Resolved (PCN-CTR-02, `contract-v1`) |
 | Master architecture | No error types for AssetIO and ProfileStore | PCN-IMG-09, PCN-PRF-05 |
 | Master architecture | No package and file layout | PCN-FND-05, [repository layout](repository-layout.md) |
 | [Camera profile schema](specs/01_CAMERA_PROFILE_SCHEMA.md) | UTType identifier for `.picnais` (`com.masific.picnais.profile` decided in PCN-FND-01 / [ADR-0002](adr/ADR-0002-apple-silicon-only.md); Info.plist declaration pending) | PCN-PRF-06 |
@@ -16,7 +16,7 @@ Open points found while importing the specifications (2026-12-20). Each gap has 
 | Image processing pipeline | Noise statistical tolerance and ICC acceptance thresholds not numeric | PCN-CTR-06 |
 | [AppKit window system](specs/macos/01_APPKIT_WINDOW_SYSTEM.md) | No persisted panel layout schema, menu and shortcut map or window restoration contract | PCN-MAC-03 |
 | [Material design system](specs/macos/02_MATERIAL_DESIGN_SYSTEM.md) | No token table; default material undecided | PCN-MAC-04 |
-| [Metal render engine](specs/macos/03_METAL_RENDER_ENGINE.md) | Export sink and memory governor protocols; target encoders; reference device | PCN-CTR-02, PCN-GPU-11, PCN-QLT-01 |
+| [Metal render engine](specs/macos/03_METAL_RENDER_ENGINE.md) | Export sink (`ExportStreamingSink`) and memory governor (`MemoryGoverning`) protocols frozen in `PCN-CTR-02` (`contract-v1`); target encoders and reference device remain open | Partial: PCN-CTR-02 resolved; PCN-GPU-11, PCN-QLT-01 open |
 | [Lifecycle and idle mode](specs/macos/04_LIFECYCLE_AND_IDLE_MODE.md) | Coordinator API and resumable export metadata | PCN-MAC-11 |
 | [Android architecture](specs/android/01_ARCHITECTURE_AND_NDK.md) | Minimum API level | PCN-AND-01 (future) |
 | [WASM and WebGPU engine](specs/web/01_WASM_AND_WEBGPU_ENGINE.md) | Rust reference against the Swift reference | PCN-WEB-01 (future), [ADR-0003](adr/ADR-0003-swift-cpu-reference.md) |
