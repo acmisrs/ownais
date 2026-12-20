@@ -34,12 +34,12 @@
   {
    "id": "PCN-PLN-04", "module": "PLN", "group": "Plan", "phase": "PCN-F0", "priority": "P0", "complexity": "M", "owner": "claude",
    "title": "Panel de Ownais publicado en masific.com/admin",
-   "description": "Panel privado en /admin/ownais/ servido solo con la sesión de acmis y visible en la navegación del admin como Ownais.",
+   "description": "Panel privado incrustado en masific.com/admin como Ownais › Picnais, con secciones de plan, checklist, progreso, prompts, informes, agentes, peticiones y registro; /admin/ownais/ solo se sirve dentro del admin y con la sesión de acmis.",
    "dependsOn": ["PCN-PLN-03"],
    "acceptance": [
-    "The Masific Worker serves /admin/ownais/ only to an authenticated acmis session and redirects /ownais paths to /admin#ownais/plan, with tests.",
+    "The Masific Worker serves /admin/ownais/ only to an authenticated acmis session inside the admin iframe, redirects /ownais paths and direct top-level navigations to /admin#ownais/picnais, with tests.",
     "The Masific change is merged and deployed after the owner's approval and Workers Builds reports success for that commit.",
-    "The owner confirms the panel loads at masific.com/admin#ownais/plan."
+    "The owner confirms the panel loads at masific.com/admin#ownais/picnais."
    ]
   },
   {

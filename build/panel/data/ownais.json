@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "2edeeaf6f20ffee831328f4119d53fe3e90c0a38258d0fa2567f5109508ca166",
+ "sourceDigest": "1746610d46c39851d56733770ca90b5700423b60039a894c2abc7dea949c2d8e",
  "project": {
   "schemaVersion": 1,
   "id": "ownais",
@@ -13,7 +13,7 @@
   "description": "Suite de herramientas de uso personal. Cada aplicación tiene su propia planificación y comparte las normas de documentación, coordinación y publicación de Ownais.",
   "repository": "https://github.com/acmisrs/ownais",
   "admin": {
-   "route": "https://masific.com/admin#ownais/plan",
+   "route": "https://masific.com/admin#ownais/picnais",
    "panelPath": "/admin/ownais/",
    "masificTarget": "front/public/ownais"
   },
@@ -1409,7 +1409,7 @@
      "dependsOn": [],
      "objective": "Plan publicado y proyecto Xcode corregido: AppKit, solo macOS y Apple Silicon, identificador real, paquete PicnaisKit con módulos y pruebas, comprobación de comentarios y CI.",
      "completion": [
-      "The Ownais panel shows the validated Picnais plan at masific.com/admin#ownais/plan.",
+      "The Ownais panel shows the validated Picnais plan at masific.com/admin#ownais/picnais.",
       "xcodebuild Release produces an arm64-only Picnais.app with an AppKit entry point and the real bundle identifier.",
       "swift test passes for every PicnaisKit module skeleton and the source check runs in CI."
      ],
@@ -3156,14 +3156,14 @@
      "complexity": "M",
      "owner": "claude",
      "title": "Panel de Ownais publicado en masific.com/admin",
-     "description": "Panel privado en /admin/ownais/ servido solo con la sesión de acmis y visible en la navegación del admin como Ownais.",
+     "description": "Panel privado incrustado en masific.com/admin como Ownais › Picnais, con secciones de plan, checklist, progreso, prompts, informes, agentes, peticiones y registro; /admin/ownais/ solo se sirve dentro del admin y con la sesión de acmis.",
      "dependsOn": [
       "PCN-PLN-03"
      ],
      "acceptance": [
-      "The Masific Worker serves /admin/ownais/ only to an authenticated acmis session and redirects /ownais paths to /admin#ownais/plan, with tests.",
+      "The Masific Worker serves /admin/ownais/ only to an authenticated acmis session inside the admin iframe, redirects /ownais paths and direct top-level navigations to /admin#ownais/picnais, with tests.",
       "The Masific change is merged and deployed after the owner's approval and Workers Builds reports success for that commit.",
-      "The owner confirms the panel loads at masific.com/admin#ownais/plan."
+      "The owner confirms the panel loads at masific.com/admin#ownais/picnais."
      ],
      "status": "in-progress",
      "prompt": null,

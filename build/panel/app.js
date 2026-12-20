@@ -7,544 +7,1307 @@ const ESTADOS = {
   blocked: "Bloqueada",
   done: "Hecha",
   cancelled: "Cancelada",
-  active: "Activa",
+  active: "En curso",
 };
 
-const ROLES_ES = { owner: "Propietario", integrator: "Integrador", implementer: "Implementador", reviewer: "Revisor" };
+const ROLES = { owner: "Propietario", integrator: "Integrador", implementer: "Implementador", reviewer: "Revisor" };
 
-const VISTAS = [
-  ["resumen", "Resumen"],
-  ["aplicaciones", "Aplicaciones"],
-  ["plan", "Plan de construcción"],
-  ["docs", "Documentación"],
-  ["agentes", "Agentes"],
-  ["actividad", "Actividad"],
+const COLORES = { acmis: "#c2477f", claude: "#c4693f", grok: "#3f6fd9", gemini: "#1f9e74" };
+
+const SECCIONES = [
+  { id: "plan", nombre: "Plan por fases", icono: "◆" },
+  { id: "orden", nombre: "Orden de envío", icono: "➜" },
+  { id: "checklist", nombre: "Checklist", icono: "☑" },
+  { id: "progreso", nombre: "Progreso", icono: "▲" },
+  { id: "prompts", nombre: "Prompts", icono: "✎" },
+  { id: "informes", nombre: "Informes", icono: "✦" },
+  { id: "arquitectura", nombre: "Arquitectura", icono: "◇" },
+  { id: "agentes", nombre: "Agentes", icono: "●" },
+  { id: "peticiones", nombre: "Peticiones", icono: "⇄" },
+  { id: "registro", nombre: "Registro", icono: "≡" },
+  { id: "entorno", nombre: "Entorno", icono: "⚙" },
+  { id: "normas", nombre: "Normas de Ownais", icono: "◎" },
 ];
 
-const estado = { plan: null, docs: null };
+const SIN_LISTA = new Set(["orden", "entorno"]);
 
-function el(tag, attributes, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attributes ?? {})) {
-    if (value === null || value === undefined || value === false) continue;
-    if (key === "class") node.className = value;
-    else node.setAttribute(key, value === true ? "" : String(value));
+const datos = { plan: null, docs: null };
+const estado = { app: null, seccion: "plan", elemento: null, movil: "secciones" };
+
+function leerHash() {
+  let texto = location.hash.replace(/^#/, "");
+  try {
+    texto = decodeURI(texto);
+  } catch (error) {
+    texto = "";
   }
-  for (const child of children.flat(Infinity)) {
-    if (child === null || child === undefined || child === false) continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  const [app, seccion, ...resto] = texto.split("/");
+  return { app: app || null, seccion: seccion || null, elemento: resto.length ? resto.join("/") : null };
+}
+
+if (window.top === window.self && location.pathname.startsWith("/admin/ownais")) {
+  const destino = leerHash().app;
+  location.replace(destino ? `/admin#ownais/${encodeURIComponent(destino)}` : "/admin#ownais");
+}
+
+function escribirHash() {
+  const partes = [estado.app, estado.seccion];
+  if (estado.elemento) partes.push(estado.elemento);
+  const hash = `#${encodeURI(partes.join("/"))}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+
+function clavePreferencia() {
+  return `ownais-panel-${estado.app}`;
+}
+
+function leerPreferencia() {
+  try {
+    const valor = JSON.parse(localStorage.getItem(clavePreferencia()) || "null");
+    if (valor && SECCIONES.some((s) => s.id === valor.seccion)) {
+      estado.seccion = valor.seccion;
+      estado.elemento = typeof valor.elemento === "string" ? valor.elemento : null;
+    }
+  } catch (error) {
+    estado.seccion = "plan";
   }
-  return node;
 }
 
-function enlace(href, ...children) {
-  return el("a", { href }, ...children);
-}
-
-function chip(status, scope) {
-  const label = scope === "future" && status === "pending" ? "Futuro" : ESTADOS[status] ?? status;
-  const kind = scope === "future" && status === "pending" ? "future" : status;
-  return el("span", { class: `estado estado-${kind}` }, label);
-}
-
-function porcentaje(measure) {
-  if (!measure || measure.percent === null || measure.percent === undefined) return "sin tareas";
-  return `${measure.percent.toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`;
-}
-
-function barra(measure) {
-  const value = measure && measure.percent !== null ? measure.percent : 0;
-  const bar = el("div", { class: "barra-progreso", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": value });
-  const fill = el("span");
-  fill.style.width = `${Math.max(0, Math.min(100, value))}%`;
-  bar.append(fill);
-  return bar;
-}
-
-function recuento(measure) {
-  if (!measure) return "";
-  const counts = measure.counts;
-  const parts = [`${counts.done} hechas`, `${counts.review} en revisión`, `${counts["in-progress"]} en curso`, `${counts.blocked} bloqueadas`, `${counts.pending} pendientes`];
-  return `${measure.counted} tareas · ${parts.join(" · ")}`;
-}
-
-function tarjetaProgreso(title, measure, href, extra) {
-  const body = [el("h3", {}, title), el("div", { class: "cifra" }, porcentaje(measure)), barra(measure), el("div", { class: "tenue" }, recuento(measure)), extra];
-  return href ? el("a", { class: "tarjeta", href }, body) : el("div", { class: "tarjeta" }, body);
-}
-
-function aplicacion(id) {
-  return estado.plan.applications.find((app) => app.id === id);
-}
-
-function todasLasTareas() {
-  return estado.plan.applications.flatMap((app) => app.tasks.map((task) => ({ app, task })));
-}
-
-function buscarTarea(id) {
-  return todasLasTareas().find((entry) => entry.task.id === id);
-}
-
-function buscarPrompt(id) {
-  for (const app of estado.plan.applications) {
-    const prompt = app.prompts.find((item) => item.id === id);
-    if (prompt) return { app, prompt };
+function guardarPreferencia() {
+  try {
+    localStorage.setItem(clavePreferencia(), JSON.stringify({ seccion: estado.seccion, elemento: estado.elemento }));
+  } catch (error) {
+    return;
   }
-  return null;
+}
+
+function nodo(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto !== undefined && texto !== null) elemento.textContent = String(texto);
+  return elemento;
+}
+
+function enriquecido(etiqueta, clase, texto) {
+  const contenedor = nodo(etiqueta, clase);
+  for (const parte of String(texto ?? "").split(/(`[^`]+`|\*\*[^*]+\*\*)/g)) {
+    if (!parte) continue;
+    if (parte.startsWith("`") && parte.endsWith("`")) contenedor.append(nodo("code", null, parte.slice(1, -1)));
+    else if (parte.startsWith("**") && parte.endsWith("**")) contenedor.append(nodo("strong", null, parte.slice(2, -2)));
+    else contenedor.append(document.createTextNode(parte));
+  }
+  return contenedor;
+}
+
+function chip(texto, tipo) {
+  return nodo("span", `chip ${tipo ?? ""}`.trim(), texto);
+}
+
+function chipEstado(valor, alcance) {
+  if (alcance === "future" && valor === "pending") return chip("Futuro", "estado-future");
+  return chip(ESTADOS[valor] ?? valor ?? "Pendiente", `estado-${valor ?? "pending"}`);
+}
+
+function cifraDe(medida) {
+  return medida && medida.percent !== null && medida.percent !== undefined ? medida.percent : null;
+}
+
+function porcentaje(medida) {
+  const valor = cifraDe(medida);
+  return valor === null ? "—" : `${Math.round(valor)} %`;
+}
+
+function medidor(medida, clase) {
+  const valor = cifraDe(medida) ?? 0;
+  const barra = nodo("span", `medidor ${clase ?? ""}`.trim());
+  barra.setAttribute("role", "progressbar");
+  barra.setAttribute("aria-valuemin", "0");
+  barra.setAttribute("aria-valuemax", "100");
+  barra.setAttribute("aria-valuenow", String(Math.round(valor)));
+  const relleno = nodo("span", "relleno");
+  relleno.style.width = `${Math.max(0, Math.min(100, valor))}%`;
+  barra.append(relleno);
+  return barra;
+}
+
+function cifraGrande(medida, texto) {
+  const caja = nodo("div", "cifra");
+  caja.append(nodo("strong", null, texto ?? porcentaje(medida)), medidor(medida, "grande"));
+  return caja;
+}
+
+function fechaLarga(dia) {
+  const fecha = new Date(`${dia}T12:00:00`);
+  if (Number.isNaN(fecha.getTime())) return dia;
+  return fecha.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+
+function fechaHora(instante) {
+  const fecha = new Date(instante);
+  if (Number.isNaN(fecha.getTime())) return instante ?? "";
+  return fecha.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function app() {
+  const apps = datos.plan.applications;
+  return apps.find((item) => item.id === estado.app) ?? apps[0];
+}
+
+function corto(id) {
+  const prefijo = `${app().prefix}-`;
+  return id && id.startsWith(prefijo) ? id.slice(prefijo.length) : id;
+}
+
+function tarea(id) {
+  return app().tasks.find((item) => item.id === id) ?? null;
+}
+
+function prompt(id) {
+  return app().prompts.find((item) => item.id === id) ?? null;
+}
+
+function fase(id) {
+  return app().phases.find((item) => item.id === id) ?? null;
+}
+
+function modulo(id) {
+  return app().modules.find((item) => item.id === id) ?? null;
 }
 
 function agente(id) {
-  return estado.plan.agents.find((item) => item.id === id);
+  return datos.plan.agents.find((item) => item.id === id) ?? { id, name: id ?? "sin asignar", kind: "ai", roles: [], tools: [] };
 }
 
-function nombreAgente(id) {
-  return agente(id)?.name ?? id ?? "sin asignar";
-}
-
-function migas(...items) {
-  const nodes = [];
-  items.forEach((item, index) => {
-    if (index) nodes.push(" / ");
-    nodes.push(Array.isArray(item) ? enlace(item[1], item[0]) : item);
-  });
-  return el("div", { class: "migas" }, nodes);
-}
-
-function filaTarea(task) {
-  return el("li", {}, enlace(`#tarea/${task.id}`, el("span", { class: "id" }, task.id), el("span", { class: "principal" }, task.title), el("span", { class: "tenue" }, task.complexity), chip(task.status, task.scope)));
-}
-
-function filaPrompt(prompt) {
-  return el("li", {}, enlace(`#prompt/${prompt.id}`, el("span", { class: "id" }, prompt.id), el("span", { class: "principal" }, prompt.titleEs, el("span", { class: "tenue" }, ` · ${nombreAgente(prompt.agent)} · ${prompt.group}`)), chip(prompt.status)));
-}
-
-function vistaResumen() {
-  const plan = estado.plan;
-  const nodes = [el("h1", {}, plan.project.name), el("p", { class: "tenue" }, plan.project.description)];
-  const cards = [tarjetaProgreso("Progreso actual de Ownais", plan.progress.overall, null, el("div", { class: "tenue" }, "Solo fases del alcance actual."))];
-  for (const app of plan.applications) cards.push(tarjetaProgreso(app.name, app.progress.current, `#aplicaciones/${app.id}`, el("div", { class: "tenue" }, `Futuro: ${porcentaje(app.progress.future)}`)));
-  cards.push(tarjetaProgreso("Fases futuras", plan.progress.future, null, el("div", { class: "tenue" }, "No cuentan en el progreso actual.")));
-  nodes.push(el("div", { class: "rejilla" }, cards));
-
-  const active = todasLasTareas().filter(({ task }) => ["in-progress", "review", "blocked"].includes(task.status));
-  nodes.push(el("h2", {}, "Tareas en marcha"));
-  nodes.push(active.length ? el("ul", { class: "lista" }, active.map(({ task }) => filaTarea(task))) : el("p", { class: "tenue" }, "Ninguna tarea en curso."));
-
-  nodes.push(el("h2", {}, "Bloqueos"));
-  nodes.push(plan.blockers.length ? el("ul", { class: "lista" }, plan.blockers.map((blocker) => el("li", {}, el("div", { class: "fila" }, el("span", { class: "id" }, blocker.id), el("span", { class: "principal" }, blocker.text || "Sin nota"))))) : el("p", { class: "tenue" }, "Sin bloqueos."));
-
-  const open = plan.requests.filter((request) => request.status === "open");
-  nodes.push(el("h2", {}, "Peticiones abiertas"));
-  nodes.push(open.length ? listaPeticiones(open) : el("p", { class: "tenue" }, "Sin peticiones abiertas."));
-
-  if (plan.warnings.length) {
-    nodes.push(el("h2", {}, "Avisos del generador"));
-    nodes.push(el("ul", { class: "lista" }, plan.warnings.map((warning) => el("li", {}, el("div", { class: "fila" }, warning)))));
-  }
-
-  nodes.push(el("h2", {}, "Última actividad"));
-  nodes.push(listaSesiones(plan.activity.slice(0, 5)));
-  nodes.push(el("p", { class: "tenue" }, `Generado por ${plan.generator.name} ${plan.generator.version} · esquema ${plan.generator.schemaVersion} · huella ${plan.sourceDigest.slice(0, 12)}`));
-  return nodes;
-}
-
-function vistaAplicaciones(id) {
-  if (!id) {
-    return [el("h1", {}, "Aplicaciones"), el("div", { class: "rejilla" }, estado.plan.applications.map((app) => tarjetaProgreso(app.name, app.progress.current, `#aplicaciones/${app.id}`, el("p", { class: "tenue" }, app.description))))];
-  }
-  const app = aplicacion(id);
-  if (!app) return noEncontrado();
-  const nodes = [migas(["Aplicaciones", "#aplicaciones"], app.name), el("h1", {}, app.name), el("p", {}, app.description)];
-  nodes.push(el("div", { class: "etiquetas" }, app.platforms.map((platform) => el("span", { class: `estado ${platform.scope === "future" ? "estado-future" : "estado-active"}` }, `${platform.name} · ${platform.scope === "future" ? "futuro" : "actual"}`))));
-  nodes.push(el("p", { class: "tenue" }, `Prefijo ${app.prefix} · Código: ${app.codeRepository}`));
-  nodes.push(el("div", { class: "rejilla" }, tarjetaProgreso("Alcance actual", app.progress.current, `#plan/${app.id}`), tarjetaProgreso("Alcance futuro", app.progress.future, null)));
-
-  nodes.push(el("h2", {}, "Fases"));
-  nodes.push(tablaFases(app));
-
-  nodes.push(el("h2", {}, "Módulos"));
-  const rows = app.modules.map((module) => {
-    const measure = app.progress.modules[module.id];
-    return el("tr", {}, el("td", {}, el("code", {}, module.id)), el("td", {}, el("strong", {}, module.name), el("div", { class: "tenue" }, module.summary)), el("td", {}, porcentaje(measure)), el("td", { class: "tenue" }, measure ? `${measure.counts.done}/${measure.counted}` : "futuro"));
-  });
-  nodes.push(el("div", { class: "desplazable" }, el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", {}, "Módulo"), el("th", {}, "Descripción"), el("th", {}, "Progreso"), el("th", {}, "Hechas"))), el("tbody", {}, rows))));
-
-  nodes.push(el("h2", {}, "Documentos de referencia"));
-  nodes.push(el("ul", { class: "lista" }, app.docs.map((path) => {
-    const doc = estado.docs.docs.find((item) => item.path === path);
-    return el("li", {}, enlace(`#docs/${path.replace(/\.md$/, "")}`, el("span", { class: "principal" }, doc ? inline(doc.title, doc.path) : path), el("span", { class: "tenue" }, path)));
-  })));
-  return nodes;
-}
-
-function tablaFases(app) {
-  const rows = app.phases.map((phase) => {
-    const measure = app.progress.phases[phase.id];
-    return el("tr", {}, el("td", {}, enlace(`#plan/${app.id}/${phase.id}`, phase.id)), el("td", {}, phase.name), el("td", {}, chip(phase.status, phase.scope)), el("td", {}, porcentaje(measure)), el("td", { class: "tenue" }, `${phase.prompts.length} prompts · ${phase.tasks.length} tareas`));
-  });
-  return el("div", { class: "desplazable" }, el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", {}, "Fase"), el("th", {}, "Nombre"), el("th", {}, "Estado"), el("th", {}, "Progreso"), el("th", {}, "Contenido"))), el("tbody", {}, rows)));
-}
-
-function vistaPlan(appId, phaseId) {
-  const apps = estado.plan.applications;
-  const app = aplicacion(appId ?? apps[0]?.id);
-  if (!app) return [el("h1", {}, "Plan de construcción"), el("p", { class: "tenue" }, "No hay aplicaciones.")];
-  const nodes = [migas(["Plan de construcción", `#plan/${app.id}`], app.name), el("h1", {}, `Plan de ${app.name}`)];
-  if (apps.length > 1) nodes.push(el("div", { class: "filtros" }, apps.map((item) => el("a", { href: `#plan/${item.id}`, "aria-current": item.id === app.id ? "page" : null }, item.name))));
-  nodes.push(el("div", { class: "filtros" }, app.phases.map((phase) => el("a", { href: `#plan/${app.id}/${phase.id}`, "aria-current": phase.id === phaseId ? "page" : null }, `${phase.id.split("-").at(-1)} · ${phase.name.replace(/^[^·]*·\s*/, "")}`))));
-  if (!phaseId) {
-    nodes.push(tablaFases(app));
-    return nodes;
-  }
-  const phase = app.phases.find((item) => item.id === phaseId);
-  if (!phase) return noEncontrado();
-  nodes.push(el("h2", {}, phase.name, " ", chip(phase.status, phase.scope)));
-  nodes.push(el("p", {}, phase.objective));
-  nodes.push(tarjetaProgreso("Progreso de la fase", app.progress.phases[phase.id], null));
-  if (phase.dependsOn.length) nodes.push(el("p", { class: "tenue" }, "Depende de: ", phase.dependsOn.map((id, index) => [index ? ", " : "", enlace(`#plan/${app.id}/${id}`, id)])));
-  nodes.push(el("h3", {}, "Criterios de finalización"));
-  nodes.push(el("ul", {}, phase.completion.map((item) => el("li", {}, item))));
-
-  const groups = new Map();
-  for (const id of phase.prompts) {
-    const prompt = app.prompts.find((item) => item.id === id);
-    if (!groups.has(prompt.group)) groups.set(prompt.group, []);
-    groups.get(prompt.group).push(prompt);
-  }
-  for (const [group, prompts] of groups) {
-    nodes.push(el("h3", {}, `Grupo ${group} · ${prompts.length > 1 ? "en paralelo" : "secuencial"}`));
-    nodes.push(el("ul", { class: "lista" }, prompts.map(filaPrompt)));
-  }
-  const tasks = phase.tasks.map((id) => app.tasks.find((task) => task.id === id));
-  nodes.push(el("h3", {}, "Tareas"));
-  nodes.push(el("ul", { class: "lista" }, tasks.map(filaTarea)));
-  return nodes;
-}
-
-function vistaTarea(id) {
-  const entry = buscarTarea(id);
-  if (!entry) return noEncontrado();
-  const { app, task } = entry;
-  const phase = app.phases.find((item) => item.id === task.phase);
-  const module = app.modules.find((item) => item.id === task.module);
-  const nodes = [migas(["Plan de construcción", `#plan/${app.id}`], [phase.name, `#plan/${app.id}/${phase.id}`], task.id)];
-  nodes.push(el("h1", {}, task.title));
-  nodes.push(el("div", { class: "etiquetas" }, chip(task.status, task.scope), el("span", { class: "estado" }, `Prioridad ${task.priority}`), el("span", { class: "estado" }, `Complejidad ${task.complexity}`), el("span", { class: "estado" }, `${module?.name ?? task.module} · ${task.group}`)));
-  nodes.push(el("p", {}, task.description));
-  nodes.push(el("p", {}, "Responsable: ", enlace(`#agentes/${task.owner}`, nombreAgente(task.owner)), task.prompt ? [" · Prompt: ", enlace(`#prompt/${task.prompt}`, task.prompt)] : ""));
-  if (task.dependsOn?.length) nodes.push(el("p", {}, "Depende de: ", task.dependsOn.map((dep, index) => [index ? ", " : "", enlace(`#tarea/${dep}`, dep), " ", chip(buscarTarea(dep)?.task.status ?? "pending")])));
-  nodes.push(el("h2", {}, "Criterios de aceptación"));
-  nodes.push(el("ol", {}, task.acceptance.map((item) => el("li", {}, item))));
-  nodes.push(el("h2", {}, "Historial"));
-  if (!task.history.length) nodes.push(el("p", { class: "tenue" }, "Sin cambios de estado registrados."));
-  for (const change of task.history) {
-    nodes.push(el("div", { class: "tarjeta" }, el("div", {}, chip(change.from), " → ", chip(change.to), el("span", { class: "tenue" }, ` · ${fecha(change.at)} · ${nombreAgente(change.agent)} · ${change.session}`)), change.note ? el("p", {}, change.note) : null, change.evidence.length ? el("ul", {}, change.evidence.map((item) => el("li", {}, `Criterio ${item.criterion} · ${item.kind}: `, el("code", {}, item.value), ` → ${item.result}`))) : null));
-  }
-  return nodes;
-}
-
-function vistaPrompt(id) {
-  const found = buscarPrompt(id);
-  if (!found) return noEncontrado();
-  const { app, prompt } = found;
-  const phase = app.phases.find((item) => item.id === prompt.phase);
-  const nodes = [migas(["Plan de construcción", `#plan/${app.id}`], [phase.name, `#plan/${app.id}/${phase.id}`], prompt.id)];
-  nodes.push(el("h1", {}, prompt.titleEs));
-  nodes.push(el("p", { class: "tenue" }, prompt.title));
-  nodes.push(el("div", { class: "etiquetas" }, chip(prompt.status), el("span", { class: "estado" }, `Grupo ${prompt.group}`), el("span", { class: "estado" }, ROLES_ES[prompt.role] ?? prompt.role), el("span", { class: "estado" }, nombreAgente(prompt.agent))));
-  if (prompt.prerequisites.length) nodes.push(el("p", {}, "Requisitos previos: ", prompt.prerequisites.map((item, index) => [index ? ", " : "", enlace(`#prompt/${item}`, item), " ", chip(buscarPrompt(item)?.prompt.status ?? "pending")])));
-  nodes.push(el("h2", {}, "Tareas"));
-  nodes.push(el("ul", { class: "lista" }, prompt.tasks.map((taskId) => filaTarea(app.tasks.find((task) => task.id === taskId)))));
-  nodes.push(el("h2", {}, "Propiedad de archivos"));
-  nodes.push(el("div", { class: "rejilla" }, el("div", { class: "tarjeta" }, el("h3", {}, "Puede modificar"), el("ul", {}, prompt.owns.map((path) => el("li", {}, el("code", {}, path))))), el("div", { class: "tarjeta" }, el("h3", {}, "Prohibido"), prompt.forbids.length ? el("ul", {}, prompt.forbids.map((path) => el("li", {}, el("code", {}, path)))) : el("p", { class: "tenue" }, "Nada explícito; el resto es de solo lectura."))));
-  nodes.push(el("h2", {}, "Prompt completo"));
-  const status = el("span", { class: "tenue", "aria-live": "polite" });
-  const copy = el("button", { type: "button" }, "Copiar prompt");
-  copy.addEventListener("click", () => {
-    navigator.clipboard.writeText(prompt.text).then(() => { status.textContent = "Copiado."; }, () => { status.textContent = "No se pudo copiar; selecciona el texto."; });
-  });
-  nodes.push(el("div", { class: "acciones" }, copy, status));
-  nodes.push(el("pre", { class: "prompt-texto" }, el("code", {}, prompt.text)));
-  nodes.push(el("p", { class: "tenue" }, `Fuente: ${prompt.source}`));
-  return nodes;
-}
-
-function grupoDocumentos(doc) {
-  if (!doc.application) return doc.section === "general" ? "Ownais" : doc.section === "templates" ? "Ownais · plantillas" : `Ownais · ${doc.section}`;
-  const app = aplicacion(doc.application);
-  const name = app?.name ?? doc.application;
-  if (doc.section === "general") return name;
-  if (doc.section === "adr") return `${name} · decisiones (ADR)`;
-  if (doc.section === "specs") return `${name} · especificaciones`;
-  return `${name} · ${doc.section}`;
-}
-
-function vistaDocs(rest) {
-  const [id, anchor] = (rest ?? "").split("@");
-  const docs = estado.docs.docs;
-  const groups = new Map();
-  for (const doc of docs) {
-    const group = grupoDocumentos(doc);
-    if (!groups.has(group)) groups.set(group, []);
-    groups.get(group).push(doc);
-  }
-  const index = el("nav", { class: "indice", "aria-label": "Documentos" }, [...groups].map(([group, items]) => [el("h3", {}, group), items.map((doc) => el("a", { href: `#docs/${doc.id}`, "aria-current": doc.id === id ? "page" : null }, inline(doc.title, doc.path)))]));
-  const current = docs.find((doc) => doc.id === id);
-  let main;
-  if (!id) {
-    main = el("div", {}, el("h1", {}, "Documentación"), el("p", { class: "tenue" }, `${docs.length} documentos. Los documentos técnicos están en inglés; los textos para el propietario, en español.`));
-  } else if (!current) {
-    main = el("div", {}, noEncontrado());
-  } else {
-    main = el("article", { class: "documento" }, el("div", { class: "migas" }, current.path), renderMarkdown(current.content, current.path));
-  }
-  if (anchor) requestAnimationFrame(() => document.getElementById(`h-${anchor}`)?.scrollIntoView());
-  return [el("div", { class: "dos-columnas" }, index, main)];
-}
-
-function vistaAgentes(id) {
-  const plan = estado.plan;
-  if (!id) {
-    const nodes = [el("h1", {}, "Agentes")];
-    nodes.push(el("div", { class: "rejilla" }, plan.agents.map((item) => tarjetaProgreso(item.name, item.progress, `#agentes/${item.id}`, el("div", { class: "tenue" }, [item.kind === "human" ? "Persona" : item.model, " · ", item.roles.map((role) => ROLES_ES[role] ?? role).join(", ")])))));
-    nodes.push(el("h2", {}, "Roles"));
-    nodes.push(el("ul", { class: "lista" }, plan.roles.map((role) => el("li", {}, el("div", { class: "fila" }, el("strong", { class: "id" }, ROLES_ES[role.id] ?? role.name), el("span", { class: "principal" }, role.description))))));
-    return nodes;
-  }
+function etiquetaAgente(id) {
   const item = agente(id);
-  if (!item) return noEncontrado();
-  const nodes = [migas(["Agentes", "#agentes"], item.name), el("h1", {}, item.name)];
-  nodes.push(el("p", { class: "tenue" }, [item.kind === "human" ? "Persona" : `${item.model} · ${(item.tools ?? []).join(", ")}`, " · ", item.roles.map((role) => ROLES_ES[role] ?? role).join(", "), " · ", el("code", {}, item.log)]));
-  nodes.push(el("div", { class: "rejilla" }, tarjetaProgreso("Progreso actual", item.progress, null)));
-  if (item.latestSession) {
-    nodes.push(el("h2", {}, "Último relevo"));
-    nodes.push(el("div", { class: "tarjeta" }, el("div", { class: "tenue" }, `${item.latestSession.id} · ${item.latestSession.date}`), el("p", {}, item.latestSession.summary), el("pre", {}, el("code", {}, item.latestSession.handoff))));
+  return item.kind === "human" ? "Tú" : item.model ?? item.name;
+}
+
+function colorAgente(id) {
+  return COLORES[id] ?? "#7b82a8";
+}
+
+function chipAgente(id) {
+  const marca = chip(etiquetaAgente(id), "agente");
+  marca.style.background = colorAgente(id);
+  return marca;
+}
+
+function numeroGrupo(grupo) {
+  return Number(String(grupo).replace(/\D/g, "")) || 0;
+}
+
+function nombreFaseCorto(id) {
+  const item = fase(id);
+  return item ? item.name.replace(/\s*·.*$/, "") : id;
+}
+
+function gruposDeFase(item) {
+  const grupos = new Map();
+  for (const id of item.prompts) {
+    const actual = prompt(id);
+    if (!actual) continue;
+    if (!grupos.has(actual.group)) grupos.set(actual.group, []);
+    grupos.get(actual.group).push(actual);
   }
-  const tasks = (ids) => ids.map((taskId) => buscarTarea(taskId)?.task).filter(Boolean);
-  nodes.push(el("h2", {}, "En marcha"));
-  nodes.push(item.currentTasks.length ? el("ul", { class: "lista" }, tasks(item.currentTasks).map(filaTarea)) : el("p", { class: "tenue" }, "Nada en marcha."));
-  const pending = tasks(item.assignedTasks).filter((task) => task.status === "pending" && task.scope === "current");
-  nodes.push(el("h2", {}, `Pendientes (${pending.length})`));
-  nodes.push(pending.length ? el("ul", { class: "lista" }, pending.map(filaTarea)) : el("p", { class: "tenue" }, "Nada pendiente."));
-  nodes.push(el("h2", {}, `Terminadas (${item.completedTasks.length})`));
-  nodes.push(item.completedTasks.length ? el("ul", { class: "lista" }, tasks(item.completedTasks).map(filaTarea)) : el("p", { class: "tenue" }, "Ninguna todavía."));
-  const sessions = plan.activity.filter((session) => session.agent === id);
-  nodes.push(el("h2", {}, "Sesiones"));
-  nodes.push(listaSesiones(sessions));
-  return nodes;
+  return [...grupos.entries()].sort((a, b) => numeroGrupo(a[0]) - numeroGrupo(b[0]));
 }
 
-function listaSesiones(sessions) {
-  if (!sessions.length) return el("p", { class: "tenue" }, "Sin sesiones registradas.");
-  return el("div", {}, sessions.map((session) => el("div", { class: "tarjeta" },
-    el("div", {}, el("strong", {}, nombreAgente(session.agent)), el("span", { class: "tenue" }, ` · ${session.date} · ${session.id}${session.prompt ? ` · ${session.prompt}` : ""}`)),
-    el("p", {}, session.summary),
-    (session.statusChanges ?? []).length ? el("ul", {}, session.statusChanges.map((change) => el("li", {}, enlace(`#tarea/${change.task}`, change.task), " ", chip(change.from), " → ", chip(change.to)))) : null,
-    (session.verification ?? []).length ? el("details", {}, el("summary", {}, "Verificación"), el("ul", {}, session.verification.map((item) => el("li", {}, el("code", {}, item.command), ` → ${item.result}`)))) : null,
-    (session.changedFiles ?? []).length ? el("details", {}, el("summary", {}, `Archivos (${session.changedFiles.length})`), el("ul", {}, session.changedFiles.map((file) => el("li", {}, el("code", {}, file))))) : null,
-    el("details", {}, el("summary", {}, "Relevo"), el("pre", {}, el("code", {}, session.handoff))),
-  )));
-}
-
-function listaPeticiones(requests) {
-  return el("ul", { class: "lista" }, requests.map((request) => el("li", {}, el("div", { class: "fila" }, el("span", { class: "id" }, request.id), el("span", { class: "principal" }, `${nombreAgente(request.from)} → ${nombreAgente(request.to)}: ${request.text}`), el("span", { class: `estado ${request.status === "open" ? "estado-review" : "estado-done"}` }, request.status === "open" ? "Abierta" : request.status === "answered" ? "Respondida" : "Retirada")))));
-}
-
-function vistaActividad() {
-  const plan = estado.plan;
-  const nodes = [el("h1", {}, "Actividad")];
-  nodes.push(el("h2", {}, "Sesiones"));
-  nodes.push(listaSesiones(plan.activity));
-  nodes.push(el("h2", {}, "Decisiones"));
-  nodes.push(plan.decisions.length ? el("ul", { class: "lista" }, plan.decisions.map((item) => el("li", {}, el("div", { class: "fila" }, el("span", { class: "id" }, item.id), el("span", { class: "principal" }, item.text), el("span", { class: "tenue" }, `${nombreAgente(item.agent)} · ${item.date}`))))) : el("p", { class: "tenue" }, "Sin decisiones."));
-  nodes.push(el("h2", {}, "Problemas"));
-  nodes.push(plan.problems.length ? el("ul", { class: "lista" }, plan.problems.map((item) => el("li", {}, el("div", { class: "fila" }, el("span", { class: "id" }, item.id), el("span", { class: "principal" }, item.text), el("span", { class: `estado ${item.resolved ? "estado-done" : item.blocking ? "estado-blocked" : "estado-review"}` }, item.resolved ? "Resuelto" : item.blocking ? "Bloquea" : "Abierto"))))) : el("p", { class: "tenue" }, "Sin problemas."));
-  nodes.push(el("h2", {}, "Peticiones"));
-  nodes.push(plan.requests.length ? listaPeticiones(plan.requests) : el("p", { class: "tenue" }, "Sin peticiones."));
-  return nodes;
-}
-
-function noEncontrado() {
-  return [el("h1", {}, "No encontrado"), el("p", {}, enlace("#resumen", "Volver al resumen"))];
-}
-
-function fecha(instant) {
-  const date = new Date(instant);
-  if (Number.isNaN(date.getTime())) return instant;
-  return date.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
-}
-
-function slug(text) {
-  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
-}
-
-function resolverRuta(from, target) {
-  const [path, anchor] = target.split("#");
-  const base = from.split("/").slice(0, -1);
-  const parts = path ? [...base, ...decodeURI(path).split("/")] : from.split("/");
-  const out = [];
-  for (const part of parts) {
-    if (part === "" || part === ".") continue;
-    if (part === "..") out.pop();
-    else out.push(part);
+function medidaDe(tareas) {
+  const pesos = { S: 1, M: 2, L: 3, XL: 5 };
+  const valores = { done: 1, review: 0.75, "in-progress": 0.5 };
+  const counts = { pending: 0, "in-progress": 0, review: 0, blocked: 0, done: 0, cancelled: 0 };
+  let peso = 0;
+  let logrado = 0;
+  let contadas = 0;
+  for (const item of tareas) {
+    counts[item.status] = (counts[item.status] ?? 0) + 1;
+    if (item.status === "cancelled") continue;
+    const w = pesos[item.complexity] ?? 1;
+    peso += w;
+    logrado += w * (valores[item.status] ?? 0);
+    contadas += 1;
   }
-  return { path: out.join("/"), anchor: anchor ?? "" };
+  return { tasks: tareas.length, counted: contadas, weight: peso, earned: logrado, percent: peso ? Math.round((logrado / peso) * 1000) / 10 : null, counts };
 }
 
-function hrefDocumento(from, target) {
-  if (/^https?:\/\//i.test(target)) return { href: target, external: true };
-  if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return null;
-  const { path, anchor } = resolverRuta(from, target);
-  if (!path.endsWith(".md")) return null;
-  return { href: `#docs/${path.replace(/\.md$/, "")}${anchor ? `@${anchor}` : ""}`, external: false };
+function tareasActuales() {
+  return app().tasks.filter((item) => item.scope !== "future");
 }
 
-function inline(text, from) {
-  const nodes = [];
-  const pattern = /(`[^`]+`)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*/g;
-  let last = 0;
-  for (const match of text.matchAll(pattern)) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
-    if (match[1]) nodes.push(el("code", {}, match[1].slice(1, -1)));
-    else if (match[2] !== undefined) {
-      const target = hrefDocumento(from, match[3]);
-      if (!target) nodes.push(el("span", {}, inline(match[2], from)));
-      else if (target.external) nodes.push(el("a", { href: target.href, target: "_blank", rel: "noopener noreferrer" }, inline(match[2], from)));
-      else nodes.push(el("a", { href: target.href }, inline(match[2], from)));
-    } else if (match[4] !== undefined) nodes.push(el("strong", {}, inline(match[4], from)));
-    else if (match[5] !== undefined) nodes.push(el("em", {}, inline(match[5], from)));
-    last = match.index + match[0].length;
+function idsDeApp() {
+  return new Set(app().tasks.map((item) => item.id));
+}
+
+function sesionesDeApp() {
+  const ids = idsDeApp();
+  return datos.plan.activity.filter((sesion) => !(sesion.tasks ?? []).length || (sesion.tasks ?? []).some((id) => ids.has(id)) || (sesion.statusChanges ?? []).some((cambio) => ids.has(cambio.task)));
+}
+
+function deApp(item) {
+  if (item.application) return item.application === app().id;
+  if (String(item.text ?? "").includes(`${app().prefix}-`)) return true;
+  return sesionesDeApp().some((sesion) => sesion.id === item.session);
+}
+
+function peticiones() {
+  return datos.plan.requests.filter(deApp);
+}
+
+function peticionesAbiertas() {
+  return peticiones().filter((item) => item.status === "open");
+}
+
+function bloqueos() {
+  const lista = [];
+  for (const item of datos.plan.blockers.filter(deApp)) lista.push({ id: item.id, texto: item.text || "Sin nota", quien: item.agent ?? "" });
+  for (const item of tareasActuales()) if (item.status === "blocked") lista.push({ id: item.id, texto: item.title, quien: item.owner });
+  for (const item of datos.plan.problems.filter(deApp)) if (item.blocking && !item.resolved) lista.push({ id: item.id, texto: item.text, quien: item.agent });
+  return lista;
+}
+
+function documentos() {
+  return datos.docs.docs;
+}
+
+function documento(id) {
+  return documentos().find((item) => item.id === id) ?? null;
+}
+
+function seccionDeDocumento(doc) {
+  if (!doc.application) return "normas";
+  if (doc.section === "adr") return "arquitectura";
+  return "informes";
+}
+
+function tituloPlano(texto) {
+  return String(texto ?? "").replace(/[`*]/g, "");
+}
+
+function ir(seccion, elemento) {
+  estado.seccion = seccion;
+  estado.elemento = elemento ?? null;
+  estado.movil = elemento || SIN_LISTA.has(seccion) ? "detalle" : "lista";
+  guardarPreferencia();
+  pintar();
+}
+
+function enlace(texto, seccion, elemento, titulo) {
+  const boton = nodo("button", "enlace", texto);
+  boton.type = "button";
+  if (titulo) boton.title = titulo;
+  boton.addEventListener("click", (evento) => {
+    evento.preventDefault();
+    evento.stopPropagation();
+    ir(seccion, elemento);
+  });
+  return boton;
+}
+
+function enlacePrompt(id) {
+  const item = prompt(id);
+  return enlace(corto(id), "prompts", id, item ? item.titleEs : null);
+}
+
+function enlaceTarea(id) {
+  const item = tarea(id);
+  return enlace(corto(id), "checklist", item ? `${item.module}@${id}` : null, item ? item.title : null);
+}
+
+function botonCopiar(texto) {
+  const boton = nodo("button", "accion", "Copiar prompt");
+  boton.type = "button";
+  boton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(texto);
+      boton.textContent = "Copiado";
+    } catch (error) {
+      boton.textContent = "Selecciona y copia";
+    }
+    setTimeout(() => {
+      boton.textContent = "Copiar prompt";
+    }, 1800);
+  });
+  return boton;
+}
+
+function seccionGrupo(titulo) {
+  const bloque = nodo("section", "grupo");
+  bloque.append(nodo("h2", null, titulo));
+  return bloque;
+}
+
+function cabeceraDetalle(titulo, sub) {
+  const caja = nodo("div", "cabecera-detalle");
+  const volver = nodo("button", "volver", "‹ Lista");
+  volver.type = "button";
+  volver.addEventListener("click", () => {
+    estado.movil = document.getElementById("vista").classList.contains("sin-lista") ? "secciones" : "lista";
+    pintar();
+  });
+  caja.append(volver, nodo("h1", null, titulo));
+  if (sub) caja.append(enriquecido("p", "sub", sub));
+  return caja;
+}
+
+function filaBarra(nombre, medida, extra) {
+  const fila = nodo("div", "hito");
+  const arriba = nodo("div", "hito-arriba");
+  arriba.append(nodo("span", "texto", nombre));
+  if (extra) arriba.append(extra);
+  fila.append(arriba, medidor(medida));
+  return fila;
+}
+
+function chipsTareas(ids) {
+  const caja = nodo("div", "hito-tareas");
+  for (const id of ids) {
+    const item = tarea(id);
+    const marca = chip(corto(id), `estado-${item ? item.status : "pending"}`);
+    if (item) marca.title = `${item.title} · ${ESTADOS[item.status] ?? item.status}`;
+    caja.append(marca);
   }
-  if (last < text.length) nodes.push(text.slice(last));
-  return nodes;
+  return caja;
 }
 
-function celdas(line) {
-  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, "|"));
+function tarjetaPrompt(item) {
+  const tarjeta = nodo("article", "tarjeta");
+  const arriba = nodo("div", "tarjeta-arriba");
+  arriba.append(chipAgente(item.agent), chipEstado(item.status), chip(ROLES[item.role] ?? item.role, ""));
+  arriba.append(nodo("strong", null, `${corto(item.id)} · ${item.titleEs}`));
+  tarjeta.append(arriba);
+  const quien = agente(item.agent);
+  tarjeta.append(nodo("p", "tenue", [quien.name, (quien.tools ?? []).join(", ")].filter(Boolean).join(" · ")));
+  const lista = nodo("dl", "metadatos");
+  const fila = (nombre, rellenar) => {
+    const dd = nodo("dd");
+    rellenar(dd);
+    lista.append(nodo("dt", null, nombre), dd);
+  };
+  fila("Requisitos", (dd) => {
+    if (!item.prerequisites.length) dd.append(nodo("span", null, "Ninguno: puede empezar ya"));
+    for (const id of item.prerequisites) dd.append(enlacePrompt(id));
+  });
+  const paralelos = app().prompts.filter((otro) => otro.phase === item.phase && otro.group === item.group && otro.id !== item.id);
+  fila("En paralelo", (dd) => {
+    if (!paralelos.length) dd.append(nodo("span", null, "No, va solo en su grupo"));
+    for (const otro of paralelos) dd.append(enlacePrompt(otro.id));
+  });
+  fila("Tareas", (dd) => dd.append(...chipsTareas(item.tasks).childNodes));
+  tarjeta.append(lista);
+  const acciones = nodo("div", "acciones");
+  acciones.append(botonCopiar(item.text));
+  const plegable = nodo("details", "prompt");
+  plegable.append(nodo("summary", null, `Ver prompt (${Math.max(1, Math.round(item.text.length / 1000))} mil caracteres, en inglés)`), nodo("pre", null, item.text));
+  acciones.append(plegable);
+  tarjeta.append(acciones);
+  return tarjeta;
 }
 
-function renderMarkdown(source, from) {
-  const lines = source.replace(/\r\n/g, "\n").split("\n");
-  const root = el("div");
-  let index = 0;
-  const isBlockStart = (line) => /^(#{1,6} |```|>|\s*[-*] |\s*\d+\. |\|)/.test(line) || line.trim() === "";
-  while (index < lines.length) {
-    const line = lines[index];
-    if (line.trim() === "") { index += 1; continue; }
-    const fence = /^```(\S*)/.exec(line);
-    if (fence) {
-      const body = [];
-      index += 1;
-      while (index < lines.length && !/^```/.test(lines[index])) { body.push(lines[index]); index += 1; }
-      index += 1;
-      root.append(el("pre", {}, el("code", { "data-lenguaje": fence[1] || null }, body.join("\n"))));
+function filaTarea(item, abierta) {
+  const caja = nodo("details", "item");
+  caja.id = `tarea-${item.id}`;
+  if (abierta) caja.open = true;
+  const resumen = nodo("summary");
+  const marcasEstado = { done: "✓", "in-progress": "…", review: "◐", blocked: "!" };
+  resumen.append(nodo("span", `caja ${item.status}`, marcasEstado[item.status] ?? ""));
+  const texto = nodo("span", "texto");
+  texto.append(enriquecido("span", null, item.title));
+  const sub = nodo("span", "tenue");
+  sub.append(`${corto(item.id)} · ${nombreFaseCorto(item.phase)} · `);
+  if (item.prompt) sub.append(enlacePrompt(item.prompt));
+  else sub.append(item.owner === "acmis" ? "lo haces tú" : `lo hace ${agente(item.owner).name}`);
+  texto.append(sub);
+  const marcas = nodo("span", "marcas");
+  marcas.append(chip(item.priority, `prio-${item.priority}`), chip(item.complexity, ""), chipAgente(item.owner), chipEstado(item.status, item.scope));
+  resumen.append(texto, marcas);
+  caja.append(resumen);
+  const cuerpo = nodo("div", "cuerpo");
+  if (item.description) cuerpo.append(enriquecido("p", "parrafo", item.description));
+  if ((item.dependsOn ?? []).length) {
+    const linea = nodo("p", "tenue", "Depende de: ");
+    for (const id of item.dependsOn) linea.append(enlaceTarea(id), " ");
+    cuerpo.append(linea);
+  }
+  cuerpo.append(nodo("strong", null, "Criterios de aceptación"));
+  const criterios = nodo("ol");
+  for (const criterio of item.acceptance) criterios.append(enriquecido("li", null, criterio));
+  cuerpo.append(criterios);
+  if (item.history.length) {
+    cuerpo.append(nodo("strong", null, "Historial"));
+    const historial = nodo("ul");
+    for (const cambio of item.history) {
+      const linea = nodo("li");
+      linea.append(chipEstado(cambio.from), " → ", chipEstado(cambio.to), ` ${fechaHora(cambio.at)} · ${agente(cambio.agent).name}`);
+      if (cambio.note) linea.append(enriquecido("div", "tenue", cambio.note));
+      for (const prueba of cambio.evidence ?? []) linea.append(enriquecido("div", "tenue", `Criterio ${prueba.criterion} · \`${prueba.value}\` → ${prueba.result}`));
+      historial.append(linea);
+    }
+    cuerpo.append(historial);
+  }
+  caja.append(cuerpo);
+  return caja;
+}
+
+function entradaSesion(sesion) {
+  const caja = nodo("details", "entrada");
+  const resumen = nodo("summary");
+  resumen.append(chipAgente(sesion.agent), nodo("span", "texto", sesion.summary), nodo("span", "tenue", `${sesion.date} · ${sesion.id}`));
+  caja.append(resumen);
+  caja.append(enriquecido("p", "parrafo", sesion.summary));
+  if ((sesion.statusChanges ?? []).length) {
+    const lista = nodo("ul");
+    for (const cambio of sesion.statusChanges) {
+      const linea = nodo("li");
+      linea.append(enlaceTarea(cambio.task), " ", chipEstado(cambio.from), " → ", chipEstado(cambio.to));
+      lista.append(linea);
+    }
+    caja.append(lista);
+  }
+  if ((sesion.verification ?? []).length) {
+    caja.append(nodo("strong", null, "Verificación"));
+    const lista = nodo("ul");
+    for (const prueba of sesion.verification) lista.append(enriquecido("li", null, `\`${prueba.command}\` → ${prueba.result}`));
+    caja.append(lista);
+  }
+  if ((sesion.changedFiles ?? []).length) {
+    const archivos = nodo("details");
+    archivos.append(nodo("summary", "tenue", `Archivos (${sesion.changedFiles.length})`));
+    const lista = nodo("ul");
+    for (const archivo of sesion.changedFiles) lista.append(enriquecido("li", null, `\`${archivo}\``));
+    archivos.append(lista);
+    caja.append(archivos);
+  }
+  if (sesion.handoff) {
+    caja.append(nodo("strong", null, "Relevo"));
+    caja.append(nodo("pre", "bloque-codigo", sesion.handoff));
+  }
+  return caja;
+}
+
+function pintarIndicadores() {
+  const zona = document.getElementById("indicadores");
+  const actual = app();
+  const medida = actual.progress.current;
+  const activa = actual.phases.find((item) => item.status === "active");
+  const hechos = actual.prompts.filter((item) => item.status === "done").length;
+  const abiertas = peticionesAbiertas().length;
+  const bloqueadas = bloqueos().length;
+  const marcas = [chip(`Total ${porcentaje(medida)}`, "progreso")];
+  if (activa) marcas.push(chip(`${activa.name} · ${porcentaje(actual.progress.phases[activa.id])}`, "estado-active"));
+  marcas.push(chip(`Tareas ${medida.counts.done}/${medida.counted}`, ""));
+  marcas.push(chip(`Prompts ${hechos}/${actual.prompts.length}`, ""));
+  marcas.push(chip(`Peticiones abiertas ${abiertas}`, abiertas ? "estado-blocked" : ""));
+  marcas.push(chip(`Bloqueos ${bloqueadas}`, bloqueadas ? "estado-blocked" : ""));
+  zona.replaceChildren(...marcas);
+}
+
+function pintarSecciones() {
+  const columna = document.getElementById("col-secciones");
+  const abiertas = peticionesAbiertas().length;
+  const bloqueadas = bloqueos().length;
+  columna.replaceChildren(...SECCIONES.map((seccion) => {
+    const boton = nodo("button", `fila${estado.seccion === seccion.id ? " activa" : ""}`);
+    boton.type = "button";
+    boton.append(nodo("span", "icono", seccion.icono), nodo("span", "texto", seccion.nombre));
+    if (seccion.id === "peticiones" && abiertas) boton.append(nodo("span", "contador", abiertas));
+    if (seccion.id === "progreso" && bloqueadas) boton.append(nodo("span", "contador", bloqueadas));
+    boton.addEventListener("click", () => ir(seccion.id, null));
+    return boton;
+  }));
+}
+
+function filaLista(clave, titulo, sub, extra, color) {
+  const boton = nodo("button", `fila${estado.elemento === clave ? " activa" : ""}`);
+  boton.type = "button";
+  if (color) {
+    const punto = nodo("span", "punto");
+    punto.style.background = color;
+    boton.append(punto);
+  }
+  const textos = nodo("span", "texto");
+  textos.append(nodo("span", "titulo", titulo));
+  if (sub) textos.append(nodo("span", "sub", sub));
+  boton.append(textos);
+  if (extra) boton.append(extra);
+  boton.addEventListener("click", () => ir(estado.seccion, clave));
+  return boton;
+}
+
+function elementosDe(seccion) {
+  const actual = app();
+  if (seccion === "plan") {
+    return actual.phases.map((item) => {
+      const grupos = gruposDeFase(item).length;
+      const sub = item.prompts.length ? `${item.prompts.length} prompts · ${grupos} ${grupos === 1 ? "envío" : "envíos"}` : `${item.tasks.length} tareas · sin prompts todavía`;
+      const marca = item.scope === "future" ? chip("Futuro", "estado-future") : chip(porcentaje(actual.progress.phases[item.id]), item.status === "active" ? "estado-active" : "progreso");
+      return { clave: item.id, fila: () => filaLista(item.id, item.name, sub, marca) };
+    });
+  }
+  if (seccion === "checklist") {
+    return actual.modules.map((item) => {
+      const tareas = actual.tasks.filter((t) => t.module === item.id);
+      const medida = medidaDe(tareas);
+      const futuro = tareas.every((t) => t.scope === "future");
+      return { clave: item.id, fila: () => filaLista(item.id, item.name, `${medida.counts.done}/${medida.counted} tareas`, futuro ? chip("Futuro", "estado-future") : chip(porcentaje(medida), "progreso")) };
+    });
+  }
+  if (seccion === "progreso") {
+    const bloqueadas = bloqueos().length;
+    return [
+      ["total", "Total de la aplicación", null],
+      ["fases", "Por fase", null],
+      ["modulos", "Por módulo", null],
+      ["agentes", "Por agente", null],
+      ["estadisticas", "Estadísticas de desarrollo", null],
+      ["bloqueos", "Bloqueos", chip(String(bloqueadas), bloqueadas ? "estado-blocked" : "")],
+    ].map(([clave, titulo, extra]) => ({ clave, fila: () => filaLista(clave, titulo, null, extra) }));
+  }
+  if (seccion === "prompts") {
+    const lista = [];
+    for (const item of actual.phases.filter((f) => f.prompts.length)) {
+      lista.push({ titulo: item.name });
+      for (const [grupo, prompts] of gruposDeFase(item)) {
+        for (const p of prompts) lista.push({ clave: p.id, fila: () => filaLista(p.id, `${corto(p.id)} · ${p.titleEs}`, `${etiquetaAgente(p.agent)} · Grupo ${numeroGrupo(grupo)}`, chipEstado(p.status), colorAgente(p.agent)) });
+      }
+    }
+    return lista;
+  }
+  if (seccion === "informes" || seccion === "arquitectura" || seccion === "normas") {
+    const propios = documentos().filter((doc) => seccionDeDocumento(doc) === seccion && (!doc.application || doc.application === actual.id));
+    const lista = [];
+    if (seccion === "arquitectura") lista.push({ clave: "decisiones", fila: () => filaLista("decisiones", "Decisiones registradas", `${datos.plan.decisions.filter(deApp).length} decisiones`, null) });
+    const titulos = { general: seccion === "normas" ? "Normas" : "Producto y plan", specs: "Especificaciones", adr: "Decisiones de arquitectura (ADR)", templates: "Plantillas" };
+    let anterior = null;
+    for (const doc of propios) {
+      if (doc.section !== anterior) {
+        lista.push({ titulo: titulos[doc.section] ?? doc.section });
+        anterior = doc.section;
+      }
+      lista.push({ clave: doc.id, fila: () => filaLista(doc.id, tituloPlano(doc.title), doc.path.split("/").at(-1), null) });
+    }
+    return lista;
+  }
+  if (seccion === "agentes") {
+    return datos.plan.agents.filter((item) => actual.progress.agents[item.id]).map((item) => ({
+      clave: item.id,
+      fila: () => filaLista(item.id, item.name, item.kind === "human" ? "Propietario" : item.model, chip(porcentaje(actual.progress.agents[item.id]), "progreso"), colorAgente(item.id)),
+    }));
+  }
+  if (seccion === "peticiones") {
+    return [...peticiones()].sort((a, b) => Number(a.status !== "open") - Number(b.status !== "open") || String(b.date).localeCompare(String(a.date))).map((item) => ({
+      clave: item.id,
+      fila: () => filaLista(item.id, `${item.id} · ${item.text}`, `${agente(item.from).name} → ${agente(item.to).name}`, chip(item.status === "open" ? "Abierta" : item.status === "answered" ? "Respondida" : "Retirada", item.status === "open" ? "estado-blocked" : "estado-done")),
+    }));
+  }
+  if (seccion === "registro") {
+    const dias = new Map();
+    const sumar = (dia) => dias.set(dia, (dias.get(dia) ?? 0) + 1);
+    for (const sesion of sesionesDeApp()) sumar(sesion.date);
+    for (const item of [...datos.plan.decisions, ...datos.plan.problems, ...datos.plan.requests].filter(deApp)) sumar(item.date);
+    return [...dias.keys()].sort().reverse().map((dia) => ({ clave: dia, fila: () => filaLista(dia, fechaLarga(dia), null, chip(String(dias.get(dia)), "")) }));
+  }
+  return [];
+}
+
+function porDefecto(elementos) {
+  if (estado.seccion === "plan") {
+    const activa = app().phases.find((item) => item.status === "active");
+    if (activa) return activa.id;
+  }
+  if (estado.seccion === "prompts") {
+    const siguiente = app().prompts.find((item) => item.status !== "done");
+    if (siguiente) return siguiente.id;
+  }
+  return elementos.find((e) => e.clave)?.clave ?? null;
+}
+
+function pintarLista() {
+  const columna = document.getElementById("col-lista");
+  const vista = document.getElementById("vista");
+  const elementos = SIN_LISTA.has(estado.seccion) ? [] : elementosDe(estado.seccion);
+  vista.classList.toggle("sin-lista", elementos.length === 0);
+  columna.replaceChildren();
+  if (!elementos.length) return;
+  const cabecera = nodo("div", "cabecera-columna");
+  const volver = nodo("button", "volver", "‹ Secciones");
+  volver.type = "button";
+  volver.addEventListener("click", () => {
+    estado.movil = "secciones";
+    pintar();
+  });
+  cabecera.append(volver, nodo("span", "nombre-columna", SECCIONES.find((s) => s.id === estado.seccion)?.nombre ?? ""));
+  columna.append(cabecera);
+  const base = (estado.elemento ?? "").split("@")[0];
+  if (!elementos.some((e) => e.clave === base)) estado.elemento = porDefecto(elementos);
+  for (const e of elementos) columna.append(e.clave ? e.fila() : nodo("div", "titulo-lista", e.titulo));
+}
+
+function detalleFase(item) {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  zona.append(cabeceraDetalle(item.name, item.objective));
+  if (item.scope !== "future") zona.append(cifraGrande(actual.progress.phases[item.id]));
+  const datosFase = nodo("p", "tenue");
+  datosFase.append(chipEstado(item.status, item.scope), ` ${actual.platforms.find((p) => p.id === item.platform)?.name ?? item.platform ?? ""}`);
+  if (item.dependsOn.length) {
+    datosFase.append(" · Depende de ");
+    item.dependsOn.forEach((id, indice) => datosFase.append(indice ? ", " : "", enlace(fase(id)?.name ?? id, "plan", id)));
+  }
+  zona.append(datosFase);
+  const criterios = nodo("details", "entrada");
+  criterios.append(nodo("summary", null, `Criterios de cierre de la fase (${item.completion.length})`));
+  const lista = nodo("ol");
+  for (const criterio of item.completion) lista.append(enriquecido("li", null, criterio));
+  criterios.append(lista);
+  zona.append(criterios);
+  for (const [grupo, prompts] of gruposDeFase(item)) {
+    const numero = numeroGrupo(grupo);
+    const bloque = seccionGrupo(prompts.length > 1 ? `Grupo ${numero} · ${prompts.length} prompts a la vez` : `Grupo ${numero}`);
+    const rejilla = nodo("div", "rejilla");
+    for (const p of prompts) rejilla.append(tarjetaPrompt(p));
+    bloque.append(rejilla);
+    zona.append(bloque);
+  }
+  const tareas = item.tasks.map(tarea).filter(Boolean);
+  if (item.prompts.length) {
+    const plegable = nodo("details", "entrada");
+    plegable.append(nodo("summary", null, `Tareas de la fase (${tareas.length})`));
+    for (const t of tareas) plegable.append(filaTarea(t));
+    zona.append(plegable);
+  } else {
+    zona.append(nodo("p", "nota", "Fase sin prompts todavía: se escribirán al abrirla. Estas son sus tareas."));
+    const bloque = seccionGrupo(`Tareas (${tareas.length})`);
+    for (const t of tareas) bloque.append(filaTarea(t));
+    zona.append(bloque);
+  }
+  return zona;
+}
+
+function detalleOrden() {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  zona.append(cabeceraDetalle("Orden de envío", "Qué prompt enviar a cada agente y cuándo. Los de la misma línea se envían a la vez; cada línea empieza cuando la anterior está hecha."));
+  const secuencia = nodo("div", "secuencia");
+  for (const item of actual.phases) {
+    const bloque = nodo("div", `paso-fase${item.scope === "future" ? " futura" : ""}`);
+    const titulo = nodo("h3");
+    titulo.append(enlace(item.name, "plan", item.id), " ", item.scope === "future" ? chip("Futuro", "estado-future") : chip(porcentaje(actual.progress.phases[item.id]), item.status === "active" ? "estado-active" : "progreso"));
+    bloque.append(titulo);
+    const grupos = gruposDeFase(item);
+    if (!grupos.length) bloque.append(nodo("p", "tenue", `${item.tasks.length} tareas; sin prompts todavía.`));
+    for (const [grupo, prompts] of grupos) {
+      const ola = nodo("div", "ola");
+      ola.append(nodo("span", "tenue", `Grupo ${numeroGrupo(grupo)}`));
+      for (const p of prompts) {
+        const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${etiquetaAgente(p.agent)} · ${p.titleEs}`);
+        boton.type = "button";
+        boton.addEventListener("click", () => ir("prompts", p.id));
+        ola.append(boton);
+      }
+      bloque.append(ola);
+    }
+    secuencia.append(bloque);
+  }
+  zona.append(secuencia);
+  return zona;
+}
+
+function detalleModulo(item, abrir) {
+  const zona = document.createDocumentFragment();
+  const tareas = app().tasks.filter((t) => t.module === item.id);
+  const medida = medidaDe(tareas);
+  const futuro = tareas.every((t) => t.scope === "future");
+  zona.append(cabeceraDetalle(item.name, item.summary));
+  zona.append(cifraGrande(medida, futuro ? "Futuro" : porcentaje(medida)));
+  const grupos = new Map();
+  for (const t of tareas) {
+    if (!grupos.has(t.group)) grupos.set(t.group, []);
+    grupos.get(t.group).push(t);
+  }
+  for (const [grupo, lista] of grupos) {
+    const bloque = seccionGrupo(grupo);
+    for (const t of lista) bloque.append(filaTarea(t, t.id === abrir));
+    zona.append(bloque);
+  }
+  zona.append(nodo("p", "nota", "Prioridad: P0 imprescindible, P1 necesaria para la versión completa, P2 mejora. Complejidad S, M, L y XL: pesa 1, 2, 3 y 5 en el progreso."));
+  return zona;
+}
+
+function recuentoEstados(medida) {
+  const c = medida.counts;
+  return `**${c.done}** hechas · **${c.review}** en revisión · **${c["in-progress"]}** en curso · **${c.blocked}** bloqueadas · **${c.pending}** pendientes`;
+}
+
+function detalleProgreso(clave) {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  if (clave === "total") {
+    const medida = actual.progress.current;
+    zona.append(cabeceraDetalle(`Progreso de ${actual.name}`, "Solo cuentan las fases del alcance actual; cada tarea pesa según su complejidad."));
+    zona.append(cifraGrande(medida));
+    zona.append(enriquecido("p", "parrafo", `${medida.counted} tareas: ${recuentoEstados(medida)}.`));
+    const bloque = seccionGrupo("Alcance");
+    bloque.append(filaBarra("Alcance actual", medida, chip(porcentaje(medida), "progreso")));
+    bloque.append(filaBarra("Alcance futuro (no cuenta)", actual.progress.future, chip(porcentaje(actual.progress.future), "estado-future")));
+    zona.append(bloque);
+    const plataformas = seccionGrupo("Plataformas");
+    for (const p of actual.platforms) {
+      const linea = nodo("div", "linea");
+      linea.append(nodo("span", "texto", p.name), chip(p.scope === "future" ? "Futuro" : "Actual", p.scope === "future" ? "estado-future" : "estado-active"));
+      plataformas.append(linea);
+    }
+    zona.append(plataformas);
+    return zona;
+  }
+  if (clave === "fases") {
+    zona.append(cabeceraDetalle("Progreso por fase", "Cada chip es una tarea; pasa el cursor para ver su título."));
+    for (const item of actual.phases) {
+      const medida = item.scope === "future" ? medidaDe(item.tasks.map(tarea).filter(Boolean)) : actual.progress.phases[item.id];
+      const fila = filaBarra(item.name, medida, item.scope === "future" ? chip("Futuro", "estado-future") : chip(porcentaje(medida), item.status === "active" ? "estado-active" : "progreso"));
+      fila.append(chipsTareas(item.tasks));
+      zona.append(fila);
+    }
+    return zona;
+  }
+  if (clave === "modulos") {
+    zona.append(cabeceraDetalle("Progreso por módulo", null));
+    for (const item of actual.modules) {
+      const tareas = actual.tasks.filter((t) => t.module === item.id);
+      const medida = medidaDe(tareas);
+      const futuro = tareas.every((t) => t.scope === "future");
+      const fila = filaBarra(`${item.id} · ${item.name}`, medida, futuro ? chip("Futuro", "estado-future") : chip(porcentaje(medida), "progreso"));
+      fila.append(chipsTareas(tareas.map((t) => t.id)));
+      zona.append(fila);
+    }
+    return zona;
+  }
+  if (clave === "agentes") {
+    zona.append(cabeceraDetalle("Progreso por agente", "Tareas del alcance actual asignadas a cada agente."));
+    for (const item of datos.plan.agents) {
+      const medida = actual.progress.agents[item.id];
+      if (!medida) continue;
+      const fila = filaBarra(`${item.name} · ${medida.counts.done}/${medida.counted} tareas`, medida, chip(porcentaje(medida), "progreso"));
+      fila.append(enriquecido("p", "tenue", recuentoEstados(medida)));
+      zona.append(fila);
+    }
+    return zona;
+  }
+  if (clave === "estadisticas") return detalleEstadisticas();
+  zona.append(cabeceraDetalle("Bloqueos", null));
+  const lista = bloqueos();
+  if (!lista.length) zona.append(nodo("p", "nota", "Sin bloqueos."));
+  for (const item of lista) {
+    const linea = nodo("div", "linea");
+    linea.append(nodo("code", null, corto(item.id)), enriquecido("span", "texto", item.texto));
+    if (item.quien) linea.append(chipAgente(item.quien));
+    zona.append(linea);
+  }
+  return zona;
+}
+
+function estadistica(valor, nombre) {
+  const caja = nodo("div", "tarjeta estadistica");
+  caja.append(nodo("strong", null, valor), nodo("span", "tenue", nombre));
+  return caja;
+}
+
+function detalleEstadisticas() {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  const sesiones = sesionesDeApp();
+  const evidencias = actual.tasks.reduce((suma, t) => suma + t.history.reduce((s, cambio) => s + (cambio.evidence ?? []).length, 0), 0);
+  const envios = actual.phases.reduce((suma, f) => suma + gruposDeFase(f).length, 0);
+  const caracteres = actual.prompts.reduce((suma, p) => suma + p.text.length, 0);
+  const docs = documentos().filter((doc) => doc.application === actual.id);
+  zona.append(cabeceraDetalle("Estadísticas de desarrollo", `${actual.name} · generado por ${datos.plan.generator.name} ${datos.plan.generator.version}`));
+  const rejilla = nodo("div", "estadisticas");
+  rejilla.append(
+    estadistica(tareasActuales().length, "tareas del alcance actual"),
+    estadistica(actual.tasks.length - tareasActuales().length, "tareas futuras"),
+    estadistica(actual.phases.length, "fases"),
+    estadistica(actual.modules.length, "módulos"),
+    estadistica(actual.prompts.length, "prompts"),
+    estadistica(envios, "envíos (grupos)"),
+    estadistica(`${Math.round(caracteres / 1000)} mil`, "caracteres de prompts"),
+    estadistica(docs.length, "documentos"),
+    estadistica(docs.filter((doc) => doc.section === "adr").length, "ADR"),
+    estadistica(sesiones.length, "sesiones registradas"),
+    estadistica(evidencias, "evidencias de cierre"),
+    estadistica(datos.plan.decisions.filter(deApp).length, "decisiones"),
+    estadistica(peticiones().length, "peticiones"),
+    estadistica(datos.plan.problems.filter(deApp).length, "problemas"),
+  );
+  zona.append(rejilla);
+  const porPrioridad = seccionGrupo("Tareas por prioridad");
+  for (const prioridad of ["P0", "P1", "P2"]) {
+    const medida = medidaDe(tareasActuales().filter((t) => t.priority === prioridad));
+    if (!medida.tasks) continue;
+    porPrioridad.append(filaBarra(`${prioridad} · ${medida.counts.done}/${medida.counted} hechas`, medida, chip(porcentaje(medida), `prio-${prioridad}`)));
+  }
+  zona.append(porPrioridad);
+  const porComplejidad = seccionGrupo("Tareas por complejidad");
+  for (const complejidad of ["S", "M", "L", "XL"]) {
+    const medida = medidaDe(tareasActuales().filter((t) => t.complexity === complejidad));
+    if (!medida.tasks) continue;
+    porComplejidad.append(filaBarra(`${complejidad} · ${medida.counted} tareas · peso ${medida.weight}`, medida, chip(porcentaje(medida), "progreso")));
+  }
+  zona.append(porComplejidad);
+  const porAgente = seccionGrupo("Prompts por agente");
+  for (const item of datos.plan.agents) {
+    const propios = actual.prompts.filter((p) => p.agent === item.id);
+    if (!propios.length) continue;
+    const hechos = propios.filter((p) => p.status === "done").length;
+    porAgente.append(filaBarra(`${item.name} · ${hechos}/${propios.length} prompts hechos`, { percent: (hechos / propios.length) * 100 }, chipAgente(item.id)));
+  }
+  zona.append(porAgente);
+  return zona;
+}
+
+function detallePrompt(item) {
+  const zona = document.createDocumentFragment();
+  zona.append(cabeceraDetalle(`${corto(item.id)} · ${item.titleEs}`, item.title));
+  const datosPrompt = nodo("p", "tenue");
+  datosPrompt.append(enlace(fase(item.phase)?.name ?? item.phase, "plan", item.phase), ` · Grupo ${numeroGrupo(item.group)} · ${item.source}`);
+  zona.append(datosPrompt);
+  zona.append(tarjetaPrompt(item));
+  const archivos = seccionGrupo("Propiedad de archivos");
+  const rejilla = nodo("div", "rejilla");
+  const propios = nodo("div", "tarjeta");
+  propios.append(nodo("strong", null, "Puede modificar"));
+  const listaPropios = nodo("ul");
+  for (const ruta of item.owns) listaPropios.append(enriquecido("li", null, `\`${ruta}\``));
+  propios.append(listaPropios);
+  const prohibidos = nodo("div", "tarjeta");
+  prohibidos.append(nodo("strong", null, "No puede tocar"));
+  const listaProhibidos = nodo("ul");
+  for (const ruta of item.forbids) listaProhibidos.append(enriquecido("li", null, `\`${ruta}\``));
+  if (!item.forbids.length) listaProhibidos.append(nodo("li", "tenue", "Nada explícito; el resto es de solo lectura."));
+  prohibidos.append(listaProhibidos);
+  rejilla.append(propios, prohibidos);
+  archivos.append(rejilla);
+  zona.append(archivos);
+  if (item.checks.length) {
+    const comprobaciones = seccionGrupo("Comprobaciones");
+    for (const orden of item.checks) comprobaciones.append(enriquecido("div", "linea", `\`${orden}\``));
+    zona.append(comprobaciones);
+  }
+  const tareas = seccionGrupo("Tareas");
+  for (const id of item.tasks) {
+    const t = tarea(id);
+    if (t) tareas.append(filaTarea(t));
+  }
+  zona.append(tareas);
+  return zona;
+}
+
+function detalleDecisiones() {
+  const zona = document.createDocumentFragment();
+  zona.append(cabeceraDetalle("Decisiones registradas", "Decisiones tomadas durante las sesiones; las de arquitectura duraderas están en los ADR."));
+  const lista = datos.plan.decisions.filter(deApp);
+  if (!lista.length) zona.append(nodo("p", "nota", "Sin decisiones."));
+  for (const item of lista) {
+    const linea = nodo("div", "linea");
+    linea.append(nodo("code", null, item.id), enriquecido("span", "texto", item.text), nodo("span", "tenue", `${agente(item.agent).name} · ${item.date}`));
+    zona.append(linea);
+  }
+  const problemas = datos.plan.problems.filter(deApp);
+  if (problemas.length) {
+    const bloque = seccionGrupo("Problemas");
+    for (const item of problemas) {
+      const linea = nodo("div", "linea");
+      linea.append(nodo("code", null, item.id), enriquecido("span", "texto", item.text), chip(item.resolved ? "Resuelto" : item.blocking ? "Bloquea" : "Abierto", item.resolved ? "estado-done" : "estado-blocked"));
+      bloque.append(linea);
+    }
+    zona.append(bloque);
+  }
+  return zona;
+}
+
+function detalleAgente(item) {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  const medida = actual.progress.agents[item.id];
+  zona.append(cabeceraDetalle(item.name, item.kind === "human" ? "Persona · propietario" : `${item.model} · ${(item.tools ?? []).join(", ")}`));
+  if (medida) zona.append(cifraGrande(medida));
+  const roles = nodo("div", "hito-tareas");
+  for (const rol of item.roles) {
+    const marca = chip(ROLES[rol] ?? rol, "progreso");
+    marca.title = datos.plan.roles.find((r) => r.id === rol)?.description ?? "";
+    roles.append(marca);
+  }
+  zona.append(roles);
+  const propias = actual.tasks.filter((t) => t.owner === item.id);
+  const grupos = [
+    ["En marcha", propias.filter((t) => ["in-progress", "review", "blocked"].includes(t.status))],
+    ["Pendientes", propias.filter((t) => t.status === "pending" && t.scope !== "future")],
+    ["Hechas", propias.filter((t) => t.status === "done")],
+  ];
+  for (const [titulo, lista] of grupos) {
+    const bloque = seccionGrupo(`${titulo} (${lista.length})`);
+    if (!lista.length) bloque.append(nodo("p", "nota", "Ninguna."));
+    for (const t of lista) bloque.append(filaTarea(t));
+    zona.append(bloque);
+  }
+  const prompts = actual.prompts.filter((p) => p.agent === item.id);
+  if (prompts.length) {
+    const bloque = seccionGrupo(`Prompts (${prompts.length})`);
+    const caja = nodo("div", "hito-tareas");
+    for (const p of prompts) {
+      const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${p.titleEs}`);
+      boton.type = "button";
+      boton.addEventListener("click", () => ir("prompts", p.id));
+      caja.append(boton);
+    }
+    bloque.append(caja);
+    zona.append(bloque);
+  }
+  const sesiones = sesionesDeApp().filter((s) => s.agent === item.id);
+  const bloque = seccionGrupo(`Sesiones (${sesiones.length})`);
+  if (!sesiones.length) bloque.append(nodo("p", "nota", "Sin sesiones registradas."));
+  for (const sesion of sesiones) bloque.append(entradaSesion(sesion));
+  zona.append(bloque);
+  return zona;
+}
+
+function detallePeticion(item) {
+  const zona = document.createDocumentFragment();
+  zona.append(cabeceraDetalle(item.id, `${agente(item.from).name} → ${agente(item.to).name} · ${item.date}`));
+  zona.append(chip(item.status === "open" ? "Abierta" : item.status === "answered" ? "Respondida" : "Retirada", item.status === "open" ? "estado-blocked" : "estado-done"));
+  zona.append(enriquecido("p", "parrafo", item.text));
+  if (item.answer) zona.append(enriquecido("p", "parrafo", `**Respuesta:** ${item.answer}`));
+  zona.append(nodo("p", "tenue", `Sesión ${item.session}`));
+  return zona;
+}
+
+function detalleDia(dia) {
+  const zona = document.createDocumentFragment();
+  zona.append(cabeceraDetalle(fechaLarga(dia), null));
+  const sesiones = sesionesDeApp().filter((s) => s.date === dia);
+  if (sesiones.length) {
+    const bloque = seccionGrupo("Sesiones");
+    for (const sesion of sesiones) bloque.append(entradaSesion(sesion));
+    zona.append(bloque);
+  }
+  const apartados = [
+    ["Decisiones", datos.plan.decisions],
+    ["Peticiones", datos.plan.requests],
+    ["Problemas", datos.plan.problems],
+  ];
+  for (const [titulo, lista] of apartados) {
+    const delDia = lista.filter((item) => item.date === dia && deApp(item));
+    if (!delDia.length) continue;
+    const bloque = seccionGrupo(titulo);
+    for (const item of delDia) {
+      const linea = nodo("div", "linea");
+      linea.append(nodo("code", null, item.id), enriquecido("span", "texto", item.text), chipAgente(item.agent ?? item.from));
+      bloque.append(linea);
+    }
+    zona.append(bloque);
+  }
+  return zona;
+}
+
+function detalleEntorno() {
+  const zona = document.createDocumentFragment();
+  const actual = app();
+  zona.append(cabeceraDetalle(actual.name, actual.description));
+  const lista = nodo("dl", "metadatos");
+  const fila = (nombre, contenido) => {
+    const dd = nodo("dd");
+    dd.append(contenido);
+    lista.append(nodo("dt", null, nombre), dd);
+  };
+  fila("Suite", enriquecido("span", null, `${datos.plan.project.name} · ${datos.plan.project.description}`));
+  fila("Prefijo", enriquecido("span", null, `\`${actual.prefix}\``));
+  fila("Código", enriquecido("span", null, actual.codeRepository ? `\`${actual.codeRepository}\`` : "Pendiente de decidir"));
+  fila("Planificación", enriquecido("span", null, `\`${datos.plan.project.repository}\``));
+  const plataformas = nodo("span", "hito-tareas");
+  for (const p of actual.platforms) plataformas.append(chip(`${p.name} · ${p.scope === "future" ? "futuro" : "actual"}`, p.scope === "future" ? "estado-future" : "estado-active"));
+  fila("Plataformas", plataformas);
+  const arquitectura = documento(actual.architecture?.replace(/\.md$/, ""));
+  fila("Arquitectura", arquitectura ? enlace(tituloPlano(arquitectura.title), "informes", arquitectura.id) : nodo("span", null, actual.architecture ?? "—"));
+  fila("Generador", enriquecido("span", null, `${datos.plan.generator.name} ${datos.plan.generator.version} · esquema ${datos.plan.generator.schemaVersion} · huella \`${datos.plan.sourceDigest.slice(0, 12)}\``));
+  zona.append(lista);
+  const avisos = seccionGrupo("Avisos del generador");
+  if (!datos.plan.warnings.length) avisos.append(nodo("p", "nota", "Sin avisos: el plan es coherente."));
+  for (const aviso of datos.plan.warnings) avisos.append(enriquecido("div", "linea", aviso));
+  zona.append(avisos);
+  const publicar = seccionGrupo("Cómo se actualiza este panel");
+  const pasos = nodo("ol");
+  for (const paso of [
+    "Los agentes registran sus sesiones en `logs/<agente>.json` del repositorio de Ownais.",
+    "`npm run build` valida el plan y regenera el panel; `npm run verify` falla si algo no cuadra.",
+    "`npm run publish:masific` abre un pull request en Masific; al fusionarlo se despliega solo en masific.com/admin.",
+  ]) pasos.append(enriquecido("li", null, paso));
+  publicar.append(pasos);
+  zona.append(publicar);
+  return zona;
+}
+
+function detalleDocumento(doc) {
+  const zona = document.createDocumentFragment();
+  zona.append(cabeceraDetalle(tituloPlano(doc.title), null));
+  zona.append(enriquecido("p", "ruta", `\`${doc.path}\``));
+  const articulo = nodo("article", "documento");
+  articulo.append(renderMarkdown(doc.content.replace(/^\s*# [^\n]*\n/, ""), doc.path));
+  zona.append(articulo);
+  return zona;
+}
+
+function slug(texto) {
+  return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
+}
+
+function resolverRuta(desde, destino) {
+  const [ruta, ancla] = destino.split("#");
+  const base = desde.split("/").slice(0, -1);
+  const partes = ruta ? [...base, ...decodeURI(ruta).split("/")] : desde.split("/");
+  const salida = [];
+  for (const parte of partes) {
+    if (parte === "" || parte === ".") continue;
+    if (parte === "..") salida.pop();
+    else salida.push(parte);
+  }
+  return { ruta: salida.join("/"), ancla: ancla ?? "" };
+}
+
+function enlaceDocumento(texto, desde, destino) {
+  if (/^https?:\/\//i.test(destino)) {
+    const externo = nodo("a", null);
+    externo.href = destino;
+    externo.target = "_blank";
+    externo.rel = "noopener noreferrer";
+    externo.append(...texto);
+    return externo;
+  }
+  const { ruta, ancla } = resolverRuta(desde, destino);
+  const doc = ruta.endsWith(".md") ? documento(ruta.replace(/\.md$/, "")) : null;
+  if (!doc) {
+    const plano = nodo("span");
+    plano.append(...texto);
+    return plano;
+  }
+  const boton = enlace("", seccionDeDocumento(doc), ancla ? `${doc.id}@${ancla}` : doc.id);
+  boton.append(...texto);
+  return boton;
+}
+
+function inline(texto, desde) {
+  const nodos = [];
+  const patron = /(`[^`]+`)|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*/g;
+  let ultimo = 0;
+  for (const encontrado of texto.matchAll(patron)) {
+    if (encontrado.index > ultimo) nodos.push(document.createTextNode(texto.slice(ultimo, encontrado.index)));
+    if (encontrado[1]) nodos.push(nodo("code", null, encontrado[1].slice(1, -1)));
+    else if (encontrado[2] !== undefined) nodos.push(enlaceDocumento(inline(encontrado[2], desde), desde, encontrado[3]));
+    else if (encontrado[4] !== undefined) {
+      const fuerte = nodo("strong");
+      fuerte.append(...inline(encontrado[4], desde));
+      nodos.push(fuerte);
+    } else if (encontrado[5] !== undefined) {
+      const cursiva = nodo("em");
+      cursiva.append(...inline(encontrado[5], desde));
+      nodos.push(cursiva);
+    }
+    ultimo = encontrado.index + encontrado[0].length;
+  }
+  if (ultimo < texto.length) nodos.push(document.createTextNode(texto.slice(ultimo)));
+  return nodos;
+}
+
+function conInline(etiqueta, texto, desde, id) {
+  const elemento = nodo(etiqueta);
+  if (id) elemento.id = id;
+  elemento.append(...inline(texto, desde));
+  return elemento;
+}
+
+function celdas(linea) {
+  return linea.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map((celda) => celda.trim().replace(/\\\|/g, "|"));
+}
+
+function renderMarkdown(fuente, desde) {
+  const lineas = fuente.replace(/\r\n/g, "\n").split("\n");
+  const raiz = nodo("div");
+  let indice = 0;
+  const empiezaBloque = (linea) => /^(#{1,6} |```|>|\s*[-*] |\s*\d+\. |\|)/.test(linea) || linea.trim() === "";
+  while (indice < lineas.length) {
+    const linea = lineas[indice];
+    if (linea.trim() === "") {
+      indice += 1;
       continue;
     }
-    const heading = /^(#{1,6}) (.+)$/.exec(line);
-    if (heading) {
-      const text = heading[2].trim();
-      root.append(el(`h${Math.min(heading[1].length, 4)}`, { id: `h-${slug(text)}` }, inline(text, from)));
-      index += 1;
+    if (/^```/.test(linea)) {
+      const cuerpo = [];
+      indice += 1;
+      while (indice < lineas.length && !/^```/.test(lineas[indice])) {
+        cuerpo.push(lineas[indice]);
+        indice += 1;
+      }
+      indice += 1;
+      const bloque = nodo("pre");
+      bloque.append(nodo("code", null, cuerpo.join("\n")));
+      raiz.append(bloque);
       continue;
     }
-    if (line.startsWith("|") && index + 1 < lines.length && /^\|?\s*:?-{3,}/.test(lines[index + 1])) {
-      const header = celdas(line);
-      index += 2;
-      const rows = [];
-      while (index < lines.length && lines[index].startsWith("|")) { rows.push(celdas(lines[index])); index += 1; }
-      root.append(el("table", {}, el("thead", {}, el("tr", {}, header.map((cell) => el("th", {}, inline(cell, from))))), el("tbody", {}, rows.map((row) => el("tr", {}, row.map((cell) => el("td", {}, inline(cell, from))))))));
+    const titulo = /^(#{1,6}) (.+)$/.exec(linea);
+    if (titulo) {
+      const texto = titulo[2].trim();
+      raiz.append(conInline(`h${Math.min(titulo[1].length, 4)}`, texto, desde, `h-${slug(texto)}`));
+      indice += 1;
       continue;
     }
-    if (line.startsWith(">")) {
-      const body = [];
-      while (index < lines.length && lines[index].startsWith(">")) { body.push(lines[index].replace(/^>\s?/, "")); index += 1; }
-      root.append(el("blockquote", {}, renderMarkdown(body.join("\n"), from)));
+    if (linea.startsWith("|") && indice + 1 < lineas.length && /^\|?\s*:?-{3,}/.test(lineas[indice + 1])) {
+      const cabecera = celdas(linea);
+      indice += 2;
+      const tabla = nodo("table");
+      const thead = nodo("thead");
+      const filaCabecera = nodo("tr");
+      for (const celda of cabecera) filaCabecera.append(conInline("th", celda, desde));
+      thead.append(filaCabecera);
+      const tbody = nodo("tbody");
+      while (indice < lineas.length && lineas[indice].startsWith("|")) {
+        const fila = nodo("tr");
+        for (const celda of celdas(lineas[indice])) fila.append(conInline("td", celda, desde));
+        tbody.append(fila);
+        indice += 1;
+      }
+      tabla.append(thead, tbody);
+      raiz.append(tabla);
       continue;
     }
-    const listItem = /^(\s*)([-*]|\d+\.) (.*)$/.exec(line);
-    if (listItem) {
-      const ordered = /\d/.test(listItem[2]);
-      const list = el(ordered ? "ol" : "ul");
-      while (index < lines.length) {
-        const item = /^(\s*)([-*]|\d+\.) (.*)$/.exec(lines[index]);
-        if (item) {
-          const nested = item[1].length >= 2 && list.lastElementChild;
-          const target = nested ? (list.lastElementChild.querySelector(":scope > ul, :scope > ol") ?? list.lastElementChild.appendChild(el(/\d/.test(item[2]) ? "ol" : "ul"))) : list;
-          target.append(el("li", {}, inline(item[3], from)));
-          index += 1;
-        } else if (/^\s{2,}\S/.test(lines[index]) && list.lastElementChild) {
-          list.lastElementChild.append(" ", ...inline(lines[index].trim(), from));
-          index += 1;
+    if (linea.startsWith(">")) {
+      const cuerpo = [];
+      while (indice < lineas.length && lineas[indice].startsWith(">")) {
+        cuerpo.push(lineas[indice].replace(/^>\s?/, ""));
+        indice += 1;
+      }
+      const cita = nodo("blockquote");
+      cita.append(renderMarkdown(cuerpo.join("\n"), desde));
+      raiz.append(cita);
+      continue;
+    }
+    const item = /^(\s*)([-*]|\d+\.) (.*)$/.exec(linea);
+    if (item) {
+      const lista = nodo(/\d/.test(item[2]) ? "ol" : "ul");
+      while (indice < lineas.length) {
+        const actual = /^(\s*)([-*]|\d+\.) (.*)$/.exec(lineas[indice]);
+        if (actual) {
+          const anidado = actual[1].length >= 2 && lista.lastElementChild;
+          const destino = anidado ? (lista.lastElementChild.querySelector(":scope > ul, :scope > ol") ?? lista.lastElementChild.appendChild(nodo(/\d/.test(actual[2]) ? "ol" : "ul"))) : lista;
+          destino.append(conInline("li", actual[3], desde));
+          indice += 1;
+        } else if (/^\s{2,}\S/.test(lineas[indice]) && lista.lastElementChild) {
+          lista.lastElementChild.append(" ", ...inline(lineas[indice].trim(), desde));
+          indice += 1;
         } else break;
       }
-      root.append(list);
+      raiz.append(lista);
       continue;
     }
-    const paragraph = [];
-    while (index < lines.length && (paragraph.length === 0 || !isBlockStart(lines[index]))) { paragraph.push(lines[index].trim()); index += 1; }
-    root.append(el("p", {}, inline(paragraph.join(" "), from)));
+    const parrafo = [];
+    while (indice < lineas.length && (parrafo.length === 0 || !empiezaBloque(lineas[indice]))) {
+      parrafo.push(lineas[indice].trim());
+      indice += 1;
+    }
+    raiz.append(conInline("p", parrafo.join(" "), desde));
   }
-  return root;
+  return raiz;
 }
 
-function indicadores() {
-  const plan = estado.plan;
-  const box = document.getElementById("indicadores");
-  const active = todasLasTareas().filter(({ task }) => task.status === "in-progress" || task.status === "review").length;
-  box.replaceChildren(
-    el("span", { class: "indicador" }, "Progreso", el("strong", {}, porcentaje(plan.progress.overall))),
-    el("span", { class: "indicador" }, "En marcha", el("strong", {}, active)),
-    el("span", { class: "indicador" }, "Bloqueos", el("strong", {}, plan.blockers.length)),
-    el("span", { class: "indicador" }, "Peticiones", el("strong", {}, plan.requests.filter((request) => request.status === "open").length)),
-  );
+function pintarDetalle() {
+  const columna = document.getElementById("col-detalle");
+  const [clave, ancla] = (estado.elemento ?? "").split("@");
+  let contenido = null;
+  if (estado.seccion === "plan") {
+    const item = fase(clave);
+    if (item) contenido = detalleFase(item);
+  } else if (estado.seccion === "orden") {
+    contenido = detalleOrden();
+  } else if (estado.seccion === "checklist") {
+    const item = modulo(clave);
+    if (item) contenido = detalleModulo(item, ancla);
+  } else if (estado.seccion === "progreso") {
+    if (clave) contenido = detalleProgreso(clave);
+  } else if (estado.seccion === "prompts") {
+    const item = prompt(clave);
+    if (item) contenido = detallePrompt(item);
+  } else if (estado.seccion === "informes" || estado.seccion === "arquitectura" || estado.seccion === "normas") {
+    if (clave === "decisiones") contenido = detalleDecisiones();
+    else {
+      const doc = documento(clave);
+      if (doc) contenido = detalleDocumento(doc);
+    }
+  } else if (estado.seccion === "agentes") {
+    const item = datos.plan.agents.find((a) => a.id === clave);
+    if (item) contenido = detalleAgente(item);
+  } else if (estado.seccion === "peticiones") {
+    const item = peticiones().find((r) => r.id === clave);
+    if (item) contenido = detallePeticion(item);
+  } else if (estado.seccion === "registro") {
+    if (clave) contenido = detalleDia(clave);
+  } else if (estado.seccion === "entorno") {
+    contenido = detalleEntorno();
+  }
+  columna.replaceChildren(contenido ?? nodo("p", "nota", "Elige un elemento de la lista."));
+  columna.scrollTop = 0;
+  if (ancla) {
+    const destino = document.getElementById(`tarea-${ancla}`) ?? document.getElementById(`h-${ancla}`);
+    if (destino) requestAnimationFrame(() => destino.scrollIntoView({ block: "start" }));
+  }
 }
 
-function navegacion(view) {
-  const nav = document.getElementById("navegacion");
-  const mapped = { tarea: "plan", prompt: "plan" }[view] ?? view;
-  nav.replaceChildren(...VISTAS.map(([id, label]) => el("a", { href: `#${id}`, "aria-current": id === mapped ? "page" : null }, label)));
+function pintar() {
+  const vista = document.getElementById("vista");
+  if (!datos.plan) return;
+  if (!SECCIONES.some((s) => s.id === estado.seccion)) estado.seccion = "plan";
+  document.getElementById("nombre-app").textContent = app().name;
+  document.title = `${app().name} · Ownais`;
+  pintarIndicadores();
+  pintarSecciones();
+  pintarLista();
+  pintarDetalle();
+  vista.dataset.movil = estado.movil;
+  escribirHash();
 }
 
-function render() {
-  const hash = decodeURIComponent(location.hash.replace(/^#/, "")) || "resumen";
-  const slash = hash.indexOf("/");
-  const view = slash === -1 ? hash : hash.slice(0, slash);
-  const rest = slash === -1 ? null : hash.slice(slash + 1);
-  const [first, second] = (rest ?? "").split("/");
-  const views = {
-    resumen: () => vistaResumen(),
-    aplicaciones: () => vistaAplicaciones(first || null),
-    plan: () => vistaPlan(first || null, second || null),
-    tarea: () => vistaTarea(first),
-    prompt: () => vistaPrompt(first),
-    docs: () => vistaDocs(rest),
-    agentes: () => vistaAgentes(first || null),
-    actividad: () => vistaActividad(),
-  };
-  const content = document.getElementById("contenido");
-  navegacion(view);
-  content.replaceChildren(...(views[view] ?? noEncontrado)());
-  const title = content.querySelector("h1")?.textContent;
-  document.title = title ? `${title} · Ownais` : "Ownais";
-  if (!rest || !rest.includes("@")) window.scrollTo(0, 0);
+function aplicarHash() {
+  const leido = leerHash();
+  const apps = datos.plan.applications;
+  const cambiaApp = !estado.app || (leido.app && leido.app !== estado.app);
+  estado.app = apps.some((item) => item.id === leido.app) ? leido.app : estado.app ?? apps[0].id;
+  if (leido.seccion && SECCIONES.some((s) => s.id === leido.seccion)) {
+    estado.seccion = leido.seccion;
+    estado.elemento = leido.elemento;
+  } else if (cambiaApp) {
+    estado.seccion = "plan";
+    estado.elemento = null;
+    leerPreferencia();
+  }
 }
 
-async function cargar(path) {
-  const response = await fetch(path, { credentials: "same-origin", cache: "no-store" });
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
+async function cargar(ruta) {
+  const respuesta = await fetch(ruta, { credentials: "same-origin", cache: "no-store" });
+  if (!respuesta.ok) throw new Error(`${ruta}: ${respuesta.status}`);
+  return respuesta.json();
 }
 
 async function iniciar() {
   try {
-    [estado.plan, estado.docs] = await Promise.all([cargar("data/ownais.json"), cargar("data/docs.json")]);
+    [datos.plan, datos.docs] = await Promise.all([cargar("data/ownais.json"), cargar("data/docs.json")]);
   } catch (error) {
-    document.getElementById("contenido").replaceChildren(el("div", { class: "error" }, "No se pudieron cargar los datos del panel. Comprueba que la sesión de administración sigue abierta y recarga la página. ", el("code", {}, String(error.message))));
+    const aviso = nodo("div", "error", "No se pudieron cargar los datos del panel. Comprueba que la sesión de administración sigue abierta y recarga la página. ");
+    aviso.append(nodo("code", null, String(error.message)));
+    document.getElementById("col-detalle").replaceChildren(aviso);
     return;
   }
-  indicadores();
-  window.addEventListener("hashchange", render);
-  render();
+  aplicarHash();
+  window.addEventListener("hashchange", () => {
+    aplicarHash();
+    pintar();
+  });
+  pintar();
 }
 
 iniciar();

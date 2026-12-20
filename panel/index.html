@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ownais</title>
-<meta name="description" content="Plan de construcción, documentación, agentes y progreso de las aplicaciones de Ownais.">
+<meta name="description" content="Plan, checklist, prompts, informes, agentes y progreso de cada aplicación de Ownais.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -12,13 +12,14 @@
 </head>
 <body>
 <header class="barra">
-  <a class="marca" href="#resumen"><img class="logo" src="icon.svg" alt="" width="24" height="24"><strong>Ownais</strong></a>
+  <div class="marca"><img class="logo" src="icon.svg" alt="" width="24" height="24"><strong>Ownais</strong><span class="separador" aria-hidden="true">›</span><strong id="nombre-app">…</strong></div>
   <div id="indicadores" class="indicadores" aria-live="polite"></div>
 </header>
-<div class="cuerpo">
-  <nav id="navegacion" class="navegacion" aria-label="Secciones"></nav>
-  <main id="contenido" class="contenido" tabindex="-1"><p class="tenue">Cargando…</p></main>
-</div>
-<noscript><p class="aviso-js">Este panel necesita JavaScript.</p></noscript>
+<main id="vista" class="vista" data-movil="secciones">
+  <nav id="col-secciones" class="columna secciones" aria-label="Secciones"></nav>
+  <section id="col-lista" class="columna lista" aria-label="Lista"></section>
+  <section id="col-detalle" class="columna detalle" aria-label="Detalle"><p class="nota">Cargando…</p></section>
+</main>
+<noscript><p>Este panel necesita JavaScript.</p></noscript>
 </body>
 </html>

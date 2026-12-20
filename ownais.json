@@ -6,7 +6,7 @@
  "description": "Suite de herramientas de uso personal. Cada aplicación tiene su propia planificación y comparte las normas de documentación, coordinación y publicación de Ownais.",
  "repository": "https://github.com/acmisrs/ownais",
  "admin": {
-  "route": "https://masific.com/admin#ownais/plan",
+  "route": "https://masific.com/admin#ownais/picnais",
   "panelPath": "/admin/ownais/",
   "masificTarget": "front/public/ownais"
  },

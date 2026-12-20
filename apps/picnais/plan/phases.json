@@ -5,7 +5,7 @@
    "id": "PCN-F0", "order": 0, "name": "Fase 0 · Cimientos", "scope": "current", "platform": "macos", "dependsOn": [],
    "objective": "Plan publicado y proyecto Xcode corregido: AppKit, solo macOS y Apple Silicon, identificador real, paquete PicnaisKit con módulos y pruebas, comprobación de comentarios y CI.",
    "completion": [
-    "The Ownais panel shows the validated Picnais plan at masific.com/admin#ownais/plan.",
+    "The Ownais panel shows the validated Picnais plan at masific.com/admin#ownais/picnais.",
     "xcodebuild Release produces an arm64-only Picnais.app with an AppKit entry point and the real bundle identifier.",
     "swift test passes for every PicnaisKit module skeleton and the source check runs in CI."
    ]

@@ -1,6 +1,6 @@
 # Ownais
 
-Ownais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/plan`.
+Ownais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/picnais`.
 
 Applications:
 
