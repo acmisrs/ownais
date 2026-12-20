@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validate } from "../tools/lib/validate.mjs";
-import { addSession, at, errorsOf, evidenceFor, freshSources, hasError, picnais, prompt, task } from "./helpers.mjs";
+import { addSession, at, errorsOf, evidenceFor, freshSources, freshSourcesWithoutLogs, hasError, picnais, prompt, task } from "./helpers.mjs";
 
 test("the canonical sources validate without errors", () => {
   const result = validate(freshSources());
@@ -97,7 +97,7 @@ test("status may not be written in tasks.json", () => {
 });
 
 test("statuses are derived from ordered log transitions", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "acmis", [
     { task: "PCN-FND-01", from: "pending", to: "in-progress", at: at(1) },
     { task: "PCN-FND-01", from: "in-progress", to: "review", at: at(2) },
@@ -111,19 +111,19 @@ test("statuses are derived from ordered log transitions", () => {
 });
 
 test("transitions outside the allowed table are rejected", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "acmis", [{ task: "PCN-FND-01", from: "pending", to: "done", at: at(1), evidence: evidenceFor(sources, "PCN-FND-01") }]);
   assert.ok(hasError(errorsOf(sources), /transition pending -> done is not allowed/));
 });
 
 test("a change must start from the current status", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "acmis", [{ task: "PCN-FND-01", from: "review", to: "done", at: at(1), evidence: evidenceFor(sources, "PCN-FND-01") }]);
   assert.ok(hasError(errorsOf(sources), /from review does not match current status pending/));
 });
 
 test("done requires evidence for every acceptance criterion", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "acmis", [
     { task: "PCN-FND-01", from: "pending", to: "in-progress", at: at(1) },
     { task: "PCN-FND-01", from: "in-progress", to: "review", at: at(2) },
@@ -133,7 +133,7 @@ test("done requires evidence for every acceptance criterion", () => {
 });
 
 test("done requires finished dependencies", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   const { resolved } = validate(sources);
   const target = [...resolved.tasks.values()].find((record) => record.status === "pending" && (record.task.dependsOn ?? []).some((id) => resolved.tasks.get(id).status === "pending"));
   const id = target.task.id;
@@ -146,13 +146,13 @@ test("done requires finished dependencies", () => {
 });
 
 test("blocking a task needs a note", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "acmis", [{ task: "PCN-FND-01", from: "pending", to: "blocked", at: at(1) }]);
   assert.ok(hasError(errorsOf(sources), /blocked transition needs a note/));
 });
 
 test("starting before dependencies are done is a warning, not an error", () => {
-  const sources = freshSources();
+  const sources = freshSourcesWithoutLogs();
   addSession(sources, "claude", [{ task: "PCN-FND-05", from: "pending", to: "in-progress", at: at(1) }]);
   const result = validate(sources);
   assert.ok(!hasError(result.errors, /PCN-FND-05/));

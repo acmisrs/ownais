@@ -1,5 +1,66 @@
 {
  "schemaVersion": 1,
  "agent": "acmis",
- "sessions": []
+ "sessions": [
+  {
+   "id": "acmis-2026-12-20-1",
+   "date": "2026-12-20",
+   "tasks": [
+    "PCN-FND-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-FND-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:28:00+01:00"
+    },
+    {
+     "task": "PCN-FND-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:29:00+01:00"
+    },
+    {
+     "task": "PCN-FND-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:30:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "url",
+       "value": "https://github.com/acmisrs/picnais",
+       "result": "Private repository acmisrs/picnais created, connected as origin, and recorded in apps/picnais/app.json codeRepository"
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md",
+       "result": "Recorded com.masific.picnais, com.masific.picnais.quicklook-thumbnail and Ownais UTType convention com.masific.<app>.*"
+      },
+      {
+       "criterion": 3,
+       "kind": "file",
+       "value": "apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md",
+       "result": "Minimum macOS version 26.0 recorded as Accepted in ADR-0002"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-004",
+     "text": "Answers R-001 (PCN-FND-01): private Picnais code repository is https://github.com/acmisrs/picnais; bundle identifier is com.masific.picnais; Quick Look thumbnail extension identifier is com.masific.picnais.quicklook-thumbnail; Ownais UTType convention is com.masific.<app>.* (com.masific.picnais.profile, com.masific.picnais.document); minimum macOS deployment target is 26.0 (native Liquid Glass)."
+    }
+   ],
+   "changedFiles": [
+    "apps/picnais/app.json",
+    "apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md",
+    "apps/picnais/docs/contract-gaps.md"
+   ],
+   "summary": "He decidido el repositorio remoto privado de Picnais (acmisrs/picnais), el identificador del paquete (com.masific.picnais), la extensión Quick Look (com.masific.picnais.quicklook-thumbnail), la convención UTType (com.masific.<app>.*) y la versión mínima de macOS 26.0 en ADR-0002.",
+   "handoff": "Hecho: PCN-FND-01 cerrado con el remoto privado acmisrs/picnais, identificador com.masific.picnais y macOS 26.0 registrados en ADR-0002 y app.json.\nPendiente: ninguno para PCN-FND-01.\nBloqueos: ninguno.\nDecisiones: D-004 (responde a R-001, ADR-0002 aceptado).\nSiguiente paso: ejecutar PCN-P01 sobre el proyecto Xcode de Picnais."
+  }
+ ]
 }

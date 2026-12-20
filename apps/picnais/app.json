@@ -4,7 +4,7 @@
  "name": "Picnais",
  "prefix": "PCN",
  "description": "Emulación reversible de cámaras digitales antiguas y efectos ópticos sobre fotografías importadas. Los originales nunca se modifican; el documento guarda una receta de capas. Versión actual: escritorio macOS solo para Apple Silicon. Android y Web son fases futuras.",
- "codeRepository": "Picnais code repository (today a local Git repository without remote at ~/Documents/Code/Mac/Ownais/Picnais; its remote is decided in PCN-FND-01)",
+ "codeRepository": "https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais)",
  "architecture": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
  "platforms": [
   { "id": "macos", "name": "macOS (Apple Silicon)", "scope": "current" },

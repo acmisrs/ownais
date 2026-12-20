@@ -1,5 +1,202 @@
 {
  "schemaVersion": 1,
  "agent": "gemini",
- "sessions": []
+ "sessions": [
+  {
+   "id": "gemini-2026-12-20-1",
+   "date": "2026-12-20",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "PCN-P01",
+   "tasks": [
+    "PCN-FND-02",
+    "PCN-FND-03",
+    "PCN-FND-04",
+    "PCN-FND-08"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-FND-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:30:10+01:00"
+    },
+    {
+     "task": "PCN-FND-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:30:15+01:00"
+    },
+    {
+     "task": "PCN-FND-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:30:20+01:00"
+    },
+    {
+     "task": "PCN-FND-08",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:30:25+01:00"
+    },
+    {
+     "task": "PCN-FND-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:34:10+01:00"
+    },
+    {
+     "task": "PCN-FND-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:35:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "grep -rnE \"SwiftUI|Playgrounds|#Preview|#Playground\" Picnais/ && node tools/check-source.mjs on Picnais/App",
+       "result": "No SwiftUI, Playgrounds or #Preview matches; Picnais/App/{main.swift,PicnaisApplicationDelegate.swift,PicnaisDocumentWindowController.swift} pass comment-free check (3 files without comments)"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -configuration Debug -showBuildSettings && grep -iE \"iphone|ipad|xros|tvos|watchos|driverkit|TARGETED_DEVICE_FAMILY\" Picnais.xcodeproj/project.xcproj",
+       "result": "SUPPORTED_PLATFORMS = macosx; zero iOS, iPadOS, visionOS, tvOS, watchOS, DriverKit or TARGETED_DEVICE_FAMILY entries in project.xcproj"
+      },
+      {
+       "criterion": 3,
+       "kind": "command",
+       "value": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -configuration Debug build && launch Picnais.app window check",
+       "result": "BUILD SUCCEEDED (exit 0); launching Debug Picnais.app opened 1 visible document window (bounds 1280x832)"
+      }
+     ]
+    },
+    {
+     "task": "PCN-FND-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:34:20+01:00"
+    },
+    {
+     "task": "PCN-FND-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:35:10+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "lipo -archs Build/Products/Release/Picnais.app/Contents/MacOS/Picnais",
+       "result": "arm64 (and ARCHS = arm64 in both Debug and Release build settings)"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "plutil -p Build/Products/Release/Picnais.app/Contents/Info.plist && xcodebuild -showBuildSettings",
+       "result": "MACOSX_DEPLOYMENT_TARGET = 26.0 in Debug and Release; LSMinimumSystemVersion => \"26.0\", matching ADR-0002"
+      }
+     ]
+    },
+    {
+     "task": "PCN-FND-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:34:30+01:00"
+    },
+    {
+     "task": "PCN-FND-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:35:20+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "plutil -p Build/Products/Release/Picnais.app/Contents/Info.plist",
+       "result": "CFBundleIdentifier => \"com.masific.picnais\", matching ADR-0002"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "codesign -d --entitlements - --xml Build/Products/Release/Picnais.app",
+       "result": "com.apple.security.app-sandbox = true, com.apple.security.files.user-selected.read-only = true, com.apple.security.files.bookmarks.app-scope = true"
+      }
+     ]
+    },
+    {
+     "task": "PCN-FND-08",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:34:40+01:00"
+    },
+    {
+     "task": "PCN-FND-08",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:35:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "git ls-files | grep -i xcuserdata",
+       "result": "No match (exit 1); .gitignore excludes xcuserdata/, DerivedData/ and build/"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "xcrun assetutil --info Build/Products/Release/Picnais.app/Contents/Resources/Assets.car",
+       "result": "AppIcon (16..512 @1x/@2x light), AppIconDark (16..512 @1x/@2x dark) and AppIconAppearance (NSAppearanceNameDarkAqua) compiled with zero actool warnings; CFBundleIconName => \"AppIcon\""
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-005",
+     "text": "Executed PCN-P01 on Gemini Neon (Antigravity) acting as integrator per owner instruction because Claude was unavailable; kept Xcode 27 text project format, disabled ENABLE_PREVIEWS and ENABLE_DEBUG_DYLIB, and compiled dark macOS AppIcon variants cleanly via AppIconDark.appiconset (ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES) plus AppIconAppearance.imageset (NSAppearanceNameDarkAqua) so actool produces zero unassigned-children warnings."
+    }
+   ],
+   "changedFiles": [
+    "Picnais/.gitignore",
+    "Picnais/Picnais.xcodeproj/project.xcproj",
+    "Picnais/Picnais/App/main.swift",
+    "Picnais/Picnais/App/PicnaisApplicationDelegate.swift",
+    "Picnais/Picnais/App/PicnaisDocumentWindowController.swift",
+    "Picnais/Picnais/Picnais.entitlements",
+    "Picnais/Picnais/Assets.xcassets/AppIcon.appiconset",
+    "Picnais/Picnais/Assets.xcassets/AppIconDark.appiconset",
+    "Picnais/Picnais/Assets.xcassets/AppIconAppearance.imageset",
+    "tests/helpers.mjs",
+    "tests/validate.test.mjs"
+   ],
+   "verification": [
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -configuration Debug build",
+     "result": "BUILD SUCCEEDED (exit 0); launched app opens 1 visible empty window (1280x832)"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -configuration Release build",
+     "result": "BUILD SUCCEEDED (exit 0); zero Swift or actool warnings"
+    },
+    {
+     "command": "lipo -archs Build/Products/Release/Picnais.app/Contents/MacOS/Picnais",
+     "result": "arm64"
+    },
+    {
+     "command": "plutil -p Build/Products/Release/Picnais.app/Contents/Info.plist",
+     "result": "CFBundleIdentifier = com.masific.picnais, LSMinimumSystemVersion = 26.0, NSPrincipalClass = NSApplication, CFBundleIconName = AppIcon, CFBundleSupportedPlatforms = [MacOSX]"
+    },
+    {
+     "command": "codesign -d --entitlements - --xml Build/Products/Release/Picnais.app",
+     "result": "com.apple.security.app-sandbox, com.apple.security.files.bookmarks.app-scope, com.apple.security.files.user-selected.read-only all true"
+    },
+    {
+     "command": "git push -u origin main (acmisrs/picnais)",
+     "result": "pushed commit 4f640e9 to https://github.com/acmisrs/picnais"
+    }
+   ],
+   "summary": "He sustituido la plantilla multiplataforma SwiftUI de Picnais por un host AppKit puro solo para macOS 26.0 y Apple Silicon (arm64), con identificador com.masific.picnais, sandbox y bookmarks de alcance de aplicación, .gitignore sin xcuserdata versionado e icono AppIcon en variantes clara y oscura sin advertencias de actool. El repositorio privado acmisrs/picnais ya está subido en el commit 4f640e9.",
+   "handoff": "Hecho: PCN-FND-01, PCN-FND-02, PCN-FND-03, PCN-FND-04 y PCN-FND-08 terminadas con evidencia completa y subidas a acmisrs/picnais (commit 4f640e9).\nPendiente: ninguno de PCN-P01.\nBloqueos: ninguno.\nDecisiones: D-004 (ADR-0002: acmisrs/picnais, com.masific.picnais, macOS 26.0) y D-005 (variantes clara y oscura del icono sin advertencias de actool).\nSiguiente paso: ejecutar en paralelo el grupo G2 de PCN-F0 (PCN-P02 paquete PicnaisKit y pruebas, y PCN-P03 SourceCheck)."
+  }
+ ]
 }

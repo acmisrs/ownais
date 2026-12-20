@@ -156,7 +156,7 @@
      "id": "R-001",
      "to": "acmis",
      "text": "PCN-FND-01: elegir el remoto del repositorio de Picnais, el identificador del paquete, la versión mínima de macOS y la convención de UTType para Ownais.",
-     "status": "open"
+     "status": "answered"
     },
     {
      "id": "R-002",

@@ -8,6 +8,12 @@ export function freshSources() {
   return structuredClone(pristine);
 }
 
+export function freshSourcesWithoutLogs() {
+  const sources = structuredClone(pristine);
+  for (const entry of sources.logs) entry.data.sessions = [];
+  return sources;
+}
+
 export function picnais(sources) {
   return sources.applications.find((entry) => entry.app.id === "picnais");
 }

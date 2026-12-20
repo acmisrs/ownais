@@ -9,7 +9,7 @@ Open points found while importing the specifications (2026-12-20). Each gap has 
 | Master architecture | Presentation adapter and export sink only in prose; `RenderTicket` lacks extent and format | PCN-CTR-02 |
 | Master architecture | No error types for AssetIO and ProfileStore | PCN-IMG-09, PCN-PRF-05 |
 | Master architecture | No package and file layout | PCN-FND-05, [repository layout](repository-layout.md) |
-| [Camera profile schema](specs/01_CAMERA_PROFILE_SCHEMA.md) | UTType identifier for `.picnais` undefined | PCN-FND-01, PCN-PRF-06 |
+| [Camera profile schema](specs/01_CAMERA_PROFILE_SCHEMA.md) | UTType identifier for `.picnais` (`com.masific.picnais.profile` decided in PCN-FND-01 / [ADR-0002](adr/ADR-0002-apple-silicon-only.md); Info.plist declaration pending) | PCN-PRF-06 |
 | Camera profile schema | Profile store layout and index format unspecified | PCN-PRF-05 |
 | Camera profile schema | Quantization index letters swapped relative to the pipeline (8u+v with u vertical against 8v+u with u horizontal) | PCN-CTR-06 |
 | [Image processing pipeline](specs/02_IMAGE_PROCESSING_PIPELINE.md) | No fixture file format or location | PCN-CTR-05 |
@@ -21,4 +21,4 @@ Open points found while importing the specifications (2026-12-20). Each gap has 
 | [Android architecture](specs/android/01_ARCHITECTURE_AND_NDK.md) | Minimum API level | PCN-AND-01 (future) |
 | [WASM and WebGPU engine](specs/web/01_WASM_AND_WEBGPU_ENGINE.md) | Rust reference against the Swift reference | PCN-WEB-01 (future), [ADR-0003](adr/ADR-0003-swift-cpu-reference.md) |
 | [File system and workers](specs/web/03_FILE_SYSTEM_AND_WORKERS.md) | Worker message schemas | PCN-WEB-04 (future) |
-| All | Bundle identifier and UTType naming convention for Ownais applications | PCN-FND-01 |
+| All | Bundle identifier (`com.masific.picnais`) and UTType naming convention (`com.masific.<app>.*`) decided in PCN-FND-01 / [ADR-0002](adr/ADR-0002-apple-silicon-only.md) | Closed (PCN-FND-01) |
