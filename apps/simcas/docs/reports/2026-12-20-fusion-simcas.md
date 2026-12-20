@@ -22,7 +22,6 @@ El siguiente envío es SCS-P21, a cargo de Gemini Neon: unificar Picnais y Simuc
 
 - SCS-OWN-01: identificador de paquete y tipo de documento.
 - Si el alojamiento de Audio Units entra en Simcas 1.0.
-- Publicación del panel y pestaña en Plasmia.
 
 ## Riesgos
 

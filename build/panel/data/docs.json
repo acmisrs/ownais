@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "447b34d38d30bcd4e7a58d48f542e072e7a41d3ee278e4e81b31f1a1977e25ff",
+ "sourceDigest": "0b329a28a933949093294b42dcf077f45bb3f9643c35af388fc59c3323415695",
  "docs": [
   {
    "id": "README",
@@ -1726,7 +1726,7 @@
      "anchor": "riesgos"
     }
    ],
-   "content": "# Fusión de Picnais y Simuca en Simcas\n\nInforme de planificación. Define cómo Simcas unifica los dos proyectos y desde qué punto continúa el desarrollo.\n\n## Objetivo\n\nConstruir Simcas como programa único de sesiones en vídeo, partiendo de Picnais tras PCN-P10 e incorporando la sesión, las transiciones y la exportación de Simuca.\n\n## Alcance\n\nIncluye el motor de look, la línea de tiempo, las transiciones seleccionables, el mixer, la presentación de imagen y la exportación HEVC.\n\nNo incluye el editor de vídeo no lineal ni Dai Mach.\n\n## Fases y tareas propuestas\n\nLas fases actuales son SCS-F0 a SCS-F6. El editor de vídeo queda en SCS-F7. Cada motor vive en su módulo. La interfaz solo consume contratos de presentación.\n\nEl siguiente envío es SCS-P21, a cargo de Gemini Neon: unificar Picnais y Simuca, renombrar el programa a Simcas y dejar los módulos aislados. Después siguen SCS-P02, SCS-P03 y el motor de look SCS-P04, que sustituye al antiguo PCN-P11.\n\n## Decisiones que necesita el propietario\n\n- SCS-OWN-01: identificador de paquete y tipo de documento.\n- Si el alojamiento de Audio Units entra en Simcas 1.0.\n- Publicación del panel y pestaña en Plasmia.\n\n## Riesgos\n\n- Reabrir prompts de Picnais 1.0.\n- Acoplar la interfaz a Metal o al DSP.\n- Medir tarde el rendimiento HEVC.\n"
+   "content": "# Fusión de Picnais y Simuca en Simcas\n\nInforme de planificación. Define cómo Simcas unifica los dos proyectos y desde qué punto continúa el desarrollo.\n\n## Objetivo\n\nConstruir Simcas como programa único de sesiones en vídeo, partiendo de Picnais tras PCN-P10 e incorporando la sesión, las transiciones y la exportación de Simuca.\n\n## Alcance\n\nIncluye el motor de look, la línea de tiempo, las transiciones seleccionables, el mixer, la presentación de imagen y la exportación HEVC.\n\nNo incluye el editor de vídeo no lineal ni Dai Mach.\n\n## Fases y tareas propuestas\n\nLas fases actuales son SCS-F0 a SCS-F6. El editor de vídeo queda en SCS-F7. Cada motor vive en su módulo. La interfaz solo consume contratos de presentación.\n\nEl siguiente envío es SCS-P21, a cargo de Gemini Neon: unificar Picnais y Simuca, renombrar el programa a Simcas y dejar los módulos aislados. Después siguen SCS-P02, SCS-P03 y el motor de look SCS-P04, que sustituye al antiguo PCN-P11.\n\n## Decisiones que necesita el propietario\n\n- SCS-OWN-01: identificador de paquete y tipo de documento.\n- Si el alojamiento de Audio Units entra en Simcas 1.0.\n\n## Riesgos\n\n- Reabrir prompts de Picnais 1.0.\n- Acoplar la interfaz a Metal o al DSP.\n- Medir tarde el rendimiento HEVC.\n"
   },
   {
    "id": "apps/simcas/docs/reports/2026-12-20-interfaz-modular",
