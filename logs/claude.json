@@ -7,62 +7,200 @@
    "date": "2026-12-20",
    "model": "Claude Opus 5.5",
    "tool": "Cursor",
-   "tasks": ["PCN-PLN-01", "PCN-PLN-02", "PCN-PLN-03", "PCN-PLN-04"],
+   "tasks": [
+    "PCN-PLN-01",
+    "PCN-PLN-02",
+    "PCN-PLN-03",
+    "PCN-PLN-04"
+   ],
    "statusChanges": [
-    { "task": "PCN-PLN-01", "from": "pending", "to": "in-progress", "at": "2026-12-20T05:40:00+01:00" },
-    { "task": "PCN-PLN-02", "from": "pending", "to": "in-progress", "at": "2026-12-20T05:45:00+01:00" },
-    { "task": "PCN-PLN-03", "from": "pending", "to": "in-progress", "at": "2026-12-20T07:31:00+01:00" },
-    { "task": "PCN-PLN-02", "from": "in-progress", "to": "review", "at": "2026-12-20T06:00:00+01:00" },
     {
-     "task": "PCN-PLN-02", "from": "review", "to": "done", "at": "2026-12-20T07:40:00+01:00",
+     "task": "PCN-PLN-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T05:40:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T05:45:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T07:31:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T06:00:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T07:40:00+01:00",
      "evidence": [
-      { "criterion": 1, "kind": "command", "value": "find apps/picnais/docs/specs -name '*.md' | wc -l", "result": "13 files with the original names (00 to 02, macos 01 to 04, android 01 to 03, web 01 to 03)" },
-      { "criterion": 2, "kind": "command", "value": "case-insensitive ripgrep for the former misspelled name over the whole repository", "result": "no match (exit code 1)" }
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "find apps/picnais/docs/specs -name '*.md' | wc -l",
+       "result": "13 files with the original names (00 to 02, macos 01 to 04, android 01 to 03, web 01 to 03)"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "case-insensitive ripgrep for the former misspelled name over the whole repository",
+       "result": "no match (exit code 1)"
+      }
      ]
     },
-    { "task": "PCN-PLN-01", "from": "in-progress", "to": "review", "at": "2026-12-20T07:20:00+01:00" },
     {
-     "task": "PCN-PLN-01", "from": "review", "to": "done", "at": "2026-12-20T07:30:00+01:00",
+     "task": "PCN-PLN-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T07:20:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T07:30:00+01:00",
      "evidence": [
-      { "criterion": 1, "kind": "file", "value": "docs/documentation-standard.md", "result": "document type table with purpose, format, owner and required sections, identifiers, ADR binding rules and Picnais examples" },
-      { "criterion": 2, "kind": "file", "value": "docs/planning-model.md and schema/planning-v1.schema.json", "result": "project, application, phase, task, prompt, agent and agent log defined with statuses, transitions and evidence" },
-      { "criterion": 3, "kind": "review", "value": "AGENTS.md links to docs/coordination.md and docs/source-code-policy.md", "result": "links and anchors validated by the builder" }
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "docs/documentation-standard.md",
+       "result": "document type table with purpose, format, owner and required sections, identifiers, ADR binding rules and Picnais examples"
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "docs/planning-model.md and schema/planning-v1.schema.json",
+       "result": "project, application, phase, task, prompt, agent and agent log defined with statuses, transitions and evidence"
+      },
+      {
+       "criterion": 3,
+       "kind": "review",
+       "value": "AGENTS.md links to docs/coordination.md and docs/source-code-policy.md",
+       "result": "links and anchors validated by the builder"
+      }
      ]
     },
-    { "task": "PCN-PLN-03", "from": "in-progress", "to": "review", "at": "2026-12-20T07:35:00+01:00" },
     {
-     "task": "PCN-PLN-03", "from": "review", "to": "done", "at": "2026-12-20T07:42:00+01:00",
+     "task": "PCN-PLN-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T07:35:00+01:00"
+    },
+    {
+     "task": "PCN-PLN-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T07:42:00+01:00",
      "evidence": [
-      { "criterion": 1, "kind": "command", "value": "npm run verify", "result": "build check ok, source policy ok, 45 of 45 tests pass" },
-      { "criterion": 2, "kind": "test", "value": "tests/validate.test.mjs every current-scope task is covered by exactly one prompt or has an owner", "result": "pass" },
-      { "criterion": 3, "kind": "test", "value": "tests/validate.test.mjs the canonical sources validate without errors (required front matter and sections)", "result": "pass" }
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "npm run verify",
+       "result": "build check ok, source policy ok, 45 of 45 tests pass"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "tests/validate.test.mjs every current-scope task is covered by exactly one prompt or has an owner",
+       "result": "pass"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "tests/validate.test.mjs the canonical sources validate without errors (required front matter and sections)",
+       "result": "pass"
+      }
      ]
     },
-    { "task": "PCN-PLN-04", "from": "pending", "to": "in-progress", "at": "2026-12-20T07:45:00+01:00" }
+    {
+     "task": "PCN-PLN-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T07:45:00+01:00"
+    }
    ],
    "decisions": [
-    { "id": "D-001", "text": "Ownais lives in the private repository acmisrs/ownais and publishes its generated panel to front/public/ownais in Masific through a pull request; the panel is served only at /admin/ownais/ to the acmis session." },
-    { "id": "D-002", "text": "Task status is derived only from agent logs; done needs one evidence item per acceptance criterion; future phases are excluded from current progress." },
-    { "id": "D-003", "text": "The Picnais Xcode project is not stored in Ownais; prompts own paths in the Picnais code repository, whose remote is decided in PCN-FND-01." }
+    {
+     "id": "D-001",
+     "text": "Ownais lives in the private repository acmisrs/ownais and publishes its generated panel to front/public/ownais in Masific through a pull request; the panel is served only at /admin/ownais/ to the acmis session."
+    },
+    {
+     "id": "D-002",
+     "text": "Task status is derived only from agent logs; done needs one evidence item per acceptance criterion; future phases are excluded from current progress."
+    },
+    {
+     "id": "D-003",
+     "text": "The Picnais Xcode project is not stored in Ownais; prompts own paths in the Picnais code repository, whose remote is decided in PCN-FND-01."
+    }
    ],
    "problems": [
-    { "id": "X-001", "text": "Pushing to acmisrs/ownais returned HTTP 403 for cursor[bot]; the sources are committed locally until access is granted.", "blocking": false, "resolved": false }
+    {
+     "id": "X-001",
+     "text": "Pushing to acmisrs/ownais first returned HTTP 403 for cursor[bot]; resolved once the repository was granted to the Cursor GitHub App and main was pushed.",
+     "blocking": false,
+     "resolved": true
+    }
    ],
    "requests": [
-    { "id": "R-001", "to": "acmis", "text": "PCN-FND-01: elegir el remoto del repositorio de Picnais, el identificador del paquete, la versión mínima de macOS y la convención de UTType para Ownais.", "status": "open" },
-    { "id": "R-002", "to": "acmis", "text": "PCN-PLN-04: revisar y aprobar el pull request de Masific que publica el panel de Ownais; al fusionarlo se despliega automáticamente.", "status": "open" }
+    {
+     "id": "R-001",
+     "to": "acmis",
+     "text": "PCN-FND-01: elegir el remoto del repositorio de Picnais, el identificador del paquete, la versión mínima de macOS y la convención de UTType para Ownais.",
+     "status": "open"
+    },
+    {
+     "id": "R-002",
+     "to": "acmis",
+     "text": "PCN-PLN-04: revisar y aprobar el pull request de Masific que publica el panel de Ownais; al fusionarlo se despliega automáticamente.",
+     "status": "open"
+    }
    ],
    "changedFiles": [
-    "README.md", "AGENTS.md", "ownais.json", "package.json", "source-policy.json", "agents/agents.json",
-    "apps/picnais/app.json", "apps/picnais/plan/phases.json", "apps/picnais/plan/tasks.json", "apps/picnais/prompts", "apps/picnais/docs",
-    "docs", "schema/planning-v1.schema.json", "logs", "panel", "tools", "tests", "build/panel"
+    "README.md",
+    "AGENTS.md",
+    "ownais.json",
+    "package.json",
+    "source-policy.json",
+    "agents/agents.json",
+    "apps/picnais/app.json",
+    "apps/picnais/plan/phases.json",
+    "apps/picnais/plan/tasks.json",
+    "apps/picnais/prompts",
+    "apps/picnais/docs",
+    "docs",
+    "schema/planning-v1.schema.json",
+    "logs",
+    "panel",
+    "tools",
+    "tests",
+    "build/panel"
    ],
    "verification": [
-    { "command": "npm run verify", "result": "ok: 45 tests pass, no comments in authored or generated code, build/panel up to date" },
-    { "command": "headless Chromium walkthrough of build/panel with the Masific CSP, light and dark", "result": "no console or CSP errors" }
+    {
+     "command": "npm run verify",
+     "result": "ok: 45 tests pass, no comments in authored or generated code, build/panel up to date"
+    },
+    {
+     "command": "headless Chromium walkthrough of build/panel with the Masific CSP, light and dark",
+     "result": "no console or CSP errors"
+    },
+    {
+     "command": "Masific: npm run cloudflare:check; npm test; wrangler dev direct URL checks",
+     "result": "dry run ok, 109 of 109 tests pass, /ownais/* redirects and /admin/ownais/* answers 401 without session; pull request https://github.com/acmisrs/masific/pull/2"
+    }
    ],
    "summary": "He creado la norma de documentación de Ownais, el modelo de planificación versionado, el generador determinista con pruebas y el plan completo de Picnais (fases, tareas, prompts y ADR). El panel se genera en build/panel y está listo para publicarse en Masific mediante un pull request.",
-   "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, publicar el panel en Masific y confirmarlo en masific.com/admin#ownais/plan.\nBloqueos: el envío a acmisrs/ownais devuelve 403 (X-001).\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
+   "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, fusionar el pull request https://github.com/acmisrs/masific/pull/2 tras la aprobación de acmis y confirmar el panel en masific.com/admin#ownais/plan.\nBloqueos: ninguno; X-001 resuelto.\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
   }
  ]
 }

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "6879924c25ddc4689487e8513721fbe4838027b2a59438ce278b4f97ed0f62f7",
+ "sourceDigest": "2edeeaf6f20ffee831328f4119d53fe3e90c0a38258d0fa2567f5109508ca166",
  "project": {
   "schemaVersion": 1,
   "id": "ownais",
@@ -182,7 +182,7 @@
     "id": "claude-2026-12-20-1",
     "date": "2026-12-20",
     "summary": "He creado la norma de documentación de Ownais, el modelo de planificación versionado, el generador determinista con pruebas y el plan completo de Picnais (fases, tareas, prompts y ADR). El panel se genera en build/panel y está listo para publicarse en Masific mediante un pull request.",
-    "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, publicar el panel en Masific y confirmarlo en masific.com/admin#ownais/plan.\nBloqueos: el envío a acmisrs/ownais devuelve 403 (X-001).\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
+    "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, fusionar el pull request https://github.com/acmisrs/masific/pull/2 tras la aprobación de acmis y confirmar el panel en masific.com/admin#ownais/plan.\nBloqueos: ninguno; X-001 resuelto.\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
    }
   },
   {
@@ -4651,9 +4651,9 @@
    "problems": [
     {
      "id": "X-001",
-     "text": "Pushing to acmisrs/ownais returned HTTP 403 for cursor[bot]; the sources are committed locally until access is granted.",
+     "text": "Pushing to acmisrs/ownais first returned HTTP 403 for cursor[bot]; resolved once the repository was granted to the Cursor GitHub App and main was pushed.",
      "blocking": false,
-     "resolved": false
+     "resolved": true
     }
    ],
    "requests": [
@@ -4698,10 +4698,14 @@
     {
      "command": "headless Chromium walkthrough of build/panel with the Masific CSP, light and dark",
      "result": "no console or CSP errors"
+    },
+    {
+     "command": "Masific: npm run cloudflare:check; npm test; wrangler dev direct URL checks",
+     "result": "dry run ok, 109 of 109 tests pass, /ownais/* redirects and /admin/ownais/* answers 401 without session; pull request https://github.com/acmisrs/masific/pull/2"
     }
    ],
    "summary": "He creado la norma de documentación de Ownais, el modelo de planificación versionado, el generador determinista con pruebas y el plan completo de Picnais (fases, tareas, prompts y ADR). El panel se genera en build/panel y está listo para publicarse en Masific mediante un pull request.",
-   "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, publicar el panel en Masific y confirmarlo en masific.com/admin#ownais/plan.\nBloqueos: el envío a acmisrs/ownais devuelve 403 (X-001).\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
+   "handoff": "Hecho: PCN-PLN-01, PCN-PLN-02 y PCN-PLN-03 con evidencia.\nPendiente: PCN-PLN-04, fusionar el pull request https://github.com/acmisrs/masific/pull/2 tras la aprobación de acmis y confirmar el panel en masific.com/admin#ownais/plan.\nBloqueos: ninguno; X-001 resuelto.\nDecisiones: D-001, D-002 y D-003; acmis debe resolver PCN-FND-01 (R-001).\nSiguiente paso: PCN-P01 cuando acmis decida PCN-FND-01."
   }
  ],
  "requests": [
@@ -4750,9 +4754,9 @@
  "problems": [
   {
    "id": "X-001",
-   "text": "Pushing to acmisrs/ownais returned HTTP 403 for cursor[bot]; the sources are committed locally until access is granted.",
+   "text": "Pushing to acmisrs/ownais first returned HTTP 403 for cursor[bot]; resolved once the repository was granted to the Cursor GitHub App and main was pushed.",
    "blocking": false,
-   "resolved": false,
+   "resolved": true,
    "agent": "claude",
    "session": "claude-2026-12-20-1",
    "date": "2026-12-20"
