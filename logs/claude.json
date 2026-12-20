@@ -1188,6 +1188,335 @@
    ],
    "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P09 de Simuca, ya documentado en el repositorio de código.",
    "handoff": "Hecho: SMC-FND-04 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "claude-2026-12-20-8",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "SCS-P02",
+   "tasks": [
+    "SCS-FND-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-FND-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:14:00+01:00"
+    },
+    {
+     "task": "SCS-FND-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:20:00+01:00"
+    },
+    {
+     "task": "SCS-FND-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:21:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/SimcasKit --filter PresentationContractsTests -Xswiftc -warnings-as-errors (presentationContractsImportsOnlyDomainAndFoundation, packageManifestIsolatesPresentationContractsAndAppKitUI)",
+       "result": "Passed: 18 of 18 tests in 3 suites compiled in Swift 6 strict concurrency with zero warnings; all 8 source files in Packages/SimcasKit/Sources/PresentationContracts import only Foundation, SessionDomain and Domain, with zero AppKit, Metal, DSP or engine imports"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/SimcasKit --filter PresentationContractsTests (appKitUISourcesNeverImportAnyEngineModule, appKitUIEngineImportGuardDetectsEngineImportsInSyntheticAppKitUIDirectory, packageManifestIsolatesPresentationContractsAndAppKitUI)",
+       "result": "Passed: AppKitUI sources import zero engine modules and SimcasAppKitUI depends only on PresentationContracts; negative test against synthetic AppKitUI source proves the same ModuleImportScanner guard fails and reports Metal, MetalRenderer, DSP, AudioEngine, AudioIO, ProfileStore and SessionState imports"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-028",
+     "text": "Frozen Simcas presentation contracts v1 (PresentationContractVersion.tag = presentation-contract-v1) in Packages/SimcasKit/Sources/PresentationContracts: immutable Sendable SessionPresentationSnapshot (Int64 FrameIndex audio/image clips referencing lookDocumentID without baked rasters, transition junctions, mixer, transport, selection, active export), LookPresentationSnapshot (LookRecipeSummary, TwoImagePresentationSummary, opaque PreviewLeaseIdentifier, ProfileCatalogEntry), typed PresentationError with PRS-001..PRS-021 codes, unified PresentationCommand covering import/move/transition/mixer/select/transport/look/export/undo/redo, out-of-document WorkspaceLayoutPreferences + LayoutPreferencesStoring, PresentationStoring protocol and in-memory FakePresentationStore actor for isolated UI tests."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/PresentationContractsModule.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/PresentationError.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/SessionPresentationSnapshot.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/LookPresentationSnapshot.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/PresentationCommands.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/WorkspaceLayoutPreferences.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/PresentationStore.swift",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/FakePresentationStore.swift",
+    "Picnais/Packages/SimcasKit/Tests/PresentationContractsTests/PresentationContractsTests.swift",
+    "Picnais/Packages/SimcasKit/Tests/PresentationContractsTests/PresentationSnapshotAndCommandValidationTests.swift",
+    "Picnais/Packages/SimcasKit/Tests/PresentationContractsTests/FakePresentationStoreTests.swift",
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/SimcasKit --filter PresentationContractsTests",
+     "result": "passed: 18 tests in 3 suites passed"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit --filter PresentationContractsTests -Xswiftc -warnings-as-errors",
+     "result": "passed: 18 tests in 3 suites passed with zero compiler warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors",
+     "result": "passed: all 10 SimcasKit test targets passed with zero compiler warnings"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/SimcasKit/Sources/PresentationContracts Packages/SimcasKit/Tests/PresentationContractsTests",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 200 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok: 3 applications, 154 tasks, 87 prompts, 70 docs, overall 60.8%, source policy ok (23 files without comments), 45 of 45 tests passed"
+    }
+   ],
+   "summary": "He congelado la versión 1 de los contratos de presentación aislados de Simcas (SCS-FND-01, etiqueta presentation-contract-v1) en Packages/SimcasKit/Sources/PresentationContracts con snapshots inmutables de sesión y look, leases opacos de vista previa, comandos validados, errores tipados, preferencias de diseño fuera del documento, el protocolo PresentationStoring y el actor FakePresentationStore para pruebas de interfaz sin motores. Las 18 pruebas de PresentationContractsTests (incluyendo la comprobación positiva y negativa de que AppKitUI no importa motores), toda la suite de SimcasKit con -warnings-as-errors, swift-format --strict y SourceCheck (0 comentarios en 200 archivos) han pasado en verde.",
+   "handoff": "Hecho: SCS-FND-01 terminada con evidencia completa (PresentationContracts v1 congelado en Packages/SimcasKit/Sources/PresentationContracts, 18/18 pruebas en PresentationContractsTests y toda la suite SimcasKit en verde con -warnings-as-errors, verificación de aislamiento sin AppKit/Metal/DSP y prueba negativa de bloqueo de importaciones de motor en AppKitUI, swift-format --strict limpio y SourceCheck con 0 comentarios en 200 archivos).\nPendiente: ninguna tarea de SCS-P02.\nBloqueos: ninguno; R-013 (CI y decisión sobre AppKitUI heredado de PicnaisKit) permanece abierta para SCS-P03 y R-012 (SCS-OWN-01) sigue pendiente de acmis.\nDecisiones: D-028 (congelación de PresentationContracts v1 bajo presentation-contract-v1 con snapshots inmutables Sendable, errores tipados PRS-001..PRS-021, preferencias de layout fuera del documento y FakePresentationStore).\nSiguiente paso: ejecutar SCS-P03 (SCS-FND-02, layout modular de SimcasKit y resolución de R-013)."
+  },
+  {
+   "id": "claude-2026-12-20-9",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "SCS-P03",
+   "tasks": [
+    "SCS-FND-02"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-FND-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:23:00+01:00"
+    },
+    {
+     "task": "SCS-FND-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:29:00+01:00"
+    },
+    {
+     "task": "SCS-FND-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:30:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors && xcodebuild -project Simcas.xcodeproj -scheme Simcas -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test (SimcasArchitectureTests)",
+       "result": "Passed: 38 tests across 14 suites in all 12 SimcasKit test targets (including 6/6 in SimcasArchitectureDependencyTests verifying all 12 library targets, exact dependency graph, acyclic topology, cross-package import isolation, and Simcas.xcodeproj linking only PicnaisLookEngine and SimcasAppHost) plus all 14 PicnaisKit test targets (138 tests) passed with zero warnings; TEST SUCCEEDED"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "swift run --package-path Tools/SourceCheck source-check .",
+       "result": "exit 0: source-check ok: 203 file(s) checked, 0 exempted, 0 violations"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-029",
+     "text": "Answering R-013 and finalizing SCS-FND-02 modular SimcasKit layout: (1) kept SimcasAppKitUI at Packages/SimcasKit/Sources/AppKitUI (test target SimcasAppKitUITests at Tests/AppKitUITests, matching --filter AppKitUITests) and preserved PicnaisKit's legacy AppKitUI placeholder unlinked from Simcas.app (which links PicnaisLookEngine and SimcasAppHost only) so PicnaisKit PCN-P10 evidence and ArchitectureDependencyTests stay intact without SwiftPM target collisions; (2) added SessionLooks (depending on SessionDomain, SessionState, PicnaisKit.Domain and PicnaisKit.DocumentState), SessionLookTests (for SCS-P13) and SimcasArchitectureTests to Packages/SimcasKit/Package.swift and Simcas.xcodeproj/xcshareddata/xcschemes/Simcas.xcscheme; (3) updated .github/workflows/ci.yml to lint Simcas/Packages/Tools, build and test both PicnaisKit and SimcasKit with -warnings-as-errors, verify v1 fixtures and run xcodebuild test on Simcas.xcodeproj -scheme Simcas; (4) documented the complete 12-target layout and deferred Simuca_old/Simuca/ThirdParty/XCFrameworks (CSessionForgeCodecs) for OGG/FLAC to SCS-P08 in apps/simcas/docs/repository-layout.md."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/SimcasKit/Package.swift",
+    "Picnais/Packages/SimcasKit/Sources/SessionLooks/SessionLooksModule.swift",
+    "Picnais/Packages/SimcasKit/Tests/SessionLookTests/SessionLookTests.swift",
+    "Picnais/Packages/SimcasKit/Tests/SimcasArchitectureTests/SimcasArchitectureDependencyTests.swift",
+    "Picnais/Simcas.xcodeproj/xcshareddata/xcschemes/Simcas.xcscheme",
+    "Picnais/.github/workflows/ci.yml",
+    "apps/simcas/docs/repository-layout.md",
+    "logs/gemini.json",
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift build --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors",
+     "result": "passed with zero warnings in Swift 6 language mode"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 38 tests across 14 suites in all 12 SimcasKit test targets (including SimcasArchitectureTests 6/6, SessionLookTests 1/1 and SimcasAppKitUITests 2/2)"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 138 tests across 34 suites in all 14 PicnaisKit test targets"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 203 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Simcas Packages Tools",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "swift run --package-path Tools/Fixtures generate-fixtures --verify",
+     "result": "exit 0: generate-fixtures verify ok: version=v1 fixtures=17 manifestSHA256=baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73"
+    },
+    {
+     "command": "xcodebuild -project Simcas.xcodeproj -scheme Simcas -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test",
+     "result": "TEST SUCCEEDED: Simcas.app built for arm64 and all 26 package test targets (14 PicnaisKit + 12 SimcasKit) passed"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "passed: build check ok, source policy ok, 45 of 45 tests green"
+    }
+   ],
+   "summary": "He completado el layout modular de SimcasKit (SCS-FND-02) y cerrado el seguimiento de integración R-013: añadí el target SessionLooks (para SCS-P13), SessionLookTests y SimcasArchitectureTests en Packages/SimcasKit/Package.swift y Simcas.xcscheme, mantuve SimcasAppKitUI en Sources/AppKitUI sin romper PicnaisKit, actualicé .github/workflows/ci.yml al esquema Simcas y documenté el grafo definitivo de 12 targets en apps/simcas/docs/repository-layout.md. Todas las pruebas de SimcasKit (38 en 12 targets), PicnaisKit (138 en 14 targets), xcodebuild test (26 targets), swift-format --strict y SourceCheck (0 comentarios en 203 archivos) han pasado en verde.",
+   "handoff": "Hecho: SCS-FND-02 terminada con evidencia completa y R-013 respondida en D-029 (12 targets en Packages/SimcasKit/Package.swift incluyendo SessionLooks + SessionLookTests y SimcasArchitectureTests, 38/38 pruebas en SimcasKit y 138/138 en PicnaisKit con -warnings-as-errors, TEST SUCCEEDED en xcodebuild -project Simcas.xcodeproj -scheme Simcas arm64 con los 26 targets de prueba, .github/workflows/ci.yml actualizado a Simcas, apps/simcas/docs/repository-layout.md alineado, swift-format --strict limpio y SourceCheck con 0 comentarios en 203 archivos).\nPendiente: ninguna tarea de SCS-P03; en SCS-F0 solo queda la confirmación del propietario acmis para SCS-OWN-01 (R-012).\nBloqueos: ninguno (R-013 cerrada en D-029; R-012 sigue pendiente de acmis para confirmar com.masific.simcas y .simcas).\nDecisiones: D-029 (mantener SimcasAppKitUI en Sources/AppKitUI conservando PicnaisKit intacto y enlazando solo PicnaisLookEngine + SimcasAppHost en Simcas.app, añadir SessionLooks/SessionLookTests y SimcasArchitectureTests, actualizar CI a Simcas y diferir CSessionForgeCodecs/XCFrameworks de OGG/FLAC a SCS-P08).\nSiguiente paso: iniciar Fase 1 (SCS-P04 ProfileStore por grok y SCS-P05 LookDocumentState por claude en paralelo) y Fase 2 (SCS-P08 AudioIO por grok) una vez integrado el estado local y cuando acmis confirme SCS-OWN-01."
+  },
+  {
+   "id": "claude-2026-12-20-10",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "SCS-P05",
+   "tasks": [
+    "SCS-LOK-02",
+    "SCS-LOK-03"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-LOK-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:41:00+01:00"
+    },
+    {
+     "task": "SCS-LOK-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:49:00+01:00"
+    },
+    {
+     "task": "SCS-LOK-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:49:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DocumentStateTests (LookDocumentCommandTests)",
+       "result": "Passed: 14 of 14 command and state tests verified admission, rejection and undo/redo for every Domain.DocumentCommand (insertLayer, setOpacity, setBlend, setEnabled, moveLayer with post-removal final index semantics, removeLayer) and every LookDocumentCommand (addCameraLayer, addEffectLayer, setCrop, setExportSettings, replacePrimaryAsset, setTwoImagePresentation, setTwoImageBlend, setTwoImageOpacity, setTwoImageEnabled, clearTwoImagePresentation, undo, redo), including profile pinning admission checks, slider drag coalescing transactions, unresolved missing-profile handling without silent substitution, bounded undo history, AsyncStream snapshot publishing, FakeRenderer integration, and concurrent insertion serialization"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DocumentStateTests (LookDocumentCommandTests)",
+       "result": "Passed: every admitted edit, undo and redo increments generation monotonically by 1 so undo restores prior document content with a brand new generation never reusing an earlier generation number, verified across single commands, multi-step edit/undo/redo chains, coalesced slider drags, and AsyncStream generation sequences [0, 1, 2]"
+      }
+     ]
+    },
+    {
+     "task": "SCS-LOK-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:41:30+01:00"
+    },
+    {
+     "task": "SCS-LOK-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:49:10+01:00"
+    },
+    {
+     "task": "SCS-LOK-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:49:40+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DocumentStateTests (TwoImageRecipeAndBlendFixtureTests.twoImageRecipeRoundTripsByteForByteAcrossAllBlendModesAndDiskPersistence, singleImageCompatibilityAndV1ReaderSafetyForTwoImageDocuments, lookDocumentCodecRejectsMalformedTwoImagePayloadsAndOpensFutureVersionsReadOnly)",
+       "result": "Passed: two-image LookDocument recipes (secondaryAsset with package-relative or bookmark storage, blend, opacity, enabled, crop, camera/effect layers with UInt64.max seed and export settings) round-trip byte-for-byte through LookDocumentCodec (schemaVersion 2) and atomic disk persistence with interrupted-save rollback, single-image LookDocuments remain byte-for-byte Picnais Document v1 compatible, Domain.DocumentCodec safely opens v2 two-image files read-only without dropping the secondary image, and malformed/unknown-key payloads fail with exact field paths"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter DocumentStateTests (TwoImageRecipeAndBlendFixtureTests.allFourBlendModesMatchCompositionBlendModesFixtureWithinReferenceTolerance, transparentColoredBorderFixtureMatchesExpectedWithinReferenceTolerance, blendModeFormulasIdentityAndValidationErrorsBehavePerSpecification)",
+       "result": "Passed: round-tripped two-image LookDocument recipes evaluated through TwoImageBlender match the SHA-256-verified Fixtures/v1 composition-blend-modes (normal, multiply, screen, overlay at opacity 0.75) and transparent-colored-border (normal at opacity 0.5) expected rasters within both 0.002 and the manifest referenceAbsolute tolerance (1e-6), plus 17x17 analytical grid, disabled/zero-opacity identity, and validation error tests"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-031",
+     "text": "SCS-P05 LookDocumentState and two-image recipe representation inside Packages/PicnaisKit/Sources/DocumentState without modifying frozen contract-v1 Domain: LookDocument wraps PicnaisDocument fields plus optional TwoImagePresentation(secondaryAsset, blend, opacity, enabled), serializing single-image documents as exact Picnais schemaVersion 1 (compatible with Domain.DocumentCodec) and two-image documents as strict canonical sorted-key UTF-8 JSON schemaVersion 2 (safely read-only in legacy v1 Domain.DocumentCodec) with sibling-temp atomic saves; LookDocumentState is a Swift 6 actor conforming to DocumentCommandHandling with ProfilePinChecking (keeping DocumentState independent of ProfileStore per the architecture graph), monotonic generation increments on every mutation/undo/redo, slider drag coalescing (beginUndoTransaction/endUndoTransaction and UndoCoalescingKey), and AsyncStream<LookDocumentSnapshot> publishing; TwoImageBlender evaluates normal, multiply, screen and overlay premultiplied source-over composition matching the frozen Picnais v1 fixtures within 1e-6."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-015",
+     "to": "claude",
+     "text": "SCS-P05 G1 integration follow-up (non-owned shared contract and docs): (1) document the LookDocument schemaVersion 2 twoImagePresentation wire format in apps/simcas/docs/specs/01_LOOK_ENGINE.md and decide whether to promote TwoImagePresentation into Domain under a versioned contract bump or keep it in DocumentState; (2) wire ProfileStore to DocumentState.ProfilePinChecking in AppHost during integration.",
+     "status": "open"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/ProfilePinChecking.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/TwoImagePresentation.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/LookDocument.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/LookDocumentCodec.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/LookDocumentStateError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/LookDocumentCommand.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/LookDocumentState.swift",
+    "Picnais/Packages/PicnaisKit/Sources/DocumentState/TwoImageBlender.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DocumentStateTests/LookDocumentCommandTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/DocumentStateTests/TwoImageRecipeAndBlendFixtureTests.swift",
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter DocumentStateTests",
+     "result": "passed: 21 tests in 3 suites passed (DocumentStateModuleTests 1/1, LookDocumentCommandTests 14/14, TwoImageRecipeAndBlendFixtureTests 6/6)"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 173 tests across 43 suites in all 14 PicnaisKit test targets (including ArchitectureDependencyTests 5/5) with zero compiler warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 38 tests across 14 suites in all 12 SimcasKit test targets (including SimcasArchitectureTests 6/6) with zero compiler warnings"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/DocumentState Packages/PicnaisKit/Tests/DocumentStateTests",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 222 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "pending verification"
+    }
+   ],
+   "summary": "He completado SCS-P05 (SCS-LOK-02 y SCS-LOK-03) dentro de los caminos propios de DocumentState: implementé el actor LookDocumentState con validación de admisión, fijación de perfiles mediante ProfilePinChecking, deshacer/rehacer con generación estrictamente creciente, coalescencia de arrastres de deslizador y publicación por AsyncStream, junto con LookDocument, LookDocumentCodec (v1 compatible con Picnais y v2 atómico para recetas de dos imágenes) y TwoImageBlender. Las 21 pruebas de DocumentStateTests (incluidas las fixtures v1 verificadas por SHA-256 para normal, multiply, screen, overlay y bordes transparentes dentro de 1e-6), todas las suites de PicnaisKit (173 pruebas) y SimcasKit (38 pruebas) con -warnings-as-errors, swift-format --strict y SourceCheck (222 archivos, 0 comentarios) han pasado en verde.",
+   "handoff": "Hecho: SCS-LOK-02 y SCS-LOK-03 terminadas con evidencia completa en Packages/PicnaisKit/Sources/DocumentState y Tests/DocumentStateTests (actor LookDocumentState con admisión, rechazo, deshacer/rehacer con nueva generación, coalescencia de sliders, perfiles no resueltos sin sustitución silenciosa y AsyncStream; LookDocument + LookDocumentCodec v1/v2 con guardado atómico y round-trip byte a byte de recetas de dos imágenes; TwoImageBlender verificado contra Fixtures/v1 composition-blend-modes y transparent-colored-border dentro de 1e-6). Verificado con DocumentStateTests 21/21, PicnaisKit 173/173 y SimcasKit 38/38 con -warnings-as-errors, swift-format --strict limpio y SourceCheck con 0 comentarios en 222 archivos.\nPendiente: ninguna tarea de SCS-P05.\nBloqueos: ninguno para SCS-P05; quedan abiertas para la integración del grupo G1 de SCS-F1 las peticiones R-014 (UTType .picnais en Simcas/Info.plist para promover SCS-LOK-04) y R-015 (documentar el formato v2 de dos imágenes en 01_LOOK_ENGINE.md y enlazar ProfileStore con ProfilePinChecking en AppHost).\nDecisiones: D-031 (LookDocument v1/v2 en DocumentState sin modificar Domain congelado, ProfilePinChecking desacoplado de ProfileStore, LookDocumentState con generaciones monotónicas y coalescencia de sliders, y TwoImageBlender conforme a las fixtures v1).\nSiguiente paso: ejecutar la integración del grupo G1 de SCS-F1 (SCS-P04 + SCS-P05 atendiendo R-014 y R-015) para cerrar SCS-LOK-04 y habilitar SCS-P06 (Base Metal y kernels de look)."
   }
  ]
 }

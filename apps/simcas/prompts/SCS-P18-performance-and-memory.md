@@ -7,6 +7,9 @@ phase: SCS-F6
 group: G1
 role: integrator
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque rendimiento y memoria exigen medición e investigación.
 prerequisites: [SCS-P17]
 tasks: [SCS-QLT-01]
 owns: [Reports/Performance, Reports/Memory]

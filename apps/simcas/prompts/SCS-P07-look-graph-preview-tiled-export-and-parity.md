@@ -7,6 +7,9 @@ phase: SCS-F1
 group: G3
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque el grafo, la vista previa y la paridad son trabajo numérico de largo recorrido.
 prerequisites: [SCS-P06, SCS-P04]
 tasks: [SCS-LOK-06, SCS-LOK-07]
 owns: [Packages/PicnaisKit/Sources/MetalRenderer/Graph, Packages/PicnaisKit/Sources/MetalRenderer/Preview, Packages/PicnaisKit/Sources/MetalRenderer/Export, Packages/PicnaisKit/Tests/ParityTests]

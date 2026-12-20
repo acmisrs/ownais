@@ -19,6 +19,7 @@ export function composePrompt(record, context) {
     `Phase: ${phase.name} (${phase.id}), parallel group ${meta.group}. Role: ${meta.role}.`,
     `Prerequisites: ${meta.prerequisites.length ? `${meta.prerequisites.join(", ")} must be integrated before you start.` : "none."}`,
     `Parallel sessions in the same group: ${siblings.length ? `${siblings.join(", ")}. Never edit their owned paths.` : "none."}`,
+    ...(meta.recommendedModel ? [`Recommended Gemini model in Antigravity: ${meta.recommendedModel}, thinking ${meta.recommendedThinking}. ${meta.modelNote}`] : []),
     "",
     "=== STANDING ORDERS ===",
     `Read AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then ${app.architecture} and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.`,
@@ -54,7 +55,9 @@ export function compose(sources, validation) {
     complexity: record.task.complexity,
     status: record.status,
   }));
+  const offtopic = new Set(sources.project.panel?.offtopic ?? []);
   const progress = computeProgress(items);
+  const liveProgress = computeProgress(items.filter((item) => !offtopic.has(item.application)));
   const sessions = sources.logs.flatMap(({ data }) => (data.sessions ?? []).map((session) => ({ agent: data.agent, ...session })));
   sessions.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const requests = sessions.flatMap((session) => (session.requests ?? []).map((request) => ({ ...request, from: session.agent, session: session.id, date: session.date })));
@@ -76,7 +79,7 @@ export function compose(sources, validation) {
       const last = latestHandoff(agent.id);
       return {
         ...agent,
-        progress: progress.agents[agent.id] ?? null,
+        progress: liveProgress.agents[agent.id] ?? null,
         currentTasks: own.filter((record) => ["in-progress", "review", "blocked"].includes(record.status)).map((record) => record.task.id),
         completedTasks: own.filter((record) => record.status === "done").map((record) => record.task.id),
         assignedTasks: own.map((record) => record.task.id),
@@ -87,6 +90,7 @@ export function compose(sources, validation) {
       const own = [...tasks.values()].filter((record) => record.app.id === app.id);
       return {
         ...app,
+        listing: offtopic.has(app.id) ? "offtopic" : "panel",
         progress: progress.applications[app.id],
         phases: phases.map(({ phase }) => {
           const phaseTasks = own.filter((record) => record.task.phase === phase.id);
@@ -101,7 +105,7 @@ export function compose(sources, validation) {
         prompts: [...prompts.values()].filter((record) => record.app.id === app.id).map((record) => ({ ...record.meta, source: record.source, status: promptStatus(record.meta.tasks.map((id) => tasks.get(id)?.status ?? "pending")), text: composePrompt(record, context) })).sort((a, b) => a.id.localeCompare(b.id)),
       };
     }),
-    progress: { overall: progress.overall, future: progress.future, agents: progress.agents },
+    progress: { overall: liveProgress.overall, future: liveProgress.future, agents: liveProgress.agents },
     activity: sessions,
     requests,
     decisions,

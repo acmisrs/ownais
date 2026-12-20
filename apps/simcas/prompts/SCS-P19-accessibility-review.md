@@ -7,6 +7,9 @@ phase: SCS-F6
 group: G1
 role: reviewer
 agent: gemini
+recommendedModel: Gemini Helium
+recommendedThinking: High
+modelNote: Alternativa a Neon: Helium High, porque la revisión de accesibilidad sigue una lista cerrada.
 prerequisites: [SCS-P15]
 tasks: [SCS-QLT-02]
 owns: [Reports/Accessibility]

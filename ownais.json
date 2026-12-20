@@ -6,11 +6,16 @@
  "description": "Suite de herramientas de uso personal. Cada aplicación tiene su propia planificación y comparte las normas de documentación, coordinación y publicación de Ownais.",
  "repository": "https://github.com/acmisrs/ownais",
  "admin": {
-  "route": "https://masific.com/admin#ownais/picnais",
+  "route": "https://masific.com/admin#ownais/simcas",
   "panelPath": "/admin/ownais/",
   "masificTarget": "front/public/ownais"
  },
  "applications": ["picnais", "simcas", "simuca"],
+ "panel": {
+  "primary": "simcas",
+  "offtopicHost": "simcas",
+  "offtopic": ["picnais", "simuca"]
+ },
  "docs": [
   "README.md",
   "AGENTS.md",

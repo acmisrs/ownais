@@ -7,6 +7,9 @@ phase: SCS-F2
 group: G5
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque el mixer y la sonoridad BS.1770 son cálculo numérico.
 prerequisites: [SCS-P10, SCS-P11]
 tasks: [SCS-MIX-01]
 owns: [Packages/SimcasKit/Sources/Mixer, Packages/SimcasKit/Tests/MixerTests]

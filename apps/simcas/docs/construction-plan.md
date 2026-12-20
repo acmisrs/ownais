@@ -6,7 +6,9 @@ Structured source: `apps/simcas/plan/phases.json`, `apps/simcas/plan/tasks.json`
 
 Picnais has finished PCN-P10. Foundations, frozen look contracts, profile schema, CPU reference and image import exist in the Picnais working copy. Simuca has a frozen session specification and an M1 shell in its own repository. Simcas continues from the Picnais copy and imports the session mathematics as new isolated modules.
 
-The photo-only Picnais 1.0 host is no longer the current goal. Remaining Picnais prompts from PCN-P11 onward are superseded; their tasks are cancelled so progress stays interpretable. The live work is the Simcas plan. The next send is SCS-P21: Gemini unifies Picnais and Simuca and renames the program to Simcas before look-engine work that used to start at PCN-P11.
+The photo-only Picnais 1.0 host is no longer the current goal. Remaining Picnais prompts from PCN-P11 onward are superseded; their tasks are cancelled so progress stays interpretable. The live work is the Simcas plan. Picnais and Simuca stay in the repository as historical plans and appear only in the Simcas panel section **Offtopic**.
+
+Gemini Neon is the current default. If the owner switches model, each remaining prompt card names the recommended alternative (Gemini Carbon or Gemini Helium) and thinking level. The comparison is in [Gemini models for Simcas](gemini-models.md).
 
 ## Phases
 
@@ -28,7 +30,7 @@ Prompts in the same phase and group own disjoint paths. Look engine work never s
 
 ## Agents
 
-Claude is the integrator. Grok and Gemini implement isolated modules. acmis owns SCS-OWN-01 and SCS-QLT-04.
+Claude is the integrator. Grok and Gemini implement isolated modules. acmis owns SCS-OWN-01 and SCS-QLT-04. When a remaining prompt runs on Gemini, use the alternative model recorded on that prompt.
 
 ## Risks
 

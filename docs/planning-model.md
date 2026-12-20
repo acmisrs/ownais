@@ -24,7 +24,7 @@ Ownais keeps the same separation (plan, prompts, logs) and adds: stable app-qual
 
 ## 3. Entities
 
-**Project** (`ownais.json`): `schemaVersion`, `id`, `name`, `version` (semver of the planning content), `description`, `repository`, `admin`, `applications` (ids), `docs` (paths).
+**Project** (`ownais.json`): `schemaVersion`, `id`, `name`, `version` (semver of the planning content), `description`, `repository`, `admin`, `applications` (ids), optional `panel` (`primary`, `offtopicHost`, `offtopic[]`), `docs` (paths). Applications listed in `panel.offtopic` stay in the repository and appear only inside the host application's Offtopic section.
 
 **Application** (`apps/<id>/app.json`): `id`, `name`, `prefix`, `description`, `codeRepository`, `architecture` (path), `platforms[]` (`id`, `name`, `scope`), `modules[]` (`id`, `name`, `summary`, `platform`), `docs[]`. Phases and tasks are in `plan/`.
 
@@ -32,7 +32,7 @@ Ownais keeps the same separation (plan, prompts, logs) and adds: stable app-qual
 
 **Task**: `id`, `title` (Spanish), `description` (Spanish), `module`, `group` (task group inside the module, Spanish), `phase`, `priority` (`P0` to `P2`), `complexity` (`S`, `M`, `L`, `XL`), `owner` (only when no prompt covers it), `dependsOn[]`, `acceptance[]` (English, measurable). Derived: `status`, `owner` (agent of the covering prompt), `prompt`, `history`, `scope`.
 
-**Construction prompt** (front matter): `id`, `title`, `titleEs`, `application`, `phase`, `group`, `role`, `agent`, `prerequisites[]`, `tasks[]`, `owns[]`, `forbids[]`, `checks[]`; body sections `Objective`, `Required reading`, `Deliverables`, `Tests`, `Handoff`. The builder composes the full prompt text (identity, standing orders, ownership, tasks with criteria, checks, brief, log instructions).
+**Construction prompt** (front matter): `id`, `title`, `titleEs`, `application`, `phase`, `group`, `role`, `agent`, `prerequisites[]`, `tasks[]`, `owns[]`, `forbids[]`, `checks[]`; optional `recommendedModel`, `recommendedThinking` and `modelNote` (all three together) for the Gemini alternative shown to the owner; body sections `Objective`, `Required reading`, `Deliverables`, `Tests`, `Handoff`. The builder composes the full prompt text (identity, standing orders, ownership, tasks with criteria, checks, brief, log instructions).
 
 **Agent** (`agents/agents.json`): `id`, `name`, `kind` (`ai` or `human`), `model`, `tools[]`, `roles[]`, `log`.
 

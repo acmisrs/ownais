@@ -24,7 +24,7 @@ Required fields and enums; ID patterns and global uniqueness (applications, phas
 | File | Content |
 | --- | --- |
 | `build/panel/index.html`, `app.js`, `styles.css`, `icon.svg` | Copies of `panel/` |
-| `build/panel/data/ownais.json` | Project, agents with progress, applications with phases, tasks (derived status and history), composed prompts, progress, activity, requests, decisions, problems, blockers, warnings |
+| `build/panel/data/ownais.json` | Project, agents with progress, applications with phases, tasks (derived status and history), composed prompts, recommended Gemini models, panel listing (`panel` or `offtopic`), progress, activity, requests, decisions, problems, blockers, warnings |
 | `build/panel/data/docs.json` | Every document with title, application, section, headings and Markdown content |
 
 Never edit generated files; change the sources and rebuild. `--check` in CI catches hand edits.

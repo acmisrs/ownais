@@ -7,6 +7,9 @@ phase: SCS-F2
 group: G3
 role: implementer
 agent: grok
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque la reproducción en streaming exige concurrencia y un pool acotado.
 prerequisites: [SCS-P09]
 tasks: [SCS-TML-02]
 owns: [Packages/SimcasKit/Sources/AudioEngine, Packages/SimcasKit/Tests/AudioEngineTests]

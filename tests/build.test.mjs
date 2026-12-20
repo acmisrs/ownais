@@ -88,8 +88,33 @@ test("future phases are excluded from the current figure", () => {
   const result = build(ROOT);
   const app = result.plan.applications.find((item) => item.id === "picnais");
   const futureTasks = app.tasks.filter((task) => task.scope === "future").length;
-  const allFutureTasks = result.plan.applications.reduce((sum, item) => sum + item.tasks.filter((task) => task.scope === "future").length, 0);
+  const liveApps = result.plan.applications.filter((item) => item.listing !== "offtopic");
+  const allFutureTasks = liveApps.reduce((sum, item) => sum + item.tasks.filter((task) => task.scope === "future").length, 0);
   assert.ok(futureTasks > 0);
   assert.equal(app.progress.current.tasks + app.progress.future.tasks, app.tasks.length);
   assert.equal(result.plan.progress.future.tasks, allFutureTasks);
+});
+
+test("the panel lists Simcas as the live application and keeps Picnais and Simuca offtopic", () => {
+  const result = build(ROOT);
+  assert.equal(result.plan.project.panel.primary, "simcas");
+  assert.deepEqual(result.plan.project.panel.offtopic, ["picnais", "simuca"]);
+  assert.equal(result.plan.applications.find((item) => item.id === "simcas").listing, "panel");
+  assert.equal(result.plan.applications.find((item) => item.id === "picnais").listing, "offtopic");
+  assert.equal(result.plan.applications.find((item) => item.id === "simuca").listing, "offtopic");
+});
+
+test("remaining Simcas prompts recommend a Gemini alternative model", () => {
+  const result = build(ROOT);
+  const simcas = result.plan.applications.find((item) => item.id === "simcas");
+  for (const prompt of simcas.prompts) {
+    if (prompt.status === "done") {
+      assert.equal(prompt.recommendedModel, undefined, prompt.id);
+      continue;
+    }
+    assert.ok(["Gemini Helium", "Gemini Carbon"].includes(prompt.recommendedModel), prompt.id);
+    assert.ok(["High", "Extra"].includes(prompt.recommendedThinking), prompt.id);
+    assert.ok(prompt.modelNote, prompt.id);
+    assert.ok(prompt.text.includes(prompt.recommendedModel), prompt.id);
+  }
 });

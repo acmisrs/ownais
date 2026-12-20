@@ -7,6 +7,9 @@ phase: SCS-F4
 group: G1
 role: implementer
 agent: gemini
+recommendedModel: Gemini Helium
+recommendedThinking: Extra
+modelNote: Alternativa a Neon: Helium Extra, porque el cascarón de línea de tiempo es interfaz aislada contra un almacén falso.
 prerequisites: [SCS-P13, SCS-P02]
 tasks: [SCS-UI-01]
 owns: [Packages/SimcasKit/Sources/AppKitUI/Workspace, Packages/SimcasKit/Sources/AppKitUI/Timeline, Packages/SimcasKit/Tests/AppKitUITests/Timeline]

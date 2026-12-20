@@ -1217,6 +1217,155 @@
    ],
    "summary": "He publicado en masific.com/admin el panel de Ownais con Simcas y el paso intermedio SCS-P21. Las pestañas de Ownais muestran Picnais, Simcas y Simuca. El siguiente envío de construcción sigue siendo SCS-P21 para Gemini Neon.",
    "handoff": "Hecho: panel Ownais publicado y pestañas Simcas y Simuca visibles en masific.com/admin.\nPendiente: ejecutar SCS-P21; confirmar SCS-OWN-01 y Audio Units.\nBloqueos: ninguno.\nDecisiones: D-025.\nSiguiente paso: enviar SCS-P21 a Gemini Neon."
+  },
+  {
+   "id": "grok-2026-12-20-9",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Antigravity",
+   "prompt": "SCS-P04",
+   "tasks": [
+    "SCS-LOK-01",
+    "SCS-LOK-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-LOK-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:31:00+01:00"
+    },
+    {
+     "task": "SCS-LOK-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:38:00+01:00"
+    },
+    {
+     "task": "SCS-LOK-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:39:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter ProfileStoreTests -Xswiftc -warnings-as-errors (ProfileStoreInstallationTests)",
+       "result": "Passed: 8 of 8 installation tests verified that malformed JSON, duplicate keys, invalid curves, oversized payloads (>256 KiB), corrupted PNIS envelopes, unsupported schemaVersion 2 (retained uninstalled), interrupted pre-commit installs, and identityConflict (both sequential and concurrent) leave currentSnapshot, generation, index.json bytes, payloads/ and staging/ completely unchanged with zero leftover temporary files, while concurrent installs of one payload yield exactly one entry"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter ProfileStoreTests -Xswiftc -warnings-as-errors (ProfileStorePinningTests)",
+       "result": "Passed: 3 of 3 pinning tests verified that a running look job holding PinnedProfileLease / PinnedLookJobProfiles keeps its exact pinned profile revision, parameters and rawPayload bytes across installation of revision 2, profile removal and on-disk corruption/quarantine until releasePin/releasePins is called, and that missing revisions never silently substitute newer revisions"
+      }
+     ]
+    },
+    {
+     "task": "SCS-LOK-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T23:39:10+01:00"
+    },
+    {
+     "task": "SCS-LOK-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:39:30+01:00"
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-030",
+     "text": "SCS-P04 ProfileStore design (resolving ProfileStore layout and error types): digest-addressed on-disk layout under Application Support/Simcas/Profiles (or injected rootDirectory) with versioned atomic index.json (schemaVersion 1, monotonic generation, sorted entries and quarantine records), payloads/<sha256>.json storing exact UTF-8 JSON payload bytes, staging/ temporary files validated via ProfileCodec.decodePicnais before atomic rename, and quarantine/ for corrupt payloads. ProfileStore actor conforms to ProfileStoring, publishes post-commit changes via AsyncStream<ProfileStoreEvent>, partitions parsed ValidatedCameraProfile cache by (sha256, rendererContractVersion) with on-disk SHA-256 verification, exposes PinnedProfileLease and PinnedLookJobProfiles for running look jobs, keeps looks editable (LookRecipeProfileResolution.isDocumentEditable = true) when corrupt profiles are quarantined, sanitizes ProfileStoreError diagnostics against path/content leakage, and defines ProfileUTType (com.masific.picnais.profile, .picnais, public.data) with Info.plist dictionary builders for integrator wiring (R-014)."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-014",
+     "to": "claude",
+     "text": "SCS-P04 G1 integration (non-owned app target and docs): (1) declare the exported .picnais UTType and document type in the Simcas app target (Simcas/Info.plist + Simcas.xcodeproj/project.xcproj) matching ProfileUTType.exportedTypeDeclaration (UTTypeIdentifier = com.masific.picnais.profile, UTTypeDescription = Picnais Camera Profile, UTTypeConformsTo = [public.data], public.filename-extension = [picnais], public.mime-type = [application/vnd.masific.picnais-profile]) and ProfileUTType.documentTypeDeclaration (CFBundleTypeRole = Viewer, LSHandlerRank = Owner, LSItemContentTypes = [com.masific.picnais.profile]), verify with plutil -p Simcas.app/Contents/Info.plist, and promote SCS-LOK-04 from review to done (criterion 1 quarantine + look editability is already verified by ProfileStoreQuarantineAndUTTypeTests); (2) record the ProfileStore on-disk layout (index.json, payloads/<sha256>.json, staging/, quarantine/) and ProfileStoreError in apps/simcas/docs/contract-gaps.md and apps/picnais/docs/contract-gaps.md.",
+     "status": "open"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileStoreError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileUTType.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileStoreTypes.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileIndexPersistence.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileStore/ProfileStore.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileStoreTests/ProfileStoreTestFixtures.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileStoreTests/ProfileStoreInstallationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileStoreTests/ProfileStorePinningTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileStoreTests/ProfileStoreQuarantineAndUTTypeTests.swift",
+    "logs/grok.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter ProfileStoreTests -Xswiftc -warnings-as-errors",
+     "result": "passed: 16 tests in 4 suites passed in 0.022s with zero warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: all 14 PicnaisKit test targets passed with zero warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit --filter SimcasArchitectureTests -Xswiftc -warnings-as-errors",
+     "result": "passed: 6 of 6 architecture and import isolation tests passed"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 212 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/ProfileStore Packages/PicnaisKit/Tests/ProfileStoreTests",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok: 3 application(s), 154 tasks, 87 prompts, 70 docs, overall 64.5%, source policy ok (23 files without comments), 45 of 45 tests passed"
+    }
+   ],
+   "summary": "He implementado el módulo ProfileStore para los looks de Simcas con almacén direccionado por contenido SHA-256 (staging, validación completa vía ProfileCodec, renombrado atómico e índice inmutable index.json con notificaciones AsyncStream), fijación de revisiones para trabajos de look en curso (PinnedProfileLease y PinnedLookJobProfiles), cuarentena automática de perfiles corruptos manteniendo editable la receta de look y el contrato ProfileUTType para .picnais. Las 16 pruebas de ProfileStoreTests, toda la suite de PicnaisKit, SimcasArchitectureTests, SourceCheck (212 archivos, 0 comentarios) y swift-format --strict han pasado en verde; SCS-LOK-01 queda done y SCS-LOK-04 pasa a review con la solicitud R-014 a claude para declarar el UTType .picnais en Simcas/Info.plist.",
+   "handoff": "Hecho: SCS-LOK-01 terminada con evidencia completa (ProfileStore actor, layout direccionado por SHA-256 con index.json atómico, AsyncStream de eventos, caché por digest y versión de contrato, detección de identityConflict y PinnedProfileLease/PinnedLookJobProfiles para trabajos en curso) y parte de código de SCS-LOK-04 lista (cuarentena automática en quarantine/ manteniendo editable el documento PicnaisDocument y definición de ProfileUTType para com.masific.picnais.profile). Verificado con ProfileStoreTests 16/16 (-warnings-as-errors), toda la suite PicnaisKit, SimcasArchitectureTests 6/6, SourceCheck (212 archivos, 0 comentarios) y swift-format --strict limpio.\nPendiente: declarar UTExportedTypeDeclarations y CFBundleDocumentTypes de .picnais (com.masific.picnais.profile) en el target de la app (Simcas/Info.plist y Simcas.xcodeproj, fuera de los paths propios de SCS-P04) para promover SCS-LOK-04 de review a done.\nBloqueos: ninguno para el código propio; enviada la solicitud R-014 a claude para la declaración Info.plist del target Simcas y el registro del layout en contract-gaps.md.\nDecisiones: D-030 (layout en disco Application Support/Simcas/Profiles con index.json v1, payloads/<sha256>.json, staging/, quarantine/, errores saneados ProfileStoreError, caché por (sha256, rendererContractVersion) y contrato ProfileUTType).\nSiguiente paso: integrar el grupo G1 de SCS-F1 (SCS-P04 + SCS-P05) atendiendo R-014 para cerrar SCS-LOK-04 y habilitar SCS-P06."
+  },
+  {
+   "id": "grok-2026-12-20-10",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "tasks": [],
+   "statusChanges": [],
+   "decisions": [
+    {
+     "id": "D-031",
+     "text": "Si el propietario cambia de Gemini Neon, los prompts siguientes de Simcas recomiendan Gemini Carbon High para motor, DSP, reproducción, exportación e integración, Gemini Helium Extra para la interfaz aislada SCS-P14 y SCS-P15, y Gemini Helium High para la revisión SCS-P19 y el lanzamiento SCS-P20. Picnais y Simuca dejan de ser pestañas del panel y pasan a la sección Offtopic de Simcas."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "ownais.json",
+    "apps/simcas/docs/gemini-models.md",
+    "apps/simcas/prompts/",
+    "panel/app.js",
+    "panel/styles.css",
+    "logs/grok.json"
+   ],
+   "verification": [
+    {
+     "command": "npm run build && npm run verify",
+     "result": "ownais verify ok: 3 application(s), 154 tasks, 87 prompts, 71 docs, overall 25.6%, source policy ok, 47 of 47 tests passed"
+    },
+    {
+     "command": "panel local http://127.0.0.1:8765/#simcas",
+     "result": "Simcas muestra Offtopic, redirige #picnais a offtopic/picnais, y cada prompt siguiente enseña Carbon o Helium"
+    }
+   ],
+   "summary": "He investigado Gemini Neon, Helium y Carbon, he anotado en cada prompt siguiente de Simcas la alternativa recomendada y he retirado Picnais y Simuca del panel principal para dejarlos en la sección Offtopic de Simcas.",
+   "handoff": "Hecho: recomendaciones de modelo en SCS-P04 a SCS-P20, documento apps/simcas/docs/gemini-models.md, Picnais y Simuca movidos a Offtopic dentro de Simcas, panel regenerado y verificado (47/47).\nPendiente: publicar el panel en masific.com/admin y dejar solo la pestaña Simcas.\nBloqueos: ninguno.\nDecisiones: D-031 (Carbon para motor e integración, Helium para interfaz, revisión y lanzamiento; Picnais y Simuca pasan a Offtopic).\nSiguiente paso: publicar el panel y actualizar las pestañas y redirecciones de masific.com/admin."
   }
  ]
 }

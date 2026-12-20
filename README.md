@@ -1,14 +1,14 @@
 # Ownais
 
-Ownais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/picnais`.
+Ownais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/simcas`.
 
 Applications:
 
 | ID | Name | Current scope | Code repository |
 | --- | --- | --- | --- |
-| `picnais` | Picnais | Look engine inherited by Simcas; remaining photo-only host work superseded after P10 | See `apps/picnais/app.json` (`codeRepository`) |
 | `simcas` | Simcas | Unified session and look program, macOS 26 Apple Silicon | Continues in the Picnais working copy |
-| `simuca` | Simuca | Historical session plan; current work continues in Simcas | See `apps/simuca/app.json` (`codeRepository`) |
+| `picnais` | Picnais | Offtopic archive: look engine inherited by Simcas; remaining photo-only host work superseded after P10 | See `apps/picnais/app.json` (`codeRepository`) |
+| `simuca` | Simuca | Offtopic archive: historical session plan; current work continues in Simcas | See `apps/simuca/app.json` (`codeRepository`) |
 
 ## Layout
 

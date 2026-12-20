@@ -7,6 +7,9 @@ phase: SCS-F5
 group: G1
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque la exportación sin pérdida debe conservar el audio de la sesión.
 prerequisites: [SCS-P12, SCS-P14]
 tasks: [SCS-EXP-01]
 owns: [Packages/SimcasKit/Sources/AudioExport, Packages/SimcasKit/Tests/AudioExportTests]

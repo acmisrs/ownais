@@ -7,6 +7,9 @@ phase: SCS-F2
 group: G4
 role: implementer
 agent: gemini
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque las transiciones DSP deben conservar la matemática de sesión.
 prerequisites: [SCS-P09, SCS-P10]
 tasks: [SCS-DSP-01, SCS-DSP-02]
 owns: [Packages/SimcasKit/Sources/DSP, Packages/SimcasKit/Tests/DSPTests]

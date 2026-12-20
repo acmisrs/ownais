@@ -27,6 +27,14 @@
     "repository": { "$ref": "#/$defs/text" },
     "admin": { "type": "object" },
     "applications": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+    "panel": {
+     "type": "object",
+     "properties": {
+      "primary": { "$ref": "#/$defs/id" },
+      "offtopicHost": { "$ref": "#/$defs/id" },
+      "offtopic": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true }
+     }
+    },
     "docs": { "$ref": "#/$defs/texts" }
    }
   },
@@ -100,7 +108,10 @@
     "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskId" } },
     "owns": { "$ref": "#/$defs/texts" },
     "forbids": { "type": "array", "items": { "$ref": "#/$defs/text" } },
-    "checks": { "$ref": "#/$defs/texts" }
+    "checks": { "$ref": "#/$defs/texts" },
+    "recommendedModel": { "enum": ["Gemini Neon", "Gemini Helium", "Gemini Carbon"] },
+    "recommendedThinking": { "enum": ["Low", "Medium", "High", "Extra"] },
+    "modelNote": { "$ref": "#/$defs/text" }
    }
   },
   "agents": {

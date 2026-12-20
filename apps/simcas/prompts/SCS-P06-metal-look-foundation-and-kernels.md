@@ -7,6 +7,9 @@ phase: SCS-F1
 group: G2
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque los kernels Metal deben igualar la referencia CPU.
 prerequisites: [SCS-P05]
 tasks: [SCS-LOK-05]
 owns: [Packages/PicnaisKit/Sources/MetalRenderer/Device, Packages/PicnaisKit/Sources/MetalRenderer/Resources, Packages/PicnaisKit/Sources/MetalKernels, Packages/PicnaisKit/Tests/MetalRendererTests/Device, Packages/PicnaisKit/Tests/MetalKernelsTests]

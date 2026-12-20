@@ -1196,6 +1196,139 @@
    ],
    "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P13 de Simuca, ya documentado en el repositorio de código.",
    "handoff": "Hecho: SMC-UI-02 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-20-4",
+   "date": "2026-12-20",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SCS-P21",
+   "tasks": [
+    "SCS-FND-03"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-FND-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T22:58:00+01:00"
+    },
+    {
+     "task": "SCS-FND-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T23:08:00+01:00"
+    },
+    {
+     "task": "SCS-FND-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T23:09:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "xcodebuild -project Simcas.xcodeproj -scheme Simcas -configuration Release -destination 'platform=macOS,arch=arm64' build + plutil -p Simcas.app/Contents/Info.plist + lipo -archs + codesign -d --entitlements + grep Simcas/Picnais in Simcas/",
+       "result": "Simcas.app built for arm64; CFBundleName = Simcas, CFBundleDisplayName = Simcas, CFBundleExecutable = Simcas, CFBundleIdentifier = com.masific.simcas, LSMinimumSystemVersion = 26.0, sandbox/bookmarks/read-only entitlements active, zero Picnais references in Simcas/App"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit",
+       "result": "Passed: all 14 PicnaisKit test targets (138 tests in 34 suites, including Domain, RenderContracts, FixtureKit, ProfileSchema, ProfileStore, CPUReference, AssetIO and IntegrationTests/ArchitectureDependencyTests) passed with zero failures"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/SimcasKit && xcodebuild -project Simcas.xcodeproj -scheme Simcas -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test",
+       "result": "TEST SUCCEEDED: all 10 SimcasKit targets (SessionDomain, SessionState, AudioIO, DSP+DSPCore, AudioEngine, Mixer, AudioExport, VideoExport, PresentationContracts, SimcasAppKitUI at Sources/AppKitUI) compile with Swift 6 strict concurrency and all 10 SimcasKit test targets (18 tests) plus all 14 PicnaisKit test targets pass without merging Simuca modules into PicnaisKit"
+      },
+      {
+       "criterion": 4,
+       "kind": "test",
+       "value": "swift test --package-path Packages/SimcasKit --filter 'PresentationContractsModuleTests|AppKitUIModuleTests' && swift run --package-path Tools/SourceCheck source-check .",
+       "result": "Passed: lookModulesNeverImportDSPOrSessionModules, audioAndSessionModulesNeverImportMetalLookKernelsOrUI, videoExportNeverImportsDSPMetalKernelsOrAppKitUI, presentationContractsNeverImportsUIOrEngineModules and appKitUISourcesImportPresentationContractsAndAppKitOnly all passed; source-check ok: 191 file(s) checked, 0 exempted, 0 violations"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-026",
+     "text": "Added non-breaking PicnaisLookEngine library product to Packages/PicnaisKit/Package.swift (omitting PicnaisKit's legacy AppKitUI placeholder while preserving AppHost and all existing targets required by read-only IntegrationTests/ArchitectureDependencyTests) and named SimcasKit's isolated UI target SimcasAppKitUI at path Sources/AppKitUI (test target SimcasAppKitUITests at Tests/AppKitUITests, matching --filter AppKitUITests) so PicnaisKit and SimcasKit resolve cleanly in the same SwiftPM and Xcode 27 package graph without a duplicate AppKitUI target collision."
+    },
+    {
+     "id": "D-027",
+     "text": "Retargeted adapted Simuca sources (SessionForgeDomain + SessionForgeInfrastructure -> SessionDomain, SessionForgePersistence -> SessionState with .simcas extension, ExtAudioFileDecoder -> AudioIO, SessionForgeDSP C++17 + Swift bridge -> DSPCore + DSP, SessionForgeAudio -> AudioEngine, SessionForgeVideo -> VideoExport) to macOS 26 arm64 and Swift 6 strict concurrency with MemberImportVisibility, leaving third-party OGG/FLAC xcframeworks (Simuca_old/Simuca/ThirdParty/XCFrameworks) for SCS-P08."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-012",
+     "to": "acmis",
+     "text": "SCS-OWN-01 sigue abierta: confirmar el identificador provisional com.masific.simcas (aplicado en Simcas.xcodeproj y SimcasLog) y el UTType com.masific.simcas.document para la extensión .simcas (usada en SessionStateModule).",
+     "status": "open"
+    },
+    {
+     "id": "R-013",
+     "to": "claude",
+     "text": "Seguimiento de integración tras SCS-P21: (1) actualizar .github/workflows/ci.yml (fuera de los paths de SCS-P21) para ejecutar Simcas.xcodeproj -scheme Simcas, swift test --package-path Packages/SimcasKit y swift-format sobre Simcas; (2) en SCS-P03 decidir si mantener el nombre de target SimcasAppKitUI en Packages/SimcasKit/Sources/AppKitUI o retirar el placeholder heredado AppKitUI de PicnaisKit actualizando IntegrationTests/ArchitectureDependencyTests.swift; (3) tener en cuenta Simuca_old/Simuca/ThirdParty/XCFrameworks y CSessionForgeCodecs para OGG Vorbis/FLAC en SCS-P08.",
+     "status": "answered"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Package.swift",
+    "Picnais/Simcas/App/main.swift",
+    "Picnais/Simcas/App/SimcasApplicationDelegate.swift",
+    "Picnais/Simcas/App/SimcasDocumentWindowController.swift",
+    "Picnais/Simcas/Simcas.entitlements",
+    "Picnais/Simcas/Assets.xcassets",
+    "Picnais/Simcas.xcodeproj/project.xcproj",
+    "Picnais/Simcas.xcodeproj/xcshareddata/xcschemes/Simcas.xcscheme",
+    "Picnais/Packages/SimcasKit/Package.swift",
+    "Picnais/Packages/SimcasKit/Sources/SessionDomain/",
+    "Picnais/Packages/SimcasKit/Sources/SessionState/",
+    "Picnais/Packages/SimcasKit/Sources/AudioIO/",
+    "Picnais/Packages/SimcasKit/Sources/DSPCore/",
+    "Picnais/Packages/SimcasKit/Sources/DSP/",
+    "Picnais/Packages/SimcasKit/Sources/AudioEngine/",
+    "Picnais/Packages/SimcasKit/Sources/Mixer/",
+    "Picnais/Packages/SimcasKit/Sources/AudioExport/",
+    "Picnais/Packages/SimcasKit/Sources/VideoExport/",
+    "Picnais/Packages/SimcasKit/Sources/PresentationContracts/",
+    "Picnais/Packages/SimcasKit/Sources/AppKitUI/",
+    "Picnais/Packages/SimcasKit/Tests/",
+    "logs/gemini.json"
+   ],
+   "verification": [
+    {
+     "command": "xcodebuild -project Simcas.xcodeproj -scheme Simcas -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test",
+     "result": "TEST SUCCEEDED (all 14 PicnaisKit test targets + all 10 SimcasKit test targets passed on arm64)"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit",
+     "result": "passed: 138 tests in 34 suites across 14 test targets"
+    },
+    {
+     "command": "swift test --package-path Packages/SimcasKit -Xswiftc -warnings-as-errors",
+     "result": "passed: 18 tests in 10 suites across 10 test targets (including module boundary/import isolation checks)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "source-check ok: 191 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Simcas Packages Tools",
+     "result": "passed with zero diagnostics"
+    },
+    {
+     "command": "xcodebuild -project Simcas.xcodeproj -scheme Simcas -configuration Release -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" build + lipo/plutil/codesign",
+     "result": "BUILD SUCCEEDED: arm64, CFBundleName=Simcas, CFBundleDisplayName=Simcas, CFBundleIdentifier=com.masific.simcas, LSMinimumSystemVersion=26.0, sandbox + app-scope bookmarks + user-selected read-only entitlements"
+    }
+   ],
+   "summary": "He unificado la copia de trabajo de Picnais y los módulos de sesión de Simuca en el programa Simcas: renombré la app, el proyecto Xcode, el esquema, Info.plist y los entitlements a Simcas (macOS 26, arm64, identificador provisional com.masific.simcas), conservé intactos todos los módulos de look de PicnaisKit hasta PCN-P10 y añadí Packages/SimcasKit con los 10 módulos aislados (SessionDomain, SessionState, AudioIO, DSP+DSPCore, AudioEngine, Mixer, AudioExport, VideoExport, PresentationContracts y SimcasAppKitUI en Sources/AppKitUI) adaptando los fuentes de Simuca sin mezclar motores. Todas las pruebas de Simcas.xcodeproj (24 targets), PicnaisKit (138 pruebas), SimcasKit (18 pruebas incluidas las fronteras de importación), swift-format --strict y SourceCheck (0 comentarios en 191 archivos) han pasado en verde.",
+   "handoff": "Hecho: SCS-FND-03 terminada con evidencia completa: producto, esquema y app renombrados a Simcas (Simcas.xcodeproj, Simcas.xcscheme, Simcas.app arm64 macOS 26, com.masific.simcas provisional, sandbox/bookmarks sin red), PicnaisKit intacto (138 pruebas en 14 targets en verde) y SimcasKit añadido con 10 módulos aislados y 10 targets de prueba (18 pruebas en verde) adaptando SessionForgeDomain, SessionForgePersistence, SessionForgeAudio (ExtAudioFileDecoder), SessionForgeDSP (C++17 + puente Swift) y SessionForgeVideo con verificación de fronteras de importación, swift-format --strict limpio y SourceCheck con 0 comentarios en 191 archivos.\nPendiente: ninguno de SCS-P21.\nBloqueos: ninguno; abiertas R-012 a acmis (confirmación de com.masific.simcas y .simcas en SCS-OWN-01) y R-013 a claude (actualización de .github/workflows/ci.yml y decisión de SCS-P03 sobre el placeholder AppKitUI heredado de PicnaisKit).\nDecisiones: D-026 (producto PicnaisLookEngine en PicnaisKit/Package.swift y target SimcasAppKitUI en Packages/SimcasKit/Sources/AppKitUI para evitar colisión de targets AppKitUI en el grafo SwiftPM/Xcode manteniendo intacto ArchitectureDependencyTests) y D-027 (adaptación a macOS 26 arm64 y Swift 6 estricto de los módulos de sesión de Simuca dejando los xcframeworks OGG/FLAC para SCS-P08).\nSiguiente paso: ejecutar SCS-P02 (congelar PresentationContracts en Packages/SimcasKit/Sources/PresentationContracts) por claude."
   }
  ]
 }

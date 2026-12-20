@@ -12,6 +12,9 @@ phase: PCN-F2
 group: G1
 role: implementer
 agent: grok
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon para este prompt.
 prerequisites: [PCN-P05]
 tasks: [PCN-PRF-01, PCN-PRF-02]
 owns: [Packages/PicnaisKit/Sources/Profiles/**]

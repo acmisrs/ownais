@@ -7,6 +7,9 @@ phase: SCS-F5
 group: G2
 role: implementer
 agent: grok
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque la exportación HEVC cruza looks, sesión y rendimiento.
 prerequisites: [SCS-P16, SCS-P13]
 tasks: [SCS-VID-01]
 owns: [Packages/SimcasKit/Sources/VideoExport, Packages/SimcasKit/Tests/VideoExportTests]

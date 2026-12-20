@@ -7,6 +7,9 @@ phase: SCS-F2
 group: G1
 role: implementer
 agent: grok
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque la importación toca códecs, xcframeworks y originales intactos.
 prerequisites: [SCS-P03]
 tasks: [SCS-AUD-01]
 owns: [Packages/SimcasKit/Sources/AudioIO, Packages/SimcasKit/Tests/AudioIOTests]

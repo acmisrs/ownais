@@ -7,6 +7,9 @@ phase: SCS-F4
 group: G2
 role: implementer
 agent: gemini
+recommendedModel: Gemini Helium
+recommendedThinking: Extra
+modelNote: Alternativa a Neon: Helium Extra para el inspector y Liquid Glass; si se atasca, Carbon High.
 prerequisites: [SCS-P14]
 tasks: [SCS-UI-02, SCS-UI-03]
 owns: [Packages/SimcasKit/Sources/AppKitUI/LookInspector, Packages/SimcasKit/Sources/AppKitUI/Materials, Packages/SimcasKit/Tests/AppKitUITests/Look]

@@ -26,6 +26,13 @@ export function validate(sources) {
   schema(project, "ownais.json");
   required(project, ["id", "name", "version", "description", "repository", "applications"], "ownais.json");
   if (!/^\d+\.\d+\.\d+$/.test(project.version ?? "")) fail("ownais.json", "version must be semantic (x.y.z)");
+  const listed = new Set(project.applications ?? []);
+  const panel = project.panel ?? {};
+  const offtopic = panel.offtopic ?? [];
+  if (panel.primary && (!listed.has(panel.primary) || offtopic.includes(panel.primary))) fail("ownais.json", "panel.primary must be a listed application that is not offtopic");
+  if (panel.offtopicHost && (!listed.has(panel.offtopicHost) || offtopic.includes(panel.offtopicHost))) fail("ownais.json", "panel.offtopicHost must be a listed application that is not offtopic");
+  if (new Set(offtopic).size !== offtopic.length) fail("ownais.json", "panel.offtopic ids must be unique");
+  for (const id of offtopic) if (!listed.has(id)) fail("ownais.json", `panel.offtopic application ${id} is not listed`);
 
   schema(registry, "agents/agents.json");
   const roles = new Set();
@@ -133,6 +140,12 @@ export function validate(sources) {
       if (!agent) fail(source, `unknown agent ${meta.agent}`);
       else if (!agent.roles.includes(meta.role)) fail(source, `agent ${meta.agent} does not have role ${meta.role}`);
       if (!roles.has(meta.role)) fail(source, `unknown role ${meta.role}`);
+      const modelFields = ["recommendedModel", "recommendedThinking", "modelNote"];
+      const presentModel = modelFields.filter((field) => meta[field]);
+      if (presentModel.length && presentModel.length !== modelFields.length) fail(source, "recommendedModel, recommendedThinking and modelNote must appear together");
+      if (meta.recommendedModel && !["Gemini Neon", "Gemini Helium", "Gemini Carbon"].includes(meta.recommendedModel)) fail(source, `unknown recommendedModel ${meta.recommendedModel}`);
+      if (meta.recommendedThinking && !["Low", "Medium", "High", "Extra"].includes(meta.recommendedThinking)) fail(source, `unknown recommendedThinking ${meta.recommendedThinking}`);
+      if (meta.recommendedModel === "Gemini Carbon" && meta.recommendedThinking === "Extra") fail(source, "Gemini Carbon has no Extra thinking level");
       for (const path of [...(meta.owns ?? []), ...(meta.forbids ?? [])]) if (!validOwnedPath(path)) fail(source, `invalid path ${path} (relative, no "..", globs only as trailing /**)`);
       for (const owned of meta.owns ?? []) for (const forbidden of meta.forbids ?? []) if (pathsOverlap(owned, forbidden)) fail(source, `owned path ${owned} overlaps its forbidden path ${forbidden}`);
       const present = sections(body);

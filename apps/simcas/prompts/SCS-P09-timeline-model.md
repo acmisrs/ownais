@@ -7,6 +7,9 @@ phase: SCS-F2
 group: G2
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque el modelo de línea de tiempo fija invariantes de sesión.
 prerequisites: [SCS-P08]
 tasks: [SCS-TML-01]
 owns: [Packages/SimcasKit/Sources/SessionDomain, Packages/SimcasKit/Sources/SessionState, Packages/SimcasKit/Tests/SessionStateTests]

@@ -25,6 +25,7 @@ const SECCIONES = [
   { id: "peticiones", nombre: "Peticiones", icono: "⇄" },
   { id: "registro", nombre: "Registro", icono: "≡" },
   { id: "entorno", nombre: "Entorno", icono: "⚙" },
+  { id: "offtopic", nombre: "Offtopic", icono: "◌" },
   { id: "normas", nombre: "Normas de Ownais", icono: "◎" },
 ];
 
@@ -46,7 +47,7 @@ function leerHash() {
 
 if (window.top === window.self && location.pathname.startsWith("/admin/ownais")) {
   const destino = leerHash().app;
-  location.replace(destino ? `/admin#ownais/${encodeURIComponent(destino)}` : "/admin#ownais");
+  location.replace(destino ? `/admin#ownais/${encodeURIComponent(destino)}` : "/admin#ownais/simcas");
 }
 
 function escribirHash() {
@@ -147,9 +148,36 @@ function fechaHora(instante) {
   return fecha.toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+function panelPrincipal() {
+  return datos.plan.project.panel?.primary ?? datos.plan.applications.find((item) => item.listing !== "offtopic")?.id ?? datos.plan.applications[0].id;
+}
+
+function appsOfftopic() {
+  return datos.plan.project.panel?.offtopic ?? [];
+}
+
+function appsVisibles() {
+  const ocultas = new Set(appsOfftopic());
+  return datos.plan.applications.filter((item) => !ocultas.has(item.id));
+}
+
+function appPorId(id) {
+  return datos.plan.applications.find((item) => item.id === id) ?? null;
+}
+
 function app() {
-  const apps = datos.plan.applications;
+  const apps = appsVisibles();
   return apps.find((item) => item.id === estado.app) ?? apps[0];
+}
+
+function seccionesVisibles() {
+  const host = datos.plan.project.panel?.offtopicHost ?? panelPrincipal();
+  return SECCIONES.filter((seccion) => seccion.id !== "offtopic" || (appsOfftopic().length && app().id === host));
+}
+
+function modeloRecomendado(item) {
+  if (!item?.recommendedModel) return null;
+  return `${item.recommendedModel} · ${item.recommendedThinking}`;
 }
 
 function corto(id) {
@@ -393,10 +421,12 @@ function tarjetaPrompt(item) {
   tarjeta.id = `prompt-${item.id}`;
   const arriba = nodo("div", "tarjeta-arriba");
   arriba.append(chipAgente(item.agent), chipEstado(item.status), chip(ROLES[item.role] ?? item.role, ""));
+  if (modeloRecomendado(item)) arriba.append(chip(modeloRecomendado(item), "modelo"));
   arriba.append(nodo("strong", null, `${corto(item.id)} · ${item.titleEs}`));
   tarjeta.append(arriba);
   const quien = agente(item.agent);
   tarjeta.append(nodo("p", "tenue", [quien.name, (quien.tools ?? []).join(", ")].filter(Boolean).join(" · ")));
+  if (item.modelNote) tarjeta.append(enriquecido("p", "tenue", item.modelNote));
   const lista = nodo("dl", "metadatos");
   const fila = (nombre, rellenar) => {
     const dd = nodo("dd");
@@ -413,6 +443,7 @@ function tarjetaPrompt(item) {
     for (const otro of paralelos) dd.append(enlacePrompt(otro.id));
   });
   fila("Tareas", (dd) => dd.append(...chipsTareas(item.tasks).childNodes));
+  if (modeloRecomendado(item)) fila("Modelo Gemini", (dd) => dd.append(nodo("span", null, modeloRecomendado(item))));
   tarjeta.append(lista);
   const acciones = nodo("div", "acciones");
   acciones.append(botonCopiar(item.text));
@@ -530,7 +561,7 @@ function pintarSecciones() {
   const columna = document.getElementById("col-secciones");
   const abiertas = peticionesAbiertas().length;
   const bloqueadas = bloqueos().length;
-  columna.replaceChildren(...SECCIONES.map((seccion) => {
+  columna.replaceChildren(...seccionesVisibles().map((seccion) => {
     const boton = nodo("button", `fila${estado.seccion === seccion.id ? " activa" : ""}`);
     boton.type = "button";
     boton.append(nodo("span", "icono", seccion.icono), nodo("span", "texto", seccion.nombre));
@@ -617,6 +648,13 @@ function elementosDe(seccion) {
       fila: () => filaLista(item.id, `${item.id} · ${item.text}`, `${agente(item.from).name} → ${agente(item.to).name}`, chip(item.status === "open" ? "Abierta" : item.status === "answered" ? "Respondida" : "Retirada", item.status === "open" ? "estado-blocked" : "estado-done")),
     }));
   }
+  if (seccion === "offtopic") {
+    return appsOfftopic().map((id) => {
+      const archivo = appPorId(id);
+      const medida = archivo?.progress.current;
+      return { clave: id, fila: () => filaLista(id, archivo?.name ?? id, archivo?.description ?? "Archivo histórico", chip(porcentaje(medida), "progreso")) };
+    });
+  }
   if (seccion === "registro") {
     const dias = new Map();
     const sumar = (dia) => dias.set(dia, (dias.get(dia) ?? 0) + 1);
@@ -649,7 +687,7 @@ function pintarLista() {
     estado.movil = "secciones";
     pintar();
   });
-  cabecera.append(volver, nodo("span", "nombre-columna", SECCIONES.find((s) => s.id === estado.seccion)?.nombre ?? ""));
+  cabecera.append(volver, nodo("span", "nombre-columna", seccionesVisibles().find((s) => s.id === estado.seccion)?.nombre ?? ""));
   columna.append(cabecera);
   const base = (estado.elemento ?? "").split("@")[0];
   if (!elementos.some((e) => e.clave === base)) estado.elemento = porDefecto(elementos);
@@ -700,7 +738,7 @@ function detalleFase(item) {
 function detalleOrden() {
   const zona = document.createDocumentFragment();
   const actual = app();
-  zona.append(cabeceraDetalle("Orden de envío", "Qué prompt enviar a cada agente y cuándo. Los de la misma línea se envían a la vez; cada línea empieza cuando la anterior está hecha."));
+  zona.append(cabeceraDetalle("Orden de envío", "Qué prompt enviar a cada agente y cuándo. Los de la misma línea se envían a la vez; cada línea empieza cuando la anterior está hecha. Si usas Gemini, cada prompt siguiente indica Helium o Carbon como alternativa a Neon."));
   const secuencia = nodo("div", "secuencia");
   for (const item of actual.phases) {
     const bloque = nodo("div", `paso-fase${item.scope === "future" ? " futura" : ""}`);
@@ -713,7 +751,8 @@ function detalleOrden() {
       const ola = nodo("div", "ola");
       ola.append(nodo("span", "tenue", `Grupo ${numeroGrupo(grupo)}`));
       for (const p of prompts) {
-        const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${etiquetaAgente(p.agent)} · ${p.titleEs}`);
+        const modelo = modeloRecomendado(p);
+        const boton = nodo("button", `chip prompt-mini estado-${p.status}`, `${corto(p.id)} · ${etiquetaAgente(p.agent)}${modelo ? ` · ${modelo}` : ""} · ${p.titleEs}`);
         boton.type = "button";
         boton.addEventListener("click", () => irAPrompt(p.id));
         ola.append(boton);
@@ -992,6 +1031,39 @@ function detalleDia(dia) {
   return zona;
 }
 
+function detalleOfftopic(id) {
+  const archivo = appPorId(id);
+  const zona = document.createDocumentFragment();
+  if (!archivo) {
+    zona.append(nodo("p", "nota", "Ese archivo offtopic no está en el plan."));
+    return zona;
+  }
+  zona.append(cabeceraDetalle(archivo.name, archivo.description));
+  zona.append(nodo("p", "nota", "Archivo histórico. El trabajo vivo está en Simcas. Esta sección conserva el plan, los prompts y el progreso de la aplicación retirada del panel principal."));
+  zona.append(cifraGrande(archivo.progress.current));
+  const fases = seccionGrupo("Fases");
+  for (const faseArchivo of archivo.phases) {
+    const linea = nodo("div", "linea");
+    linea.append(nodo("strong", null, faseArchivo.name), chipEstado(faseArchivo.status, faseArchivo.scope), chip(porcentaje(archivo.progress.phases[faseArchivo.id]), "progreso"));
+    fases.append(linea);
+  }
+  zona.append(fases);
+  const prompts = seccionGrupo(`Prompts (${archivo.prompts.length})`);
+  const caja = nodo("div", "hito-tareas");
+  for (const item of archivo.prompts) {
+    caja.append(chip(`${item.id} · ${item.titleEs}`, `prompt-mini estado-${item.status}`));
+  }
+  prompts.append(caja);
+  zona.append(prompts);
+  const docs = documentos().filter((doc) => doc.application === archivo.id);
+  if (docs.length) {
+    const bloque = seccionGrupo(`Documentos (${docs.length})`);
+    for (const doc of docs) bloque.append(enriquecido("p", "tenue", `${tituloPlano(doc.title)} · \`${doc.path}\``));
+    zona.append(bloque);
+  }
+  return zona;
+}
+
 function detalleEntorno() {
   const zona = document.createDocumentFragment();
   const actual = app();
@@ -1231,6 +1303,8 @@ function pintarDetalle() {
     if (clave) contenido = detalleDia(clave);
   } else if (estado.seccion === "entorno") {
     contenido = detalleEntorno();
+  } else if (estado.seccion === "offtopic") {
+    if (clave) contenido = detalleOfftopic(clave);
   }
   columna.replaceChildren(contenido ?? nodo("p", "nota", "Elige un elemento de la lista."));
   columna.scrollTop = 0;
@@ -1246,7 +1320,7 @@ function pintarDetalle() {
 function pintar() {
   const vista = document.getElementById("vista");
   if (!datos.plan) return;
-  if (!SECCIONES.some((s) => s.id === estado.seccion)) estado.seccion = "plan";
+  if (!seccionesVisibles().some((s) => s.id === estado.seccion)) estado.seccion = "plan";
   document.getElementById("nombre-app").textContent = app().name;
   document.title = `${app().name} · Ownais`;
   pintarIndicadores();
@@ -1259,10 +1333,17 @@ function pintar() {
 
 function aplicarHash() {
   const leido = leerHash();
-  const apps = datos.plan.applications;
+  const visibles = appsVisibles();
+  const offtopic = appsOfftopic();
+  if (leido.app && offtopic.includes(leido.app)) {
+    estado.app = datos.plan.project.panel?.offtopicHost ?? panelPrincipal();
+    estado.seccion = "offtopic";
+    estado.elemento = leido.app;
+    return;
+  }
   const cambiaApp = !estado.app || (leido.app && leido.app !== estado.app);
-  estado.app = apps.some((item) => item.id === leido.app) ? leido.app : estado.app ?? apps[0].id;
-  if (leido.seccion && SECCIONES.some((s) => s.id === leido.seccion)) {
+  estado.app = visibles.some((item) => item.id === leido.app) ? leido.app : estado.app && visibles.some((item) => item.id === estado.app) ? estado.app : panelPrincipal();
+  if (leido.seccion && seccionesVisibles().some((s) => s.id === leido.seccion)) {
     estado.seccion = leido.seccion;
     estado.elemento = leido.elemento;
   } else if (cambiaApp) {

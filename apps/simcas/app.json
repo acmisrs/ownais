@@ -32,6 +32,7 @@
   "apps/simcas/docs/product-vision.md",
   "apps/simcas/docs/requirements.md",
   "apps/simcas/docs/construction-plan.md",
+  "apps/simcas/docs/gemini-models.md",
   "apps/simcas/docs/repository-layout.md",
   "apps/simcas/docs/contract-gaps.md",
   "apps/simcas/docs/adr/ADR-0001-unify-picnais-and-simuca.md",

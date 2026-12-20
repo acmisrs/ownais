@@ -249,6 +249,11 @@ a {
   font-weight: 600;
 }
 
+.chip.modelo {
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+
 .chip.agente {
   color: #fff;
   font-weight: 600;

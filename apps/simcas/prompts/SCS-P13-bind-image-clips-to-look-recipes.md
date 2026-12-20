@@ -7,6 +7,9 @@ phase: SCS-F3
 group: G1
 role: implementer
 agent: claude
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque hay que ligar clips y looks sin mezclar documentos.
 prerequisites: [SCS-P07, SCS-P09]
 tasks: [SCS-LOK-08]
 owns: [Packages/SimcasKit/Sources/SessionLooks, Packages/SimcasKit/Tests/SessionLookTests]

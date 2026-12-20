@@ -7,6 +7,9 @@ phase: SCS-F1
 group: G1
 role: implementer
 agent: grok
+recommendedModel: Gemini Carbon
+recommendedThinking: High
+modelNote: Alternativa a Neon: Carbon High, porque el almacén es un actor con persistencia, fijación y cuarentena.
 prerequisites: [SCS-P03]
 tasks: [SCS-LOK-01, SCS-LOK-04]
 owns: [Packages/PicnaisKit/Sources/ProfileStore, Packages/PicnaisKit/Tests/ProfileStoreTests]

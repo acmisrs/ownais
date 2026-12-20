@@ -7,6 +7,9 @@ phase: SCS-F6
 group: G2
 role: integrator
 agent: claude
+recommendedModel: Gemini Helium
+recommendedThinking: High
+modelNote: Alternativa a Neon: Helium High para firma y notarización; si falla, Carbon High.
 prerequisites: [SCS-P18, SCS-P19]
 tasks: [SCS-QLT-03]
 owns: [Tools/Release, Reports/Release]
