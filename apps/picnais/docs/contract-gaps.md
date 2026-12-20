@@ -7,7 +7,7 @@ Open points found while importing the specifications (2026-12-20). Each gap has 
 | [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | Document v1 JSON schema, canonical example, validation, compatibility and migration rules added (`urn:picnais:document:1`) | Resolved (PCN-CTR-03, `contract-v1`) |
 | Master architecture | Undo and add-layer commands deferred | PCN-MAC-01 |
 | Master architecture | `PresentationAdapting`, `ExportStreamingSink`, `MemoryGoverning` and `RenderTicket` (`extent`, `pixelFormat`) frozen in `RenderContracts` | Resolved (PCN-CTR-02, `contract-v1`) |
-| Master architecture | No error types for AssetIO and ProfileStore | PCN-IMG-09, PCN-PRF-05 |
+| Master architecture | AssetIO error types (`AssetIOError`, `HDRRejectionReason`) implemented by PCN-IMG-09; ProfileStore error types remain open | Partial: PCN-IMG-09 resolved; PCN-PRF-05 open |
 | Master architecture | No package and file layout | PCN-FND-05, [repository layout](repository-layout.md) |
 | [Camera profile schema](specs/01_CAMERA_PROFILE_SCHEMA.md) | UTType identifier for `.picnais` (`com.masific.picnais.profile` decided in PCN-FND-01 / [ADR-0002](adr/ADR-0002-apple-silicon-only.md); Info.plist declaration pending) | PCN-PRF-06 |
 | Camera profile schema | Profile store layout and index format unspecified | PCN-PRF-05 |

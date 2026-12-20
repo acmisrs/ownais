@@ -310,6 +310,180 @@
    ],
    "summary": "He completado PCN-P07 (PCN-PRF-01..04) implementando el módulo ProfileSchema en Picnais (commit ef9fc44): lector JSON estricto propio en UTF-8 sin JSONSerialization, validación semántica completa con las 10 categorías tipadas sin exponer contenido de archivos, sobre binario .picnais con magia PNIS y verificación SHA-256 previa al análisis JSON, y los perfiles Sony DSC-F505 y Nikon Coolpix 950 empaquetados byte a byte como recursos con sus resúmenes dorados. Las 25 pruebas de ProfileSchemaTests, la suite completa de PicnaisKit, source-check (92 archivos, 0 comentarios) y swift-format estricto han pasado en verde.",
    "handoff": "Hecho: PCN-PRF-01, PCN-PRF-02, PCN-PRF-03 y PCN-PRF-04 terminadas y verificadas en Picnais commit ef9fc44 (ProfileSchemaTests 25/25 en verde, IntegrationTests 5/5, source-check 92 archivos con 0 violaciones, swift-format --strict limpio); Sony DSC-F505 (SHA-256 ceb62611646f5bba412c1f9e0566099034979afd7645c5220f694bdd60722067) y Nikon Coolpix 950 (SHA-256 580d77f7a138d14928640fcb55c9dfbeecd2471e714df348fdb8b23c167a3ba8) empaquetados byte a byte vía Bundle.module y validados por el camino público.\nPendiente: ninguna tarea de PCN-P07.\nBloqueos: ninguno.\nDecisiones: D-016 (tokenizador JSON estricto sin JSONSerialization, saneado de fieldPath para evitar fugas de contenido en errores y declaración de resources en ProfileSchema dentro de Package.swift).\nSiguiente paso: ejecutar el resto del grupo G1 de Fase 2 en paralelo (PCN-P08, PCN-P09 y PCN-P10) y desbloquear PCN-P11 (ProfileStore)."
+  },
+  {
+   "id": "grok-2026-12-20-3",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Antigravity",
+   "prompt": "PCN-P10",
+   "tasks": [
+    "PCN-IMG-09"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-IMG-09",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:01:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-09",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:08:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-09",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:09:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetOrientationTests)",
+       "result": "3 of 3 orientation tests passed: all 8 EXIF orientation fixtures (topLeft through leftBottom) decode to an identical 12x8 top-left canonical raster (max abs diff <= 1e-5) with exact stored/canonical axis swapping, independently verified pixel-for-pixel against Apple ImageIO kCGImageSourceCreateThumbnailWithTransform, plus JPEG EXIF orientation 6"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetColorManagementTests)",
+       "result": "5 of 5 color management tests passed: Display P3 and Adobe RGB (1998) embedded ICC profiles convert via ColorSync float32 RGBA to extended linear Rec.709 (preserving out-of-sRGB values >1.0 and <0.0) within 0.002 of analytical D65 Rec.709 targets; untagged PNG and untagged JFIF JPEG set assumedSRGB=true and tagging=.untaggedAssumedSRGB; untagged sRGB transfer and 4096-step round-trip match spec within 1e-6; straight alpha unpremultiplies above 1e-6 and zeroes RGB at or below 1e-6"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetImmutabilityAndErrorsTests) && swift run --package-path Tools/SourceCheck source-check .",
+       "result": "5 of 5 immutability/error tests passed (14 of 14 total in AssetIOTests): original bytes and modification date are byte-for-byte unchanged after import and read-only 0o444 staging under Originals/<sha256>.<ext>; PQ PNG, HLG PNG and 32-bit float TIFF reject with AssetIOError.unsupportedHDR; oversize dimensions including 100000x100000 PNG headers reject before allocation with AssetIOError.oversizeDimensions; missing/unreadable/corrupt files return typed errors; security-scoped access is acquired/released off MainActor; source-check passed 132 files with 0 violations and swift-format lint --strict passed with 0 diagnostics"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-020",
+     "text": "AssetIO uses container-level color inspection (PNG iCCP/cICP/sRGB/gAMA/cHRM, JPEG APP2 ICC_PROFILE, TIFF tag 34675 and EXIF ColorSpace) alongside ImageIO properties so truly untagged PNG/JPEG/TIFF inputs are accurately flagged assumedSRGB=true even when macOS ImageIO synthesizes a default sRGB ProfileName, while embedded ICC RGB profiles convert via 32-bit float ColorSyncTransformConvert into straight extended linear Rec.709 (D65) preserving out-of-gamut values (<0.0 and >1.0)."
+    }
+   ],
+   "problems": [
+    {
+     "id": "X-004",
+     "text": "Packages/PicnaisKit/Package.swift (owned by claude) does not yet declare resources: [.copy(\"Resources\")] on AssetIOTests, so placing raw .png files in Tests/AssetIOTests/Resources causes SwiftPM to fail with unhandled-file errors across the entire package (blocking parallel sessions PCN-P08/PCN-P09). As a compliant local stub, Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift embeds the 13 verified PNG fixtures (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR and HLG HDR) and automatically prefers on-disk .png files once claude adds the resource declaration (R-007).",
+     "blocking": false,
+     "resolved": true
+    }
+   ],
+   "requests": [
+    {
+     "id": "R-007",
+     "to": "claude",
+     "text": "PCN-P10 integration: (1) add `resources: [.copy(\"Resources\")]` to `.testTarget(name: \"AssetIOTests\", ...)` in `Packages/PicnaisKit/Package.swift` and optionally materialize the 13 verified `.png` fixtures from `Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift` (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR, HLG HDR) into `Tests/AssetIOTests/Resources/` (`AssetIOFixtureCatalog.fixtureURL` already prefers on-disk `.png` files when present); (2) update the `No error types for AssetIO and ProfileStore` row in `apps/picnais/docs/contract-gaps.md` to note `AssetIOError` and `HDRRejectionReason` resolved by PCN-IMG-09.",
+     "status": "answered"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetIOError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetTypes.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/SecurityScopeAccessor.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/ContainerColorInspector.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/OrientationNormalizer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/ColorManagement.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetImporter.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetOrientationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetColorManagementTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetImmutabilityAndErrorsTests.swift",
+    "logs/grok.json"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors",
+     "result": "14 tests in 4 suites passed in 0.011s with 0 warnings"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 132 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/AssetIO Packages/PicnaisKit/Tests/AssetIOTests",
+     "result": "exit 0: 0 diagnostics"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter IntegrationTests",
+     "result": "5 tests in 1 suite passed (ArchitectureDependencyTests)"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok"
+    }
+   ],
+   "summary": "He implementado el módulo AssetIO en Picnais con el actor AssetImporter para acceso security-scoped fuera del hilo principal, resumen SHA-256 por lectura inmutable y copia en staging de solo lectura (0o444), normalización canónica de las 8 orientaciones EXIF, conversión ICC a Rec.709 lineal extendido con ColorSync float32, detección real de imágenes sin perfil con assumedSRGB y rechazo previo a la asignación de HDR y dimensiones desbordadas. Las 14 pruebas de AssetIOTests, las 5 pruebas de IntegrationTests, swift-format lint --strict y source-check han pasado sin errores ni comentarios.",
+   "handoff": "Hecho: PCN-IMG-09 completada con AssetImporter (actor off-MainActor, security-scoped access, SHA-256 en lectura de solo lectura y staging inmutable 0o444), conversión ICC con ColorSync a Rec.709 lineal extendido, transferencia sRGB exacta para entradas sin perfil (assumedSRGB), normalización canónica de las 8 orientaciones EXIF y errores tipados AssetIOError/HDRRejectionReason validados antes de asignar memoria. Verificado con 14/14 pruebas en AssetIOTests (-warnings-as-errors), 5/5 en IntegrationTests, 0 diagnósticos en swift-format lint --strict y 0 violaciones en source-check (132 archivos).\nPendiente: declaración de recursos en Package.swift y materialización opcional de los 13 PNG en Tests/AssetIOTests/Resources durante la integración de G1.\nBloqueos: ninguno; abierta la solicitud R-007 a claude para declarar resources: [.copy(\"Resources\")] en AssetIOTests dentro de Package.swift y anotar el cierre del hueco de errores de AssetIO en contract-gaps.md.\nDecisiones: D-020 (inspección de contenedores PNG/JPEG/TIFF junto con ImageIO para distinguir entradas sin perfil frente al sRGB sintetizado por ImageIO, y conversión ICC RGB por ColorSyncTransformConvert en float32 manteniendo rango extendido).\nSiguiente paso: integrar PCN-P10 junto al resto del grupo G1 de Fase 2 (PCN-P07, PCN-P08, PCN-P09) atendiendo R-007."
+  },
+  {
+   "id": "grok-2026-12-20-5",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "PCN-P10",
+   "tasks": [
+    "PCN-IMG-01",
+    "PCN-IMG-02",
+    "PCN-IMG-03",
+    "PCN-IMG-04",
+    "PCN-IMG-05",
+    "PCN-IMG-06",
+    "PCN-IMG-07",
+    "PCN-IMG-08",
+    "PCN-IMG-09"
+   ],
+   "statusChanges": [],
+   "decisions": [
+    {
+     "id": "D-022",
+     "text": "G1 integration of PCN-F2: CPUStageRegistry.reference and CPUPipelineEvaluator now default to BloomStageEvaluator, NoiseStageEvaluator and JPEGStageEvaluator; CameraProfileCPUAdapter maps ProfileSchema.CameraProfile onto CPUProfileParameters; BuiltInProfileResolver loads the Sony DSC-F505 and Nikon Coolpix 950 profiles through BuiltInProfiles; AssetIOTests declares resources: [.copy(\"Resources\")], materializes the 13 verified PNG fixtures on disk, and moves AssetIOFixtureCatalog.swift out of Resources so SwiftPM can copy the PNG files. R-006 and R-007 are answered."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Package.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/PipelineEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/CameraProfileCPUAdapter.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Composition/BuiltInProfileAdapterTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetIOFixtureCatalog.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/Resources/",
+    "apps/picnais/docs/contract-gaps.md",
+    "logs/claude.json",
+    "logs/gemini.json",
+    "logs/grok.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: CPUReferenceTests 45 tests in 10 suites, AssetIOTests 14 tests in 4 suites, ProfileSchemaTests 25 tests in 5 suites, IntegrationTests 5 tests in 1 suite, remainder of PicnaisKit green with zero warnings"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 134 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Picnais Packages Tools",
+     "result": "exit 0: 0 diagnostics"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test",
+     "result": "TEST SUCCEEDED"
+    },
+    {
+     "command": "git -C Picnais log --oneline -4",
+     "result": "65057e9 PCN-P08, ab19d04 PCN-P09, 6c620f6 PCN-P10, f6e4de6 PCN-G1 integration"
+    }
+   ],
+   "summary": "He integrado el grupo G1 de Fase 2: he registrado PCN-P08, PCN-P09 y PCN-P10, he conectado las etapas reales de bloom, ruido y JPEG como evaluador CPU por defecto, he añadido el adaptador de CameraProfile a CPUProfileParameters y el resolutor de perfiles integrados, y he cerrado R-006 y R-007 declarando los recursos PNG de AssetIOTests. Las pruebas de PicnaisKit, xcodebuild test, source-check y swift-format estricto han pasado en verde.",
+   "handoff": "Hecho: G1 de PCN-F2 integrado en Picnais (commits 65057e9 P08, ab19d04 P09, 6c620f6 P10 y f6e4de6 integración); CPUPipelineEvaluator usa BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator por defecto; CameraProfileCPUAdapter y BuiltInProfileResolver conectan ProfileSchema; AssetIOTests empaqueta los 13 PNG; R-006 y R-007 answered; CPUReferenceTests 45/45, AssetIOTests 14/14, source-check 134 archivos, xcodebuild test succeeded.\nPendiente: ninguna tarea de PCN-P08, PCN-P09 ni PCN-P10; PCN-P11 y PCN-P12 pueden arrancar en paralelo.\nBloqueos: ninguno para iniciar G2. El push a origin/main y la publicación del panel en masific.com/admin quedan pendientes de petición explícita.\nDecisiones: D-022 (registro de etapas reales por defecto, adaptador de perfil y recursos AssetIOTests).\nSiguiente paso: iniciar PCN-P11 (ProfileStore, grok) y PCN-P12 (DocumentState, claude) en paralelo."
   }
  ]
 }

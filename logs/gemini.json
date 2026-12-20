@@ -298,6 +298,176 @@
    ],
    "summary": "He definido el formato neutral por plataforma del corpus de fixtures (manifiesto JSON y rasters float32 RGBA little-endian sin cabecera con SHA-256 por archivo), ampliado FixtureKit para leer el manifiesto y verificar todos los resúmenes y construido el generador determinista Tools/Fixtures con los 17 vectores de aceptación v1 (resumen del manifiesto baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73). Las 11 pruebas de FixtureKitTests, la verificación de regeneración bit a bit, SourceCheck y swift-format estricto pasan sin errores; dejo PCN-CTR-05 y PCN-CTR-06 en review y envío la solicitud R-005 a claude para archivar la especificación Markdown en Ownais y cerrar las brechas de contrato.",
    "handoff": "Hecho: formato del corpus v1, FixtureKit (lector de manifiesto, códec float32-le RGBA, verificador SHA-256 y comparador), generador determinista Tools/Fixtures (`generate-fixtures --verify`), corpus Fixtures/v1 con 17 vectores de aceptación (manifest SHA-256 `baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73`), especificación borrador en Picnais/Fixtures/README.md y 11/11 pruebas en verde en FixtureKitTests (incluyendo fallo de resumen por byte corrupto), 0 comentarios en 11 archivos Swift y 0 avisos de swift-format.\nPendiente: integración de G1 por claude para archivar la especificación del formato en el repositorio Ownais (criterio 1 de PCN-CTR-05), actualizar apps/picnais/docs/contract-gaps.md y promover PCN-CTR-05 y PCN-CTR-06 de review a done.\nBloqueos: ninguno; enviada la solicitud R-005 a claude.\nDecisiones: D-013 (formato binario float32-le RGBA sin cabecera + manifiesto JSON v1) y D-014 (índice de cuantización canónico Q[8*v+u], factor DC exacto 0.125 en float32 para u=v=0, tolerancias estadísticas de ruido sobre 1 000 000 de muestras y umbrales ICC).\nSiguiente paso: integración por claude de PCN-P05 y PCN-P06 (grupo G1 de PCN-F1) atendiendo R-005 para habilitar Fase 2 (PCN-P08 y PCN-P09)."
+  },
+  {
+   "id": "gemini-2026-12-20-3",
+   "date": "2026-12-20",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "PCN-P09",
+   "tasks": [
+    "PCN-IMG-04",
+    "PCN-IMG-05",
+    "PCN-IMG-06"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-IMG-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:02:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:30+01:00"
+    },
+    {
+     "task": "PCN-IMG-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:10+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.bloomFixturesMatchReferenceArrays, centerImpulseShowsAnisotropicVerticalSmearAndCornerAmplification, thresholdOneAndZeroStrengthBypassBloomExactly)",
+       "result": "Passed: bloom-center-impulse, bloom-corner-edge-impulse, bloom-threshold-zero-flat-white and bloom-threshold-one-bypass all match v1 reference arrays within manifest referenceAbsolute tolerance (1e-5 / 1e-6); vertical smear anisotropy, corner energy replication and exact threshold=1 bypass verified"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.flatWhiteFieldAddsExactStrengthTimesHighlightToEveryChannel, bloomStageEvaluatorConformsToStageProtocol)",
+       "result": "Passed: uniform fields across four luminance/threshold/strength pairs add strength * H to every RGB channel within 2e-6 while preserving alpha and highlight energy above 1.0, and BloomStageEvaluator conforms to BloomStageEvaluating"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:03:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:40+01:00"
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:20+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceTable.swift and swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.hashAndStreamReproducePublished64ValueTableAndFixtureManifest, noiseFixedSeedFixtureMatchesReferenceRaster)",
+       "result": "Passed: NoiseHash.sampleHash and NoiseHash.uniformDouble reproduce all 64 published reference entries (seed 0x0123456789abcdef) and match Fixtures/v1/manifest.json and noise-fixed-seed.expected.f32rgba with 0.0 max error"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.oneMillionSamplesMeanAndVarianceFallWithinFixtureTolerance, cropOriginPreservesAbsoluteSensorNoiseSamples, noiseStageEvaluatorConformsToStageProtocolAndPreservesOrigin)",
+       "result": "Passed: 1,000,000-sample Y, Cb and Cr means and variances fall within the fixture tolerances (meanAbsoluteTolerance 8.660253844272623e-05, varianceRelativeTolerance 0.0075) and match verified stats within 1e-12; crop origin preservation and NoiseStageEvaluating conformance verified"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:04:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.specificationNumericalExamplesReproduceDCMinus4To0AndDC1016To64Exactly, allJPEGFixturesMatchQuantizedBlocksAndExpectedRasters)",
+       "result": "Passed: constant Y'=0.5 produces exact DC -4 -> quantized 0 -> Y'=128/255 and constant Y'=1.0 produces exact DC 1016 -> quantized 64 -> dequantized 1024 -> 128 clamped to 127; all four v1 JPEG fixtures match quantizedLumaBlocks exactly and expected rasters within 1e-6 (well inside 1e-4 referenceAbsolute)"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.positiveAndNegativeHalfTiesRoundAwayFromZero, unquantizedDCTRoundTripStaysWithin1eMinus4)",
+       "result": "Passed: positive and negative half ties (+0.5/-0.5, +63.5/-63.5, +126.5/-128.5, +255.5/-255.5) round away from zero and unquantized 8x8 forward/inverse DCT round-trip across constant, ramp, checkerboard, impulse and pseudo-random blocks stays within 1e-4"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.tiledEvaluationEqualsFullFrameFor420AtOddDimensions, jpegStageEvaluatorConformsToStageProtocolAndPipelineRegistry)",
+       "result": "Passed: tiled evaluation anchored to the full sensor grid equals full-frame evaluation bit-for-bit on 19x15 checkerboard-odd-dimensions (420 with 7x5, 8x8, 5x7, 10x6 and 1x1 tiles) and 37x29 color images across 420, 422 and 444 (7x5, 11x9, 16x16 and 13x17 tiles); JPEGStageEvaluator conforms to JPEGStageEvaluating in CPUPipelineEvaluator"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-018",
+     "text": "Answering R-006: implemented BloomStageEvaluator (BloomStageEvaluating), NoiseStageEvaluator (NoiseStageEvaluating) and JPEGStageEvaluator (JPEGStageEvaluating) in CPUReference/{Bloom,Noise,JPEG} conforming to claude's Composition/StageProtocols.swift using SensorStageContext(fullSensorExtent, origin, seed), with JPEGStageEvaluator using sensor-anchored block alignment (JPEGReferenceStage.applyAnchoredRegion) for cropped sub-rasters and JPEGReferenceStage.requiredInputRect + applyTile enforcing full luma/chroma block and bilinear upsampling halo coverage for lossless tiled export."
+    },
+    {
+     "id": "D-019",
+     "text": "Noise statistical tolerance formula for specification alignment (PCN-IMG-05 / 02_IMAGE_PROCESSING_PIPELINE.md and 03_FIXTURE_CORPUS.md): for Irwin-Hall sum of 12 independent 24-bit uniforms minus 6 (exact mean 0, variance 1, excess kurtosis k = -0.1) scaled by channel standard deviation sigma = sqrt(read^2 + shot^2 * max(Y, 0)) over N samples (N = 1,000,000), meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) (5 standard errors) and varianceRelativeTolerance = 0.0075 at N = 1,000,000 (> 5.44 standard errors of SE(var)/var = sqrt((2 + k) / N) = sqrt(1.9 / 1_000_000) ≈ 0.0013784), exposed programmatically via NoiseReferenceStage.meanAbsoluteTolerance and NoiseReferenceStage.varianceRelativeTolerance."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseHash.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGDCT.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Bloom/BloomReferenceStageTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceTable.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceStageTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/JPEG/JPEGReferenceStageTests.swift",
+    "logs/gemini.json"
+   ],
+   "verification": [
+    {
+     "command": "swift build --package-path Packages/PicnaisKit --target CPUReference -Xswiftc -warnings-as-errors",
+     "result": "passed in 2.03s with Swift 6 strict concurrency and zero warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests",
+     "result": "passed: 42 tests in 9 suites passed in 4.528s (including all 20 PCN-P09 tests in BloomReferenceStageTests, NoiseReferenceStageTests and JPEGReferenceStageTests plus all PCN-P08 suites)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 129 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/CPUReference/Bloom Packages/PicnaisKit/Sources/CPUReference/Noise Packages/PicnaisKit/Sources/CPUReference/JPEG Packages/PicnaisKit/Tests/CPUReferenceTests/Bloom Packages/PicnaisKit/Tests/CPUReferenceTests/Noise Packages/PicnaisKit/Tests/CPUReferenceTests/JPEG",
+     "result": "exit 0: zero diagnostics across all 15 owned Swift files"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "passed: ownais build & verify ok, source policy ok, all tests green"
+    }
+   ],
+   "summary": "He implementado las etapas de referencia CPU para bloom separable vertical y radial, flujo aleatorio determinista de 32 bits con ruido YCbCr y simulación JPEG (444/422/420, DCT 8x8, redondeo lejos de cero y evaluación por teselas anclada a la rejilla del sensor), junto con las conformidades a los protocolos solicitados por claude en R-006 y la tabla publicada de 64 valores en Tests/CPUReferenceTests/Noise. Las 42 pruebas de CPUReferenceTests (20 nuevas de PCN-P09, incluyendo 1 000 000 de muestras de ruido y teselado 420 en dimensiones impares), la compilación estricta sin avisos, SourceCheck (0 comentarios en 129 archivos) y swift-format --strict han pasado en verde.",
+   "handoff": "Hecho: PCN-IMG-04 (Bloom separable vertical/radial + BloomStageEvaluator), PCN-IMG-05 (NoiseHash 32-bit, flujo Irwin-Hall de 12 muestras, ruido YCbCr, tabla publicada de 64 valores en NoiseReferenceTable.swift, verificación estadística de 1 000 000 de muestras + NoiseStageEvaluator) y PCN-IMG-06 (YCbCr, 444/422/420, DCT 8x8 con escala DC exacta 0.125, redondeo lejos de cero, ejemplos numéricos -4->0 y 1016->64, teselado anclado a la rejilla igual bit a bit al fotograma completo en dimensiones impares + JPEGStageEvaluator) terminadas con evidencia completa: 42/42 pruebas en 9 suites de CPUReferenceTests en verde, compilación de CPUReference con -warnings-as-errors limpia, source-check 0 violaciones en 129 archivos y swift-format --strict con 0 avisos.\nPendiente: ninguna tarea de PCN-P09; queda que claude cierre R-006 como answered y conecte BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator como implementaciones por defecto de CPUStageRegistry durante la integración del grupo G1 de PCN-F2.\nBloqueos: ninguno.\nDecisiones: D-018 (respuesta a R-006 con las conformidades BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator sobre SensorStageContext y cálculo de halo exacto para teselado JPEG) y D-019 (fórmula de tolerancia estadística de ruido para 1 000 000 de muestras: meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) y varianceRelativeTolerance = 0.0075 con curtosis en exceso -0.1).\nSiguiente paso: integración por claude del grupo G1 de PCN-F2 (PCN-P07, PCN-P08, PCN-P09 y PCN-P10) y cierre de R-006."
   }
  ]
 }

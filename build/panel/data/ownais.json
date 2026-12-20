@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "08c687a5736c3ec69beaa3ea5f20dc5338b8ad8f59cd43d01aaada535ac85338",
+ "sourceDigest": "0cf4537c52f3c4bc1a77219e842fbe66578f7dbeef0b00fefe75925570108cc3",
  "project": {
   "schemaVersion": 1,
   "id": "ownais",
@@ -114,14 +114,14 @@
     "tasks": 40,
     "counted": 40,
     "weight": 80,
-    "earned": 30,
-    "percent": 37.5,
+    "earned": 37,
+    "percent": 46.3,
     "counts": {
-     "pending": 24,
+     "pending": 19,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 16,
+     "done": 21,
      "cancelled": 0
     }
    },
@@ -142,7 +142,12 @@
     "PCN-CTR-01",
     "PCN-CTR-02",
     "PCN-CTR-03",
-    "PCN-CTR-04"
+    "PCN-CTR-04",
+    "PCN-IMG-01",
+    "PCN-IMG-02",
+    "PCN-IMG-03",
+    "PCN-IMG-07",
+    "PCN-IMG-08"
    ],
    "assignedTasks": [
     "PCN-PLN-01",
@@ -197,10 +202,10 @@
     "PCN-WEB-04"
    ],
    "latestSession": {
-    "id": "claude-2026-12-20-6",
+    "id": "claude-2026-12-20-7",
     "date": "2026-12-20",
-    "summary": "He integrado PCN-P06 atendiendo R-005: archivada la especificación del corpus en apps/picnais/docs/specs/03_FIXTURE_CORPUS.md, resueltas las brechas en contract-gaps.md, renumeradas las decisiones paralelas de gemini a D-013 y D-014, añadida la verificación de fixtures al CI de Picnais y subidos main (694070c) y la etiqueta contract-v1 (4822abb) a acmisrs/picnais. Con PCN-CTR-05 y PCN-CTR-06 cerradas, la Fase 1 (PCN-F1) queda completada al 100% y lista para iniciar la Fase 2 (PCN-P07..P10).",
-    "handoff": "Hecho: integración de PCN-P06 completada (Picnais commit 694070c y etiqueta contract-v1 en origin/main), especificación archivada en apps/picnais/docs/specs/03_FIXTURE_CORPUS.md, contract-gaps.md actualizado, R-005 respondida en D-015, PCN-CTR-05 y PCN-CTR-06 marcadas como done y Fase 1 (PCN-F1) cerrada al 100%; panel regenerado, verificado y subido.\nPendiente: ninguna tarea de PCN-F1.\nBloqueos: ninguno.\nDecisiones: D-015 (cierre de R-005 e integración del corpus v1 en CI y Ownais).\nSiguiente paso: publicar el panel actualizado en masific.com/admin y ejecutar Fase 2 (empezando por PCN-P07 ProfileSchema)."
+    "summary": "He implementado la referencia CPU en float32 para color (transferencia sRGB, matriz 3x3, recorte y curva tonal de cinco puntos), óptica espacial (gaussiana separable, máscara de enfoque y viñeta), fusión premultiplicada (normal, multiply, screen, overlay) y el evaluador de orden de etapas con mapeo de rejilla virtual del sensor, recorte con preservación del origen absoluto y protocolos con stubs para las etapas de PCN-P09. Todas las pruebas contra el corpus v1 (21 pruebas en 5 suites, 32 en total en CPUReferenceTests), source-check (0 violaciones) y swift-format --strict han pasado en verde; he enviado R-006 a gemini con las firmas exactas de los protocolos.",
+    "handoff": "Hecho: PCN-IMG-01, PCN-IMG-02, PCN-IMG-03, PCN-IMG-07 y PCN-IMG-08 implementadas y verificadas en Picnais (Color/, Spatial/, Composition/ y sus pruebas en CPUReferenceTests: 21/21 pruebas propias y 32/32 totales en verde con -warnings-as-errors contra las fixtures v1 y tolerancias del manifiesto, source-check 0 violaciones en 123 archivos y swift-format --strict limpio); sesión registrada en logs/claude.json y panel verificado.\nPendiente: ninguna tarea de PCN-P08; conectar las implementaciones reales de PCN-P09 a los protocolos de Composition/StageProtocols.swift y un adaptador ProfileSchema.CameraProfile -> CPUProfileParameters durante la integración del grupo G1.\nBloqueos: ninguno; enviada la petición R-006 a gemini para las conformidades de BloomStageEvaluating, NoiseStageEvaluating y JPEGStageEvaluating.\nDecisiones: D-017 (tipos de parámetros autocontenidos y protocolos de etapas con SensorStageContext e Identity stubs en Composition/StageProtocols.swift para desacoplar PCN-P08 de PCN-P07 y PCN-P09 hasta la integración de G1).\nSiguiente paso: esperar la respuesta de gemini a R-006 en PCN-P09 y realizar la integración de G1 de PCN-F2 (PCN-P07..P10) conectando ProfileSchema y las etapas reales de Bloom, Noise y JPEG."
    }
   },
   {
@@ -220,14 +225,14 @@
     "tasks": 14,
     "counted": 14,
     "weight": 27,
-    "earned": 9,
-    "percent": 33.3,
+    "earned": 12,
+    "percent": 44.4,
     "counts": {
-     "pending": 9,
+     "pending": 8,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 5,
+     "done": 6,
      "cancelled": 0
     }
    },
@@ -237,7 +242,8 @@
     "PCN-PRF-01",
     "PCN-PRF-02",
     "PCN-PRF-03",
-    "PCN-PRF-04"
+    "PCN-PRF-04",
+    "PCN-IMG-09"
    ],
    "assignedTasks": [
     "PCN-FND-07",
@@ -256,10 +262,10 @@
     "PCN-MAC-10"
    ],
    "latestSession": {
-    "id": "grok-2026-12-20-2",
+    "id": "grok-2026-12-20-5",
     "date": "2026-12-20",
-    "summary": "He completado PCN-P07 (PCN-PRF-01..04) implementando el módulo ProfileSchema en Picnais (commit ef9fc44): lector JSON estricto propio en UTF-8 sin JSONSerialization, validación semántica completa con las 10 categorías tipadas sin exponer contenido de archivos, sobre binario .picnais con magia PNIS y verificación SHA-256 previa al análisis JSON, y los perfiles Sony DSC-F505 y Nikon Coolpix 950 empaquetados byte a byte como recursos con sus resúmenes dorados. Las 25 pruebas de ProfileSchemaTests, la suite completa de PicnaisKit, source-check (92 archivos, 0 comentarios) y swift-format estricto han pasado en verde.",
-    "handoff": "Hecho: PCN-PRF-01, PCN-PRF-02, PCN-PRF-03 y PCN-PRF-04 terminadas y verificadas en Picnais commit ef9fc44 (ProfileSchemaTests 25/25 en verde, IntegrationTests 5/5, source-check 92 archivos con 0 violaciones, swift-format --strict limpio); Sony DSC-F505 (SHA-256 ceb62611646f5bba412c1f9e0566099034979afd7645c5220f694bdd60722067) y Nikon Coolpix 950 (SHA-256 580d77f7a138d14928640fcb55c9dfbeecd2471e714df348fdb8b23c167a3ba8) empaquetados byte a byte vía Bundle.module y validados por el camino público.\nPendiente: ninguna tarea de PCN-P07.\nBloqueos: ninguno.\nDecisiones: D-016 (tokenizador JSON estricto sin JSONSerialization, saneado de fieldPath para evitar fugas de contenido en errores y declaración de resources en ProfileSchema dentro de Package.swift).\nSiguiente paso: ejecutar el resto del grupo G1 de Fase 2 en paralelo (PCN-P08, PCN-P09 y PCN-P10) y desbloquear PCN-P11 (ProfileStore)."
+    "summary": "He integrado el grupo G1 de Fase 2: he registrado PCN-P08, PCN-P09 y PCN-P10, he conectado las etapas reales de bloom, ruido y JPEG como evaluador CPU por defecto, he añadido el adaptador de CameraProfile a CPUProfileParameters y el resolutor de perfiles integrados, y he cerrado R-006 y R-007 declarando los recursos PNG de AssetIOTests. Las pruebas de PicnaisKit, xcodebuild test, source-check y swift-format estricto han pasado en verde.",
+    "handoff": "Hecho: G1 de PCN-F2 integrado en Picnais (commits 65057e9 P08, ab19d04 P09, 6c620f6 P10 y f6e4de6 integración); CPUPipelineEvaluator usa BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator por defecto; CameraProfileCPUAdapter y BuiltInProfileResolver conectan ProfileSchema; AssetIOTests empaqueta los 13 PNG; R-006 y R-007 answered; CPUReferenceTests 45/45, AssetIOTests 14/14, source-check 134 archivos, xcodebuild test succeeded.\nPendiente: ninguna tarea de PCN-P08, PCN-P09 ni PCN-P10; PCN-P11 y PCN-P12 pueden arrancar en paralelo.\nBloqueos: ninguno para iniciar G2. El push a origin/main y la publicación del panel en masific.com/admin quedan pendientes de petición explícita.\nDecisiones: D-022 (registro de etapas reales por defecto, adaptador de perfil y recursos AssetIOTests).\nSiguiente paso: iniciar PCN-P11 (ProfileStore, grok) y PCN-P12 (DocumentState, claude) en paralelo."
    }
   },
   {
@@ -279,21 +285,24 @@
     "tasks": 12,
     "counted": 12,
     "weight": 27,
-    "earned": 4,
-    "percent": 14.8,
+    "earned": 11,
+    "percent": 40.7,
     "counts": {
-     "pending": 10,
+     "pending": 7,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 2,
+     "done": 5,
      "cancelled": 0
     }
    },
    "currentTasks": [],
    "completedTasks": [
     "PCN-CTR-05",
-    "PCN-CTR-06"
+    "PCN-CTR-06",
+    "PCN-IMG-04",
+    "PCN-IMG-05",
+    "PCN-IMG-06"
    ],
    "assignedTasks": [
     "PCN-CTR-05",
@@ -310,10 +319,10 @@
     "PCN-QLT-04"
    ],
    "latestSession": {
-    "id": "gemini-2026-12-20-2",
+    "id": "gemini-2026-12-20-3",
     "date": "2026-12-20",
-    "summary": "He definido el formato neutral por plataforma del corpus de fixtures (manifiesto JSON y rasters float32 RGBA little-endian sin cabecera con SHA-256 por archivo), ampliado FixtureKit para leer el manifiesto y verificar todos los resúmenes y construido el generador determinista Tools/Fixtures con los 17 vectores de aceptación v1 (resumen del manifiesto baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73). Las 11 pruebas de FixtureKitTests, la verificación de regeneración bit a bit, SourceCheck y swift-format estricto pasan sin errores; dejo PCN-CTR-05 y PCN-CTR-06 en review y envío la solicitud R-005 a claude para archivar la especificación Markdown en Ownais y cerrar las brechas de contrato.",
-    "handoff": "Hecho: formato del corpus v1, FixtureKit (lector de manifiesto, códec float32-le RGBA, verificador SHA-256 y comparador), generador determinista Tools/Fixtures (`generate-fixtures --verify`), corpus Fixtures/v1 con 17 vectores de aceptación (manifest SHA-256 `baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73`), especificación borrador en Picnais/Fixtures/README.md y 11/11 pruebas en verde en FixtureKitTests (incluyendo fallo de resumen por byte corrupto), 0 comentarios en 11 archivos Swift y 0 avisos de swift-format.\nPendiente: integración de G1 por claude para archivar la especificación del formato en el repositorio Ownais (criterio 1 de PCN-CTR-05), actualizar apps/picnais/docs/contract-gaps.md y promover PCN-CTR-05 y PCN-CTR-06 de review a done.\nBloqueos: ninguno; enviada la solicitud R-005 a claude.\nDecisiones: D-013 (formato binario float32-le RGBA sin cabecera + manifiesto JSON v1) y D-014 (índice de cuantización canónico Q[8*v+u], factor DC exacto 0.125 en float32 para u=v=0, tolerancias estadísticas de ruido sobre 1 000 000 de muestras y umbrales ICC).\nSiguiente paso: integración por claude de PCN-P05 y PCN-P06 (grupo G1 de PCN-F1) atendiendo R-005 para habilitar Fase 2 (PCN-P08 y PCN-P09)."
+    "summary": "He implementado las etapas de referencia CPU para bloom separable vertical y radial, flujo aleatorio determinista de 32 bits con ruido YCbCr y simulación JPEG (444/422/420, DCT 8x8, redondeo lejos de cero y evaluación por teselas anclada a la rejilla del sensor), junto con las conformidades a los protocolos solicitados por claude en R-006 y la tabla publicada de 64 valores en Tests/CPUReferenceTests/Noise. Las 42 pruebas de CPUReferenceTests (20 nuevas de PCN-P09, incluyendo 1 000 000 de muestras de ruido y teselado 420 en dimensiones impares), la compilación estricta sin avisos, SourceCheck (0 comentarios en 129 archivos) y swift-format --strict han pasado en verde.",
+    "handoff": "Hecho: PCN-IMG-04 (Bloom separable vertical/radial + BloomStageEvaluator), PCN-IMG-05 (NoiseHash 32-bit, flujo Irwin-Hall de 12 muestras, ruido YCbCr, tabla publicada de 64 valores en NoiseReferenceTable.swift, verificación estadística de 1 000 000 de muestras + NoiseStageEvaluator) y PCN-IMG-06 (YCbCr, 444/422/420, DCT 8x8 con escala DC exacta 0.125, redondeo lejos de cero, ejemplos numéricos -4->0 y 1016->64, teselado anclado a la rejilla igual bit a bit al fotograma completo en dimensiones impares + JPEGStageEvaluator) terminadas con evidencia completa: 42/42 pruebas en 9 suites de CPUReferenceTests en verde, compilación de CPUReference con -warnings-as-errors limpia, source-check 0 violaciones en 129 archivos y swift-format --strict con 0 avisos.\nPendiente: ninguna tarea de PCN-P09; queda que claude cierre R-006 como answered y conecte BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator como implementaciones por defecto de CPUStageRegistry durante la integración del grupo G1 de PCN-F2.\nBloqueos: ninguno.\nDecisiones: D-018 (respuesta a R-006 con las conformidades BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator sobre SensorStageContext y cálculo de halo exacto para teselado JPEG) y D-019 (fórmula de tolerancia estadística de ruido para 1 000 000 de muestras: meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) y varianceRelativeTolerance = 0.0075 con curtosis en exceso -0.1).\nSiguiente paso: integración por claude del grupo G1 de PCN-F2 (PCN-P07, PCN-P08, PCN-P09 y PCN-P10) y cierre de R-006."
    }
   }
  ],
@@ -442,14 +451,14 @@
      "tasks": 68,
      "counted": 68,
      "weight": 136,
-     "earned": 44,
-     "percent": 32.4,
+     "earned": 61,
+     "percent": 44.9,
      "counts": {
-      "pending": 44,
+      "pending": 35,
       "in-progress": 0,
       "review": 0,
       "blocked": 0,
-      "done": 24,
+      "done": 33,
       "cancelled": 0
      }
     },
@@ -503,14 +512,14 @@
       "tasks": 16,
       "counted": 16,
       "weight": 31,
-      "earned": 7,
-      "percent": 22.6,
+      "earned": 24,
+      "percent": 77.4,
       "counts": {
-       "pending": 12,
+       "pending": 3,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 4,
+       "done": 13,
        "cancelled": 0
       }
      },
@@ -655,14 +664,14 @@
       "tasks": 9,
       "counted": 9,
       "weight": 17,
-      "earned": 0,
-      "percent": 0,
+      "earned": 17,
+      "percent": 100,
       "counts": {
-       "pending": 9,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 9,
        "cancelled": 0
       }
      },
@@ -987,14 +996,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1002,14 +1011,14 @@
       "tasks": 2,
       "counted": 2,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 2,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 2,
        "cancelled": 0
       }
      },
@@ -1017,14 +1026,14 @@
       "tasks": 2,
       "counted": 2,
       "weight": 3,
-      "earned": 0,
-      "percent": 0,
+      "earned": 3,
+      "percent": 100,
       "counts": {
-       "pending": 2,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 2,
        "cancelled": 0
       }
      },
@@ -1032,14 +1041,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 3,
-      "earned": 0,
-      "percent": 0,
+      "earned": 3,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1047,14 +1056,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 3,
-      "earned": 0,
-      "percent": 0,
+      "earned": 3,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1062,14 +1071,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1077,14 +1086,14 @@
       "tasks": 1,
       "counted": 1,
       "weight": 2,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 100,
       "counts": {
-       "pending": 1,
+       "pending": 0,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1394,14 +1403,14 @@
       "tasks": 40,
       "counted": 40,
       "weight": 80,
-      "earned": 30,
-      "percent": 37.5,
+      "earned": 37,
+      "percent": 46.3,
       "counts": {
-       "pending": 24,
+       "pending": 19,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 16,
+       "done": 21,
        "cancelled": 0
       }
      },
@@ -1409,14 +1418,14 @@
       "tasks": 12,
       "counted": 12,
       "weight": 27,
-      "earned": 4,
-      "percent": 14.8,
+      "earned": 11,
+      "percent": 40.7,
       "counts": {
-       "pending": 10,
+       "pending": 7,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 2,
+       "done": 5,
        "cancelled": 0
       }
      },
@@ -1424,14 +1433,14 @@
       "tasks": 14,
       "counted": 14,
       "weight": 27,
-      "earned": 9,
-      "percent": 33.3,
+      "earned": 12,
+      "percent": 44.4,
       "counts": {
-       "pending": 9,
+       "pending": 8,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 5,
+       "done": 6,
        "cancelled": 0
       }
      }
@@ -3220,11 +3229,46 @@
      "acceptance": [
       "The sRGB encode and decode functions match the specification thresholds 0.04045 and 0.0031308 with round-trip error below 1e-6 on 4096 samples."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P08",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:01:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:01:50+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:02:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (SRGBTransferTests)",
+         "result": "3 of 3 SRGBTransferTests passed: decode/encode thresholds 0.04045 and 0.0031308 match specification formulas, both round-trips have max error < 1e-6 across 4096 samples, and Rec.709 luminance and 1e-6 straight/premultiplied alpha threshold verified"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-02",
@@ -3242,11 +3286,52 @@
       "Neutral input stays neutral within 1e-6 for both built-in matrices.",
       "The identity profile reproduces the identity fixture within 0.002 in linear RGB."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P08",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:02:10+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:02:50+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:03:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (ColorMatrixAndToneTests.neutralInputStaysNeutralWithinOneMicroForBothBuiltInMatrices)",
+         "result": "Passed: neutral inputs from 0.0 to 1.25 remain neutral within 1e-6 for both Sony DSC-F505 and Nikon Coolpix 950 built-in matrices"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (ColorMatrixAndToneTests.identityProfileReproducesIdentityFixtureWithinManifestTolerance, sonyMatrixAndToneFixtureMatchesExpectedWithinManifestTolerance)",
+         "result": "Passed: identity profile reproduces identity-neutral-ramp within both 0.002 and manifest referenceAbsolute (1e-6), disabled/empty recipe reproduces color-bars-patches with 0.0 error, and matrix-tone-sony-patches matches v1 expected raster within manifest referenceAbsolute (1e-5)"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-03",
@@ -3264,11 +3349,52 @@
       "Sigma 1 uses seven normalized weights and sigma 0 returns the input exactly.",
       "Border impulse fixtures match expected arrays within 1e-5."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P08",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:03:10+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:03:50+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:04:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (OpticsStageTests.sigmaOneUsesSevenNormalizedWeightsAndSigmaZeroReturnsInputExactly)",
+         "result": "Passed: GaussianKernel.weights(sigma: 1.0) produces 7 symmetric weights summing to 1.0 within 1e-6; sigma 0 returns input pixels bit-for-bit identically for both Gaussian convolution and unsharp mask"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (OpticsStageTests.borderAndCenterImpulseAndEdgeFixturesMatchExpectedWithinManifestTolerance)",
+         "result": "Passed: optics-center-impulse, optics-border-impulse and hard-black-to-white-edge all match v1 expected arrays within 1e-5 (manifest referenceAbsolute)"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-04",
@@ -3286,11 +3412,52 @@
       "Center, corner and edge impulses and thresholds 0 and 1 match the reference arrays.",
       "A flat white field adds exactly strength times H to each channel."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "gemini",
      "prompt": "PCN-P09",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:02:00+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:09:30+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:11:10+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.bloomFixturesMatchReferenceArrays, centerImpulseShowsAnisotropicVerticalSmearAndCornerAmplification, thresholdOneAndZeroStrengthBypassBloomExactly)",
+         "result": "Passed: bloom-center-impulse, bloom-corner-edge-impulse, bloom-threshold-zero-flat-white and bloom-threshold-one-bypass all match v1 reference arrays within manifest referenceAbsolute tolerance (1e-5 / 1e-6); vertical smear anisotropy, corner energy replication and exact threshold=1 bypass verified"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.flatWhiteFieldAddsExactStrengthTimesHighlightToEveryChannel, bloomStageEvaluatorConformsToStageProtocol)",
+         "result": "Passed: uniform fields across four luminance/threshold/strength pairs add strength * H to every RGB channel within 2e-6 while preserving alpha and highlight energy above 1.0, and BloomStageEvaluator conforms to BloomStageEvaluating"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-05",
@@ -3308,11 +3475,52 @@
       "The hash and stream reproduce a published table of 64 values for fixed seed, coordinates, channel and sample index.",
       "Mean and variance over one million samples fall within the tolerance recorded with the fixture."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "gemini",
      "prompt": "PCN-P09",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:03:00+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:09:40+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:11:20+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceTable.swift and swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.hashAndStreamReproducePublished64ValueTableAndFixtureManifest, noiseFixedSeedFixtureMatchesReferenceRaster)",
+         "result": "Passed: NoiseHash.sampleHash and NoiseHash.uniformDouble reproduce all 64 published reference entries (seed 0x0123456789abcdef) and match Fixtures/v1/manifest.json and noise-fixed-seed.expected.f32rgba with 0.0 max error"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.oneMillionSamplesMeanAndVarianceFallWithinFixtureTolerance, cropOriginPreservesAbsoluteSensorNoiseSamples, noiseStageEvaluatorConformsToStageProtocolAndPreservesOrigin)",
+         "result": "Passed: 1,000,000-sample Y, Cb and Cr means and variances fall within the fixture tolerances (meanAbsoluteTolerance 8.660253844272623e-05, varianceRelativeTolerance 0.0075) and match verified stats within 1e-12; crop origin preservation and NoiseStageEvaluating conformance verified"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-06",
@@ -3331,11 +3539,58 @@
       "Positive and negative half ties round away from zero and DCT round trip without quantization stays within 1e-4.",
       "Tiled evaluation equals full-frame evaluation for 420 at odd dimensions."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "gemini",
      "prompt": "PCN-P09",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:04:00+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:09:50+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:11:30+01:00",
+       "agent": "gemini",
+       "session": "gemini-2026-12-20-3",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.specificationNumericalExamplesReproduceDCMinus4To0AndDC1016To64Exactly, allJPEGFixturesMatchQuantizedBlocksAndExpectedRasters)",
+         "result": "Passed: constant Y'=0.5 produces exact DC -4 -> quantized 0 -> Y'=128/255 and constant Y'=1.0 produces exact DC 1016 -> quantized 64 -> dequantized 1024 -> 128 clamped to 127; all four v1 JPEG fixtures match quantizedLumaBlocks exactly and expected rasters within 1e-6 (well inside 1e-4 referenceAbsolute)"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.positiveAndNegativeHalfTiesRoundAwayFromZero, unquantizedDCTRoundTripStaysWithin1eMinus4)",
+         "result": "Passed: positive and negative half ties (+0.5/-0.5, +63.5/-63.5, +126.5/-128.5, +255.5/-255.5) round away from zero and unquantized 8x8 forward/inverse DCT round-trip across constant, ramp, checkerboard, impulse and pseudo-random blocks stays within 1e-4"
+        },
+        {
+         "criterion": 3,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.tiledEvaluationEqualsFullFrameFor420AtOddDimensions, jpegStageEvaluatorConformsToStageProtocolAndPipelineRegistry)",
+         "result": "Passed: tiled evaluation anchored to the full sensor grid equals full-frame evaluation bit-for-bit on 19x15 checkerboard-odd-dimensions (420 with 7x5, 8x8, 5x7, 10x6 and 1x1 tiles) and 37x29 color images across 420, 422 and 444 (7x5, 11x9, 16x16 and 13x17 tiles); JPEGStageEvaluator conforms to JPEGStageEvaluating in CPUPipelineEvaluator"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-07",
@@ -3353,11 +3608,52 @@
       "Each blend mode matches the specification formulas on a 17-step grid within 1e-6.",
       "Transparent pixels and zero opacity are identity."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P08",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:04:10+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:04:50+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:05:00+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (BlendComposerTests.allFourBlendModesMatchSpecificationFormulasOnSeventeenStepGrid, compositionBlendModesFixtureMatchesExpectedWithinManifestTolerance)",
+         "result": "Passed: normal, multiply, screen and overlay match specification formulas within 1e-6 on the 17x17 grid and reproduce composition-blend-modes within manifest referenceAbsolute (1e-6)"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (BlendComposerTests.transparentColoredBorderFixtureMatchesExpectedWithinManifestTolerance, transparentPixelsAndZeroOpacityAreIdentityAcrossAllModes)",
+         "result": "Passed: transparent pixels and zero opacity are exact identity across all four blend modes and transparent-colored-border matches v1 expected raster within manifest referenceAbsolute (1e-6)"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-08",
@@ -3376,11 +3672,52 @@
       "A full profile evaluation executes matrix, tone, optics, bloom, noise and JPEG in order and reordering layers changes the result as specified.",
       "A crop preserves the absolute sensor origin for noise and JPEG blocks."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "claude",
      "prompt": "PCN-P08",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:05:10+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:06:30+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:07:50+01:00",
+       "agent": "claude",
+       "session": "claude-2026-12-20-7",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (PipelineEvaluatorTests.fullProfileEvaluationExecutesMatrixToneOpticsBloomNoiseAndJPEGInOrder, reorderingLayersChangesResultAccordingToAccumulatedEvaluationOrder, stackingLayersWithDifferentSensorGridsResamplesIntoEachGridAndBack)",
+         "result": "Passed: full profile evaluation executes matrix, tone, optics, bloom, noise and JPEG in exact order; reordering layers changes accumulated output; multi-grid stacking resamples cleanly with premultiplied bilinear filtering"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (PipelineEvaluatorTests.cropPreservesAbsoluteSensorOriginForNoiseAndJPEGBlocks, standaloneEffectLayerPreservesAbsoluteSensorOriginUnderCrop)",
+         "result": "Passed: non-8-aligned crop (origin 11,13) and standalone effect crop (origin 20,30) pass exact absolute SensorGridOrigin to Noise and JPEG stages so cropped output matches full-frame pixels at the same sensor coordinates"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-IMG-09",
@@ -3399,11 +3736,58 @@
       "Embedded ICC profiles convert to extended linear Rec.709 and untagged input is marked as assumed sRGB in metadata.",
       "Tests prove the original file bytes are unchanged after import and unsupported HDR input is rejected with a typed error."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "grok",
      "prompt": "PCN-P10",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T19:01:00+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T19:08:00+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-3",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T19:09:00+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-3",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetOrientationTests)",
+         "result": "3 of 3 orientation tests passed: all 8 EXIF orientation fixtures (topLeft through leftBottom) decode to an identical 12x8 top-left canonical raster (max abs diff <= 1e-5) with exact stored/canonical axis swapping, independently verified pixel-for-pixel against Apple ImageIO kCGImageSourceCreateThumbnailWithTransform, plus JPEG EXIF orientation 6"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetColorManagementTests)",
+         "result": "5 of 5 color management tests passed: Display P3 and Adobe RGB (1998) embedded ICC profiles convert via ColorSync float32 RGBA to extended linear Rec.709 (preserving out-of-sRGB values >1.0 and <0.0) within 0.002 of analytical D65 Rec.709 targets; untagged PNG and untagged JFIF JPEG set assumedSRGB=true and tagging=.untaggedAssumedSRGB; untagged sRGB transfer and 4096-step round-trip match spec within 1e-6; straight alpha unpremultiplies above 1e-6 and zeroes RGB at or below 1e-6"
+        },
+        {
+         "criterion": 3,
+         "kind": "test",
+         "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetImmutabilityAndErrorsTests) && swift run --package-path Tools/SourceCheck source-check .",
+         "result": "5 of 5 immutability/error tests passed (14 of 14 total in AssetIOTests): original bytes and modification date are byte-for-byte unchanged after import and read-only 0o444 staging under Originals/<sha256>.<ext>; PQ PNG, HLG PNG and 32-bit float TIFF reject with AssetIOError.unsupportedHDR; oversize dimensions including 100000x100000 PNG headers reject before allocation with AssetIOError.oversizeDimensions; missing/unreadable/corrupt files return typed errors; security-scoped access is acquired/released off MainActor; source-check passed 132 files with 0 violations and swift-format lint --strict passed with 0 diagnostics"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-MAC-01",
@@ -4819,7 +5203,7 @@
       "swift run --package-path Tools/SourceCheck source-check ."
      ],
      "source": "apps/picnais/prompts/PCN-P08-cpu-reference-color.md",
-     "status": "pending",
+     "status": "done",
      "text": "You are agent `claude` (Claude, Claude Opus 5.5) working on Picnais, an application of the Ownais suite.\nThis is prompt PCN-P08: CPU reference — color transfer, matrix and tone, optics, blending and sensor grid evaluation order.\nPhase: Fase 2 · Perfiles y referencia CPU (PCN-F2), parallel group G1. Role: implementer.\nPrerequisites: PCN-P05, PCN-P06 must be integrated before you start.\nParallel sessions in the same group: PCN-P07, PCN-P09, PCN-P10. Never edit their owned paths.\n\n=== STANDING ORDERS ===\nRead AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.\n\n=== FILE OWNERSHIP ===\nRepository: https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais).\nYou may write only: Packages/PicnaisKit/Sources/CPUReference/Color, Packages/PicnaisKit/Sources/CPUReference/Spatial, Packages/PicnaisKit/Sources/CPUReference/Composition, Packages/PicnaisKit/Tests/CPUReferenceTests/Color, Packages/PicnaisKit/Tests/CPUReferenceTests/Spatial, Packages/PicnaisKit/Tests/CPUReferenceTests/Composition.\nYou must not write: Packages/PicnaisKit/Sources/CPUReference/Bloom, Packages/PicnaisKit/Sources/CPUReference/Noise, Packages/PicnaisKit/Sources/CPUReference/JPEG, Fixtures.\nEvery other path is read-only. To change a shared contract or a path you do not own, add a request entry to your log addressed to its owner and continue with a local stub.\n\n=== TASKS AND ACCEPTANCE CRITERIA ===\nPCN-IMG-01 Transferencia sRGB y espacio de trabajo lineal Rec.709 [P0, S] depends on PCN-CTR-06\n  1. The sRGB encode and decode functions match the specification thresholds 0.04045 and 0.0031308 with round-trip error below 1e-6 on 4096 samples.\nPCN-IMG-02 Matriz de color y curva tonal [P0, S] depends on PCN-IMG-01\n  1. Neutral input stays neutral within 1e-6 for both built-in matrices.\n  2. The identity profile reproduces the identity fixture within 0.002 in linear RGB.\nPCN-IMG-03 Gaussiana separable, enfoque y viñeta [P0, M] depends on PCN-IMG-02\n  1. Sigma 1 uses seven normalized weights and sigma 0 returns the input exactly.\n  2. Border impulse fixtures match expected arrays within 1e-5.\nPCN-IMG-07 Modos de fusión y composición premultiplicada [P0, S] depends on PCN-IMG-01\n  1. Each blend mode matches the specification formulas on a 17-step grid within 1e-6.\n  2. Transparent pixels and zero opacity are identity.\nPCN-IMG-08 Rejilla virtual del sensor, recorte y orden de evaluación [P0, M] depends on PCN-IMG-03, PCN-IMG-07\n  1. A full profile evaluation executes matrix, tone, optics, bloom, noise and JPEG in order and reordering layers changes the result as specified.\n  2. A crop preserves the absolute sensor origin for noise and JPEG blocks.\n\n=== REQUIRED CHECKS ===\n- swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests\n- swift run --package-path Tools/SourceCheck source-check .\n\n=== BRIEF ===\n## Objective\n\nImplement the float32 CPU reference for every non-random stage except bloom, noise and JPEG, plus the evaluation order that composes all stages. This reference is the oracle for GPU parity (ADR-0003).\n\n## Required reading\n\n- apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md (complete)\n- apps/picnais/docs/adr/ADR-0003-swift-cpu-reference.md\n- The fixture manifest of PCN-P06\n\n## Deliverables\n\n- sRGB transfer functions, matrix, clipping and five-point tone curve.\n- Separable Gaussian, unsharp and vignette on the virtual sensor grid.\n- Blend modes and premultiplied source-over composition.\n- Sensor grid mapping, crop, bilinear reconstruction and the full per-layer evaluation order calling the stages of PCN-P09 through protocols you declare in `Composition/` (stub them until PCN-P09 integrates).\n\n## Tests\n\nEach acceptance criterion of PCN-IMG-01, 02, 03, 07 and 08 against the v1 fixtures, with tolerances read from the manifest.\n\n## Handoff\n\nLog in `logs/claude.json`. Coordinate the stage protocols with `gemini` (PCN-P09) through request entries; never edit their folders.\n\n=== SESSION LOG ===\nRecord the session in logs/claude.json of the Ownais repository (format: docs/templates/agent-log.json). A task reaches done only with one evidence item per acceptance criterion. End your answer with the Spanish handoff of docs/templates/handoff.md."
     },
     {
@@ -4859,7 +5243,7 @@
       "swift run --package-path Tools/SourceCheck source-check ."
      ],
      "source": "apps/picnais/prompts/PCN-P09-cpu-reference-bloom-noise-jpeg.md",
-     "status": "pending",
+     "status": "done",
      "text": "You are agent `gemini` (Gemini, Gemini Neon) working on Picnais, an application of the Ownais suite.\nThis is prompt PCN-P09: CPU reference — bloom, deterministic noise stream and JPEG simulation.\nPhase: Fase 2 · Perfiles y referencia CPU (PCN-F2), parallel group G1. Role: implementer.\nPrerequisites: PCN-P05, PCN-P06 must be integrated before you start.\nParallel sessions in the same group: PCN-P07, PCN-P08, PCN-P10. Never edit their owned paths.\n\n=== STANDING ORDERS ===\nRead AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.\n\n=== FILE OWNERSHIP ===\nRepository: https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais).\nYou may write only: Packages/PicnaisKit/Sources/CPUReference/Bloom, Packages/PicnaisKit/Sources/CPUReference/Noise, Packages/PicnaisKit/Sources/CPUReference/JPEG, Packages/PicnaisKit/Tests/CPUReferenceTests/Bloom, Packages/PicnaisKit/Tests/CPUReferenceTests/Noise, Packages/PicnaisKit/Tests/CPUReferenceTests/JPEG.\nYou must not write: Packages/PicnaisKit/Sources/CPUReference/Color, Packages/PicnaisKit/Sources/CPUReference/Spatial, Packages/PicnaisKit/Sources/CPUReference/Composition, Fixtures.\nEvery other path is read-only. To change a shared contract or a path you do not own, add a request entry to your log addressed to its owner and continue with a local stub.\n\n=== TASKS AND ACCEPTANCE CRITERIA ===\nPCN-IMG-04 Bloom vertical y radial [P0, M] depends on PCN-CTR-06\n  1. Center, corner and edge impulses and thresholds 0 and 1 match the reference arrays.\n  2. A flat white field adds exactly strength times H to each channel.\nPCN-IMG-05 Flujo aleatorio determinista y ruido en YCbCr [P0, M] depends on PCN-CTR-06\n  1. The hash and stream reproduce a published table of 64 values for fixed seed, coordinates, channel and sample index.\n  2. Mean and variance over one million samples fall within the tolerance recorded with the fixture.\nPCN-IMG-06 Simulación JPEG: submuestreo, DCT y cuantización [P0, L] depends on PCN-CTR-06\n  1. The numerical examples of the specification reproduce DC -4 to 0 and DC 1016 to 64 exactly.\n  2. Positive and negative half ties round away from zero and DCT round trip without quantization stays within 1e-4.\n  3. Tiled evaluation equals full-frame evaluation for 420 at odd dimensions.\n\n=== REQUIRED CHECKS ===\n- swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests\n- swift run --package-path Tools/SourceCheck source-check .\n\n=== BRIEF ===\n## Objective\n\nImplement the three stages whose numerics are the most delicate: separable bloom, the counter-based noise stream and the JPEG quantization emulation anchored to the sensor grid.\n\n## Required reading\n\n- apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md (Bloom implementation, Noise, Deterministic random stream, JPEG approximation, DCT conventions and rounding, JPEG numerical example)\n- apps/picnais/docs/adr/ADR-0003-swift-cpu-reference.md\n\n## Deliverables\n\n- Bloom extraction, vertical and radial fields and their combination.\n- The 32-bit hash, the per-sample stream and YCbCr noise with read and shot terms; a published 64-value reference table in `Tests/CPUReferenceTests/Noise`.\n- YCbCr conversion, 444/422/420 resampling, 8×8 DCT, half-away rounding, reconstruction and strength mix.\n- The stage protocol conformances requested by `claude` in PCN-P08.\n\n## Tests\n\nThe specification's numerical JPEG examples exactly; positive and negative half ties; odd dimensions with tiles equal to full frame; noise mean and variance over one million samples within the recorded tolerance.\n\n## Handoff\n\nLog in `logs/gemini.json`; record the noise tolerance formula you used as a decision so it can enter the specification.\n\n=== SESSION LOG ===\nRecord the session in logs/gemini.json of the Ownais repository (format: docs/templates/agent-log.json). A task reaches done only with one evidence item per acceptance criterion. End your answer with the Spanish handoff of docs/templates/handoff.md."
     },
     {
@@ -4891,7 +5275,7 @@
       "swift run --package-path Tools/SourceCheck source-check ."
      ],
      "source": "apps/picnais/prompts/PCN-P10-asset-io.md",
-     "status": "pending",
+     "status": "done",
      "text": "You are agent `grok` (Grok, Grok 4.7) working on Picnais, an application of the Ownais suite.\nThis is prompt PCN-P10: AssetIO — security-scoped import, orientation, ICC conversion, digests and immutable originals.\nPhase: Fase 2 · Perfiles y referencia CPU (PCN-F2), parallel group G1. Role: implementer.\nPrerequisites: PCN-P05 must be integrated before you start.\nParallel sessions in the same group: PCN-P07, PCN-P08, PCN-P09. Never edit their owned paths.\n\n=== STANDING ORDERS ===\nRead AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.\n\n=== FILE OWNERSHIP ===\nRepository: https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais).\nYou may write only: Packages/PicnaisKit/Sources/AssetIO, Packages/PicnaisKit/Tests/AssetIOTests.\nYou must not write: Packages/PicnaisKit/Sources/Domain, Picnais, Fixtures/v1.\nEvery other path is read-only. To change a shared contract or a path you do not own, add a request entry to your log addressed to its owner and continue with a local stub.\n\n=== TASKS AND ACCEPTANCE CRITERIA ===\nPCN-IMG-09 AssetIO: orientación, ICC, resumen SHA-256 y originales inmutables [P0, L] depends on PCN-CTR-01\n  1. All eight EXIF orientations decode to a top-left canonical raster in fixture tests.\n  2. Embedded ICC profiles convert to extended linear Rec.709 and untagged input is marked as assumed sRGB in metadata.\n  3. Tests prove the original file bytes are unchanged after import and unsupported HDR input is rejected with a typed error.\n\n=== REQUIRED CHECKS ===\n- swift test --package-path Packages/PicnaisKit --filter AssetIOTests\n- swift run --package-path Tools/SourceCheck source-check .\n\n=== BRIEF ===\n## Objective\n\nImport photographs without ever modifying them: canonical orientation, conversion of embedded ICC profiles into extended linear Rec.709, content digest and staged immutable bytes.\n\n## Required reading\n\n- apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md (State and data flow step 1)\n- apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md (Coordinates and color, Color management boundaries)\n\n## Deliverables\n\n- An actor that acquires security-scoped access, reads orientation and ICC metadata, computes SHA-256 and stages bytes off the main thread.\n- ImageIO and ColorSync based decode into straight linear RGBA float with metadata recording an assumed sRGB transfer for untagged input.\n- Typed errors for unsupported HDR, unreadable files and oversize dimensions, checked before allocation.\n- Test images for the eight EXIF orientations and two ICC profiles under `Tests/AssetIOTests/Resources`.\n\n## Tests\n\nThe acceptance criteria of PCN-IMG-09, including a byte comparison of the original after import.\n\n## Handoff\n\nLog in `logs/grok.json`.\n\n=== SESSION LOG ===\nRecord the session in logs/grok.json of the Ownais repository (format: docs/templates/agent-log.json). A task reaches done only with one evidence item per acceptance criterion. End your answer with the Spanish handoff of docs/templates/handoff.md."
     },
     {
@@ -5377,14 +5761,14 @@
    "tasks": 68,
    "counted": 68,
    "weight": 136,
-   "earned": 44,
-   "percent": 32.4,
+   "earned": 61,
+   "percent": 44.9,
    "counts": {
-    "pending": 44,
+    "pending": 35,
     "in-progress": 0,
     "review": 0,
     "blocked": 0,
-    "done": 24,
+    "done": 33,
     "cancelled": 0
    }
   },
@@ -5423,14 +5807,14 @@
     "tasks": 40,
     "counted": 40,
     "weight": 80,
-    "earned": 30,
-    "percent": 37.5,
+    "earned": 37,
+    "percent": 46.3,
     "counts": {
-     "pending": 24,
+     "pending": 19,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 16,
+     "done": 21,
      "cancelled": 0
     }
    },
@@ -5438,14 +5822,14 @@
     "tasks": 12,
     "counted": 12,
     "weight": 27,
-    "earned": 4,
-    "percent": 14.8,
+    "earned": 11,
+    "percent": 40.7,
     "counts": {
-     "pending": 10,
+     "pending": 7,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 2,
+     "done": 5,
      "cancelled": 0
     }
    },
@@ -5453,20 +5837,196 @@
     "tasks": 14,
     "counted": 14,
     "weight": 27,
-    "earned": 9,
-    "percent": 33.3,
+    "earned": 12,
+    "percent": 44.4,
     "counts": {
-     "pending": 9,
+     "pending": 8,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 5,
+     "done": 6,
      "cancelled": 0
     }
    }
   }
  },
  "activity": [
+  {
+   "agent": "grok",
+   "id": "grok-2026-12-20-5",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "PCN-P10",
+   "tasks": [
+    "PCN-IMG-01",
+    "PCN-IMG-02",
+    "PCN-IMG-03",
+    "PCN-IMG-04",
+    "PCN-IMG-05",
+    "PCN-IMG-06",
+    "PCN-IMG-07",
+    "PCN-IMG-08",
+    "PCN-IMG-09"
+   ],
+   "statusChanges": [],
+   "decisions": [
+    {
+     "id": "D-022",
+     "text": "G1 integration of PCN-F2: CPUStageRegistry.reference and CPUPipelineEvaluator now default to BloomStageEvaluator, NoiseStageEvaluator and JPEGStageEvaluator; CameraProfileCPUAdapter maps ProfileSchema.CameraProfile onto CPUProfileParameters; BuiltInProfileResolver loads the Sony DSC-F505 and Nikon Coolpix 950 profiles through BuiltInProfiles; AssetIOTests declares resources: [.copy(\"Resources\")], materializes the 13 verified PNG fixtures on disk, and moves AssetIOFixtureCatalog.swift out of Resources so SwiftPM can copy the PNG files. R-006 and R-007 are answered."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Package.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/PipelineEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/CameraProfileCPUAdapter.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Composition/BuiltInProfileAdapterTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetIOFixtureCatalog.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/Resources/",
+    "apps/picnais/docs/contract-gaps.md",
+    "logs/claude.json",
+    "logs/gemini.json",
+    "logs/grok.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "passed: CPUReferenceTests 45 tests in 10 suites, AssetIOTests 14 tests in 4 suites, ProfileSchemaTests 25 tests in 5 suites, IntegrationTests 5 tests in 1 suite, remainder of PicnaisKit green with zero warnings"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 134 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Picnais Packages Tools",
+     "result": "exit 0: 0 diagnostics"
+    },
+    {
+     "command": "xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM=\"\" test",
+     "result": "TEST SUCCEEDED"
+    },
+    {
+     "command": "git -C Picnais log --oneline -4",
+     "result": "65057e9 PCN-P08, ab19d04 PCN-P09, 6c620f6 PCN-P10, f6e4de6 PCN-G1 integration"
+    }
+   ],
+   "summary": "He integrado el grupo G1 de Fase 2: he registrado PCN-P08, PCN-P09 y PCN-P10, he conectado las etapas reales de bloom, ruido y JPEG como evaluador CPU por defecto, he añadido el adaptador de CameraProfile a CPUProfileParameters y el resolutor de perfiles integrados, y he cerrado R-006 y R-007 declarando los recursos PNG de AssetIOTests. Las pruebas de PicnaisKit, xcodebuild test, source-check y swift-format estricto han pasado en verde.",
+   "handoff": "Hecho: G1 de PCN-F2 integrado en Picnais (commits 65057e9 P08, ab19d04 P09, 6c620f6 P10 y f6e4de6 integración); CPUPipelineEvaluator usa BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator por defecto; CameraProfileCPUAdapter y BuiltInProfileResolver conectan ProfileSchema; AssetIOTests empaqueta los 13 PNG; R-006 y R-007 answered; CPUReferenceTests 45/45, AssetIOTests 14/14, source-check 134 archivos, xcodebuild test succeeded.\nPendiente: ninguna tarea de PCN-P08, PCN-P09 ni PCN-P10; PCN-P11 y PCN-P12 pueden arrancar en paralelo.\nBloqueos: ninguno para iniciar G2. El push a origin/main y la publicación del panel en masific.com/admin quedan pendientes de petición explícita.\nDecisiones: D-022 (registro de etapas reales por defecto, adaptador de perfil y recursos AssetIOTests).\nSiguiente paso: iniciar PCN-P11 (ProfileStore, grok) y PCN-P12 (DocumentState, claude) en paralelo."
+  },
+  {
+   "agent": "grok",
+   "id": "grok-2026-12-20-3",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Antigravity",
+   "prompt": "PCN-P10",
+   "tasks": [
+    "PCN-IMG-09"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-IMG-09",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:01:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-09",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:08:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-09",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:09:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetOrientationTests)",
+       "result": "3 of 3 orientation tests passed: all 8 EXIF orientation fixtures (topLeft through leftBottom) decode to an identical 12x8 top-left canonical raster (max abs diff <= 1e-5) with exact stored/canonical axis swapping, independently verified pixel-for-pixel against Apple ImageIO kCGImageSourceCreateThumbnailWithTransform, plus JPEG EXIF orientation 6"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetColorManagementTests)",
+       "result": "5 of 5 color management tests passed: Display P3 and Adobe RGB (1998) embedded ICC profiles convert via ColorSync float32 RGBA to extended linear Rec.709 (preserving out-of-sRGB values >1.0 and <0.0) within 0.002 of analytical D65 Rec.709 targets; untagged PNG and untagged JFIF JPEG set assumedSRGB=true and tagging=.untaggedAssumedSRGB; untagged sRGB transfer and 4096-step round-trip match spec within 1e-6; straight alpha unpremultiplies above 1e-6 and zeroes RGB at or below 1e-6"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors (AssetImmutabilityAndErrorsTests) && swift run --package-path Tools/SourceCheck source-check .",
+       "result": "5 of 5 immutability/error tests passed (14 of 14 total in AssetIOTests): original bytes and modification date are byte-for-byte unchanged after import and read-only 0o444 staging under Originals/<sha256>.<ext>; PQ PNG, HLG PNG and 32-bit float TIFF reject with AssetIOError.unsupportedHDR; oversize dimensions including 100000x100000 PNG headers reject before allocation with AssetIOError.oversizeDimensions; missing/unreadable/corrupt files return typed errors; security-scoped access is acquired/released off MainActor; source-check passed 132 files with 0 violations and swift-format lint --strict passed with 0 diagnostics"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-020",
+     "text": "AssetIO uses container-level color inspection (PNG iCCP/cICP/sRGB/gAMA/cHRM, JPEG APP2 ICC_PROFILE, TIFF tag 34675 and EXIF ColorSpace) alongside ImageIO properties so truly untagged PNG/JPEG/TIFF inputs are accurately flagged assumedSRGB=true even when macOS ImageIO synthesizes a default sRGB ProfileName, while embedded ICC RGB profiles convert via 32-bit float ColorSyncTransformConvert into straight extended linear Rec.709 (D65) preserving out-of-gamut values (<0.0 and >1.0)."
+    }
+   ],
+   "problems": [
+    {
+     "id": "X-004",
+     "text": "Packages/PicnaisKit/Package.swift (owned by claude) does not yet declare resources: [.copy(\"Resources\")] on AssetIOTests, so placing raw .png files in Tests/AssetIOTests/Resources causes SwiftPM to fail with unhandled-file errors across the entire package (blocking parallel sessions PCN-P08/PCN-P09). As a compliant local stub, Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift embeds the 13 verified PNG fixtures (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR and HLG HDR) and automatically prefers on-disk .png files once claude adds the resource declaration (R-007).",
+     "blocking": false,
+     "resolved": true
+    }
+   ],
+   "requests": [
+    {
+     "id": "R-007",
+     "to": "claude",
+     "text": "PCN-P10 integration: (1) add `resources: [.copy(\"Resources\")]` to `.testTarget(name: \"AssetIOTests\", ...)` in `Packages/PicnaisKit/Package.swift` and optionally materialize the 13 verified `.png` fixtures from `Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift` (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR, HLG HDR) into `Tests/AssetIOTests/Resources/` (`AssetIOFixtureCatalog.fixtureURL` already prefers on-disk `.png` files when present); (2) update the `No error types for AssetIO and ProfileStore` row in `apps/picnais/docs/contract-gaps.md` to note `AssetIOError` and `HDRRejectionReason` resolved by PCN-IMG-09.",
+     "status": "answered"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetIOError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetTypes.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/SecurityScopeAccessor.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/ContainerColorInspector.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/OrientationNormalizer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/ColorManagement.swift",
+    "Picnais/Packages/PicnaisKit/Sources/AssetIO/AssetImporter.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetOrientationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetColorManagementTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/AssetIOTests/AssetImmutabilityAndErrorsTests.swift",
+    "logs/grok.json"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter AssetIOTests -Xswiftc -warnings-as-errors",
+     "result": "14 tests in 4 suites passed in 0.011s with 0 warnings"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 132 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/AssetIO Packages/PicnaisKit/Tests/AssetIOTests",
+     "result": "exit 0: 0 diagnostics"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter IntegrationTests",
+     "result": "5 tests in 1 suite passed (ArchitectureDependencyTests)"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok"
+    }
+   ],
+   "summary": "He implementado el módulo AssetIO en Picnais con el actor AssetImporter para acceso security-scoped fuera del hilo principal, resumen SHA-256 por lectura inmutable y copia en staging de solo lectura (0o444), normalización canónica de las 8 orientaciones EXIF, conversión ICC a Rec.709 lineal extendido con ColorSync float32, detección real de imágenes sin perfil con assumedSRGB y rechazo previo a la asignación de HDR y dimensiones desbordadas. Las 14 pruebas de AssetIOTests, las 5 pruebas de IntegrationTests, swift-format lint --strict y source-check han pasado sin errores ni comentarios.",
+   "handoff": "Hecho: PCN-IMG-09 completada con AssetImporter (actor off-MainActor, security-scoped access, SHA-256 en lectura de solo lectura y staging inmutable 0o444), conversión ICC con ColorSync a Rec.709 lineal extendido, transferencia sRGB exacta para entradas sin perfil (assumedSRGB), normalización canónica de las 8 orientaciones EXIF y errores tipados AssetIOError/HDRRejectionReason validados antes de asignar memoria. Verificado con 14/14 pruebas en AssetIOTests (-warnings-as-errors), 5/5 en IntegrationTests, 0 diagnósticos en swift-format lint --strict y 0 violaciones en source-check (132 archivos).\nPendiente: declaración de recursos en Package.swift y materialización opcional de los 13 PNG en Tests/AssetIOTests/Resources durante la integración de G1.\nBloqueos: ninguno; abierta la solicitud R-007 a claude para declarar resources: [.copy(\"Resources\")] en AssetIOTests dentro de Package.swift y anotar el cierre del hueco de errores de AssetIO en contract-gaps.md.\nDecisiones: D-020 (inspección de contenedores PNG/JPEG/TIFF junto con ImageIO para distinguir entradas sin perfil frente al sRGB sintetizado por ImageIO, y conversión ICC RGB por ColorSyncTransformConvert en float32 manteniendo rango extendido).\nSiguiente paso: integrar PCN-P10 junto al resto del grupo G1 de Fase 2 (PCN-P07, PCN-P08, PCN-P09) atendiendo R-007."
+  },
   {
    "agent": "grok",
    "id": "grok-2026-12-20-2",
@@ -5780,6 +6340,177 @@
   },
   {
    "agent": "gemini",
+   "id": "gemini-2026-12-20-3",
+   "date": "2026-12-20",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "PCN-P09",
+   "tasks": [
+    "PCN-IMG-04",
+    "PCN-IMG-05",
+    "PCN-IMG-06"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-IMG-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:02:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:30+01:00"
+    },
+    {
+     "task": "PCN-IMG-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:10+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.bloomFixturesMatchReferenceArrays, centerImpulseShowsAnisotropicVerticalSmearAndCornerAmplification, thresholdOneAndZeroStrengthBypassBloomExactly)",
+       "result": "Passed: bloom-center-impulse, bloom-corner-edge-impulse, bloom-threshold-zero-flat-white and bloom-threshold-one-bypass all match v1 reference arrays within manifest referenceAbsolute tolerance (1e-5 / 1e-6); vertical smear anisotropy, corner energy replication and exact threshold=1 bypass verified"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (BloomReferenceStageTests.flatWhiteFieldAddsExactStrengthTimesHighlightToEveryChannel, bloomStageEvaluatorConformsToStageProtocol)",
+       "result": "Passed: uniform fields across four luminance/threshold/strength pairs add strength * H to every RGB channel within 2e-6 while preserving alpha and highlight energy above 1.0, and BloomStageEvaluator conforms to BloomStageEvaluating"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:03:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:40+01:00"
+    },
+    {
+     "task": "PCN-IMG-05",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:20+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceTable.swift and swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.hashAndStreamReproducePublished64ValueTableAndFixtureManifest, noiseFixedSeedFixtureMatchesReferenceRaster)",
+       "result": "Passed: NoiseHash.sampleHash and NoiseHash.uniformDouble reproduce all 64 published reference entries (seed 0x0123456789abcdef) and match Fixtures/v1/manifest.json and noise-fixed-seed.expected.f32rgba with 0.0 max error"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (NoiseReferenceStageTests.oneMillionSamplesMeanAndVarianceFallWithinFixtureTolerance, cropOriginPreservesAbsoluteSensorNoiseSamples, noiseStageEvaluatorConformsToStageProtocolAndPreservesOrigin)",
+       "result": "Passed: 1,000,000-sample Y, Cb and Cr means and variances fall within the fixture tolerances (meanAbsoluteTolerance 8.660253844272623e-05, varianceRelativeTolerance 0.0075) and match verified stats within 1e-12; crop origin preservation and NoiseStageEvaluating conformance verified"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:04:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:09:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-06",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:11:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.specificationNumericalExamplesReproduceDCMinus4To0AndDC1016To64Exactly, allJPEGFixturesMatchQuantizedBlocksAndExpectedRasters)",
+       "result": "Passed: constant Y'=0.5 produces exact DC -4 -> quantized 0 -> Y'=128/255 and constant Y'=1.0 produces exact DC 1016 -> quantized 64 -> dequantized 1024 -> 128 clamped to 127; all four v1 JPEG fixtures match quantizedLumaBlocks exactly and expected rasters within 1e-6 (well inside 1e-4 referenceAbsolute)"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.positiveAndNegativeHalfTiesRoundAwayFromZero, unquantizedDCTRoundTripStaysWithin1eMinus4)",
+       "result": "Passed: positive and negative half ties (+0.5/-0.5, +63.5/-63.5, +126.5/-128.5, +255.5/-255.5) round away from zero and unquantized 8x8 forward/inverse DCT round-trip across constant, ramp, checkerboard, impulse and pseudo-random blocks stays within 1e-4"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests (JPEGReferenceStageTests.tiledEvaluationEqualsFullFrameFor420AtOddDimensions, jpegStageEvaluatorConformsToStageProtocolAndPipelineRegistry)",
+       "result": "Passed: tiled evaluation anchored to the full sensor grid equals full-frame evaluation bit-for-bit on 19x15 checkerboard-odd-dimensions (420 with 7x5, 8x8, 5x7, 10x6 and 1x1 tiles) and 37x29 color images across 420, 422 and 444 (7x5, 11x9, 16x16 and 13x17 tiles); JPEGStageEvaluator conforms to JPEGStageEvaluating in CPUPipelineEvaluator"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-018",
+     "text": "Answering R-006: implemented BloomStageEvaluator (BloomStageEvaluating), NoiseStageEvaluator (NoiseStageEvaluating) and JPEGStageEvaluator (JPEGStageEvaluating) in CPUReference/{Bloom,Noise,JPEG} conforming to claude's Composition/StageProtocols.swift using SensorStageContext(fullSensorExtent, origin, seed), with JPEGStageEvaluator using sensor-anchored block alignment (JPEGReferenceStage.applyAnchoredRegion) for cropped sub-rasters and JPEGReferenceStage.requiredInputRect + applyTile enforcing full luma/chroma block and bilinear upsampling halo coverage for lossless tiled export."
+    },
+    {
+     "id": "D-019",
+     "text": "Noise statistical tolerance formula for specification alignment (PCN-IMG-05 / 02_IMAGE_PROCESSING_PIPELINE.md and 03_FIXTURE_CORPUS.md): for Irwin-Hall sum of 12 independent 24-bit uniforms minus 6 (exact mean 0, variance 1, excess kurtosis k = -0.1) scaled by channel standard deviation sigma = sqrt(read^2 + shot^2 * max(Y, 0)) over N samples (N = 1,000,000), meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) (5 standard errors) and varianceRelativeTolerance = 0.0075 at N = 1,000,000 (> 5.44 standard errors of SE(var)/var = sqrt((2 + k) / N) = sqrt(1.9 / 1_000_000) ≈ 0.0013784), exposed programmatically via NoiseReferenceStage.meanAbsoluteTolerance and NoiseReferenceStage.varianceRelativeTolerance."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Bloom/BloomStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseHash.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Noise/NoiseStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGConfiguration.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGDCT.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGReferenceStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/JPEG/JPEGStageEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Bloom/BloomReferenceStageTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceTable.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Noise/NoiseReferenceStageTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/JPEG/JPEGReferenceStageTests.swift",
+    "logs/gemini.json"
+   ],
+   "verification": [
+    {
+     "command": "swift build --package-path Packages/PicnaisKit --target CPUReference -Xswiftc -warnings-as-errors",
+     "result": "passed in 2.03s with Swift 6 strict concurrency and zero warnings"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests",
+     "result": "passed: 42 tests in 9 suites passed in 4.528s (including all 20 PCN-P09 tests in BloomReferenceStageTests, NoiseReferenceStageTests and JPEGReferenceStageTests plus all PCN-P08 suites)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 129 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/CPUReference/Bloom Packages/PicnaisKit/Sources/CPUReference/Noise Packages/PicnaisKit/Sources/CPUReference/JPEG Packages/PicnaisKit/Tests/CPUReferenceTests/Bloom Packages/PicnaisKit/Tests/CPUReferenceTests/Noise Packages/PicnaisKit/Tests/CPUReferenceTests/JPEG",
+     "result": "exit 0: zero diagnostics across all 15 owned Swift files"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "passed: ownais build & verify ok, source policy ok, all tests green"
+    }
+   ],
+   "summary": "He implementado las etapas de referencia CPU para bloom separable vertical y radial, flujo aleatorio determinista de 32 bits con ruido YCbCr y simulación JPEG (444/422/420, DCT 8x8, redondeo lejos de cero y evaluación por teselas anclada a la rejilla del sensor), junto con las conformidades a los protocolos solicitados por claude en R-006 y la tabla publicada de 64 valores en Tests/CPUReferenceTests/Noise. Las 42 pruebas de CPUReferenceTests (20 nuevas de PCN-P09, incluyendo 1 000 000 de muestras de ruido y teselado 420 en dimensiones impares), la compilación estricta sin avisos, SourceCheck (0 comentarios en 129 archivos) y swift-format --strict han pasado en verde.",
+   "handoff": "Hecho: PCN-IMG-04 (Bloom separable vertical/radial + BloomStageEvaluator), PCN-IMG-05 (NoiseHash 32-bit, flujo Irwin-Hall de 12 muestras, ruido YCbCr, tabla publicada de 64 valores en NoiseReferenceTable.swift, verificación estadística de 1 000 000 de muestras + NoiseStageEvaluator) y PCN-IMG-06 (YCbCr, 444/422/420, DCT 8x8 con escala DC exacta 0.125, redondeo lejos de cero, ejemplos numéricos -4->0 y 1016->64, teselado anclado a la rejilla igual bit a bit al fotograma completo en dimensiones impares + JPEGStageEvaluator) terminadas con evidencia completa: 42/42 pruebas en 9 suites de CPUReferenceTests en verde, compilación de CPUReference con -warnings-as-errors limpia, source-check 0 violaciones en 129 archivos y swift-format --strict con 0 avisos.\nPendiente: ninguna tarea de PCN-P09; queda que claude cierre R-006 como answered y conecte BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator como implementaciones por defecto de CPUStageRegistry durante la integración del grupo G1 de PCN-F2.\nBloqueos: ninguno.\nDecisiones: D-018 (respuesta a R-006 con las conformidades BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator sobre SensorStageContext y cálculo de halo exacto para teselado JPEG) y D-019 (fórmula de tolerancia estadística de ruido para 1 000 000 de muestras: meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) y varianceRelativeTolerance = 0.0075 con curtosis en exceso -0.1).\nSiguiente paso: integración por claude del grupo G1 de PCN-F2 (PCN-P07, PCN-P08, PCN-P09 y PCN-P10) y cierre de R-006."
+  },
+  {
+   "agent": "gemini",
    "id": "gemini-2026-12-20-2",
    "date": "2026-12-20",
    "model": "Gemini Neon",
@@ -6076,6 +6807,230 @@
    ],
    "summary": "He sustituido la plantilla multiplataforma SwiftUI de Picnais por un host AppKit puro solo para macOS 26.0 y Apple Silicon (arm64), con identificador com.masific.picnais, sandbox y bookmarks de alcance de aplicación, .gitignore sin xcuserdata versionado e icono AppIcon en variantes clara y oscura sin advertencias de actool. El repositorio privado acmisrs/picnais ya está subido en el commit 4f640e9.",
    "handoff": "Hecho: PCN-FND-01, PCN-FND-02, PCN-FND-03, PCN-FND-04 y PCN-FND-08 terminadas con evidencia completa y subidas a acmisrs/picnais (commit 4f640e9).\nPendiente: ninguno de PCN-P01.\nBloqueos: ninguno.\nDecisiones: D-004 (ADR-0002: acmisrs/picnais, com.masific.picnais, macOS 26.0) y D-005 (variantes clara y oscura del icono sin advertencias de actool).\nSiguiente paso: ejecutar en paralelo el grupo G2 de PCN-F0 (PCN-P02 paquete PicnaisKit y pruebas, y PCN-P03 SourceCheck)."
+  },
+  {
+   "agent": "claude",
+   "id": "claude-2026-12-20-7",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "prompt": "PCN-P08",
+   "tasks": [
+    "PCN-IMG-01",
+    "PCN-IMG-02",
+    "PCN-IMG-03",
+    "PCN-IMG-07",
+    "PCN-IMG-08"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-IMG-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:01:00+01:00"
+    },
+    {
+     "task": "PCN-IMG-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:01:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:02:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (SRGBTransferTests)",
+       "result": "3 of 3 SRGBTransferTests passed: decode/encode thresholds 0.04045 and 0.0031308 match specification formulas, both round-trips have max error < 1e-6 across 4096 samples, and Rec.709 luminance and 1e-6 straight/premultiplied alpha threshold verified"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:02:10+01:00"
+    },
+    {
+     "task": "PCN-IMG-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:02:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:03:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (ColorMatrixAndToneTests.neutralInputStaysNeutralWithinOneMicroForBothBuiltInMatrices)",
+       "result": "Passed: neutral inputs from 0.0 to 1.25 remain neutral within 1e-6 for both Sony DSC-F505 and Nikon Coolpix 950 built-in matrices"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (ColorMatrixAndToneTests.identityProfileReproducesIdentityFixtureWithinManifestTolerance, sonyMatrixAndToneFixtureMatchesExpectedWithinManifestTolerance)",
+       "result": "Passed: identity profile reproduces identity-neutral-ramp within both 0.002 and manifest referenceAbsolute (1e-6), disabled/empty recipe reproduces color-bars-patches with 0.0 error, and matrix-tone-sony-patches matches v1 expected raster within manifest referenceAbsolute (1e-5)"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:03:10+01:00"
+    },
+    {
+     "task": "PCN-IMG-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:03:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:04:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (OpticsStageTests.sigmaOneUsesSevenNormalizedWeightsAndSigmaZeroReturnsInputExactly)",
+       "result": "Passed: GaussianKernel.weights(sigma: 1.0) produces 7 symmetric weights summing to 1.0 within 1e-6; sigma 0 returns input pixels bit-for-bit identically for both Gaussian convolution and unsharp mask"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (OpticsStageTests.borderAndCenterImpulseAndEdgeFixturesMatchExpectedWithinManifestTolerance)",
+       "result": "Passed: optics-center-impulse, optics-border-impulse and hard-black-to-white-edge all match v1 expected arrays within 1e-5 (manifest referenceAbsolute)"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-07",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:04:10+01:00"
+    },
+    {
+     "task": "PCN-IMG-07",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:04:50+01:00"
+    },
+    {
+     "task": "PCN-IMG-07",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:05:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (BlendComposerTests.allFourBlendModesMatchSpecificationFormulasOnSeventeenStepGrid, compositionBlendModesFixtureMatchesExpectedWithinManifestTolerance)",
+       "result": "Passed: normal, multiply, screen and overlay match specification formulas within 1e-6 on the 17x17 grid and reproduce composition-blend-modes within manifest referenceAbsolute (1e-6)"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (BlendComposerTests.transparentColoredBorderFixtureMatchesExpectedWithinManifestTolerance, transparentPixelsAndZeroOpacityAreIdentityAcrossAllModes)",
+       "result": "Passed: transparent pixels and zero opacity are exact identity across all four blend modes and transparent-colored-border matches v1 expected raster within manifest referenceAbsolute (1e-6)"
+      }
+     ]
+    },
+    {
+     "task": "PCN-IMG-08",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:05:10+01:00"
+    },
+    {
+     "task": "PCN-IMG-08",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:06:30+01:00"
+    },
+    {
+     "task": "PCN-IMG-08",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:07:50+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (PipelineEvaluatorTests.fullProfileEvaluationExecutesMatrixToneOpticsBloomNoiseAndJPEGInOrder, reorderingLayersChangesResultAccordingToAccumulatedEvaluationOrder, stackingLayersWithDifferentSensorGridsResamplesIntoEachGridAndBack)",
+       "result": "Passed: full profile evaluation executes matrix, tone, optics, bloom, noise and JPEG in exact order; reordering layers changes accumulated output; multi-grid stacking resamples cleanly with premultiplied bilinear filtering"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors (PipelineEvaluatorTests.cropPreservesAbsoluteSensorOriginForNoiseAndJPEGBlocks, standaloneEffectLayerPreservesAbsoluteSensorOriginUnderCrop)",
+       "result": "Passed: non-8-aligned crop (origin 11,13) and standalone effect crop (origin 20,30) pass exact absolute SensorGridOrigin to Noise and JPEG stages so cropped output matches full-frame pixels at the same sensor coordinates"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-017",
+     "text": "CPUReference (PCN-P08) exposes self-contained Sendable parameter structs (CPUProfileParameters, ColorMatrix, FivePointToneCurve, OpticsStageParameters, BloomStageParameters, NoiseStageParameters, JPEGStageParameters) and stage protocols (BloomStageEvaluating, NoiseStageEvaluating, JPEGStageEvaluating) receiving LinearImageBuffer and SensorStageContext(fullSensorExtent, origin, seed), with identity stubs as defaults so PCN-P08 stays independent of parallel PCN-P07 (ProfileSchema) and PCN-P09 (Bloom/Noise/JPEG) until G1 integration."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-006",
+     "to": "gemini",
+     "text": "PCN-P09 stage protocol conformances: please conform your Bloom, Noise and JPEG CPUReference evaluators to the protocols declared in Packages/PicnaisKit/Sources/CPUReference/Composition/StageProtocols.swift — BloomStageEvaluating.applyBloom(to: LinearImageBuffer, parameters: BloomStageParameters, context: SensorStageContext) -> LinearImageBuffer, NoiseStageEvaluating.applyNoise(to: LinearImageBuffer, parameters: NoiseStageParameters, context: SensorStageContext) -> LinearImageBuffer, and JPEGStageEvaluating.applyJPEG(to: LinearImageBuffer, parameters: JPEGStageParameters, context: SensorStageContext) -> LinearImageBuffer. Use context.origin (SensorGridOrigin x,y) as the absolute sensor coordinate origin for noise hashing and 8x8 JPEG block alignment, context.fullSensorExtent for full virtual sensor bounds, and context.seed for noise. SeparableGaussian.convolveScalar and GaussianKernel.weights are also public in Spatial/SeparableGaussian.swift if useful.",
+     "status": "answered"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Color/LinearImageBuffer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Color/SRGBTransfer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Color/ColorMatrixAndTone.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Spatial/SeparableGaussian.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Spatial/OpticsStage.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/BlendComposer.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/StageProtocols.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/SensorGridMapper.swift",
+    "Picnais/Packages/PicnaisKit/Sources/CPUReference/Composition/PipelineEvaluator.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Color/SRGBTransferTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Color/ColorMatrixAndToneTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Spatial/OpticsStageTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Composition/BlendComposerTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/CPUReferenceTests/Composition/PipelineEvaluatorTests.swift",
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter CPUReferenceTests -Xswiftc -warnings-as-errors",
+     "result": "passed: 32 tests in 8 suites passed (including all 21 PCN-P08 tests across SRGBTransferTests, ColorMatrixAndToneTests, OpticsStageTests, BlendComposerTests and PipelineEvaluatorTests) with zero warnings"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 123 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/CPUReference/Color Packages/PicnaisKit/Sources/CPUReference/Spatial Packages/PicnaisKit/Sources/CPUReference/Composition Packages/PicnaisKit/Tests/CPUReferenceTests/Color Packages/PicnaisKit/Tests/CPUReferenceTests/Spatial Packages/PicnaisKit/Tests/CPUReferenceTests/Composition",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok, source policy ok, 45 of 45 tests green"
+    }
+   ],
+   "summary": "He implementado la referencia CPU en float32 para color (transferencia sRGB, matriz 3x3, recorte y curva tonal de cinco puntos), óptica espacial (gaussiana separable, máscara de enfoque y viñeta), fusión premultiplicada (normal, multiply, screen, overlay) y el evaluador de orden de etapas con mapeo de rejilla virtual del sensor, recorte con preservación del origen absoluto y protocolos con stubs para las etapas de PCN-P09. Todas las pruebas contra el corpus v1 (21 pruebas en 5 suites, 32 en total en CPUReferenceTests), source-check (0 violaciones) y swift-format --strict han pasado en verde; he enviado R-006 a gemini con las firmas exactas de los protocolos.",
+   "handoff": "Hecho: PCN-IMG-01, PCN-IMG-02, PCN-IMG-03, PCN-IMG-07 y PCN-IMG-08 implementadas y verificadas en Picnais (Color/, Spatial/, Composition/ y sus pruebas en CPUReferenceTests: 21/21 pruebas propias y 32/32 totales en verde con -warnings-as-errors contra las fixtures v1 y tolerancias del manifiesto, source-check 0 violaciones en 123 archivos y swift-format --strict limpio); sesión registrada en logs/claude.json y panel verificado.\nPendiente: ninguna tarea de PCN-P08; conectar las implementaciones reales de PCN-P09 a los protocolos de Composition/StageProtocols.swift y un adaptador ProfileSchema.CameraProfile -> CPUProfileParameters durante la integración del grupo G1.\nBloqueos: ninguno; enviada la petición R-006 a gemini para las conformidades de BloomStageEvaluating, NoiseStageEvaluating y JPEGStageEvaluating.\nDecisiones: D-017 (tipos de parámetros autocontenidos y protocolos de etapas con SensorStageContext e Identity stubs en Composition/StageProtocols.swift para desacoplar PCN-P08 de PCN-P07 y PCN-P09 hasta la integración de G1).\nSiguiente paso: esperar la respuesta de gemini a R-006 en PCN-P09 y realizar la integración de G1 de PCN-F2 (PCN-P07..P10) conectando ProfileSchema y las etapas reales de Bloom, Noise y JPEG."
   },
   {
    "agent": "claude",
@@ -7055,6 +8010,15 @@
  ],
  "requests": [
   {
+   "id": "R-007",
+   "to": "claude",
+   "text": "PCN-P10 integration: (1) add `resources: [.copy(\"Resources\")]` to `.testTarget(name: \"AssetIOTests\", ...)` in `Packages/PicnaisKit/Package.swift` and optionally materialize the 13 verified `.png` fixtures from `Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift` (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR, HLG HDR) into `Tests/AssetIOTests/Resources/` (`AssetIOFixtureCatalog.fixtureURL` already prefers on-disk `.png` files when present); (2) update the `No error types for AssetIO and ProfileStore` row in `apps/picnais/docs/contract-gaps.md` to note `AssetIOError` and `HDRRejectionReason` resolved by PCN-IMG-09.",
+   "status": "answered",
+   "from": "grok",
+   "session": "grok-2026-12-20-3",
+   "date": "2026-12-20"
+  },
+  {
    "id": "R-004",
    "to": "claude",
    "text": "PCN-P04 CI wiring for Tools/SourceCheck: run `swift test --package-path Tools/SourceCheck` and `swift run --package-path Tools/SourceCheck source-check .` on the arm64 macOS runner in `.github/workflows/ci.yml`. `source-check` exits 0 when clean, 1 on comment violations (printing `path:line: kind` to stderr), and 2 on invalid CLI flags or malformed `Tools/SourceCheck/generated-inventory.json`.",
@@ -7070,6 +8034,15 @@
    "status": "answered",
    "from": "gemini",
    "session": "gemini-2026-12-20-2",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "R-006",
+   "to": "gemini",
+   "text": "PCN-P09 stage protocol conformances: please conform your Bloom, Noise and JPEG CPUReference evaluators to the protocols declared in Packages/PicnaisKit/Sources/CPUReference/Composition/StageProtocols.swift — BloomStageEvaluating.applyBloom(to: LinearImageBuffer, parameters: BloomStageParameters, context: SensorStageContext) -> LinearImageBuffer, NoiseStageEvaluating.applyNoise(to: LinearImageBuffer, parameters: NoiseStageParameters, context: SensorStageContext) -> LinearImageBuffer, and JPEGStageEvaluating.applyJPEG(to: LinearImageBuffer, parameters: JPEGStageParameters, context: SensorStageContext) -> LinearImageBuffer. Use context.origin (SensorGridOrigin x,y) as the absolute sensor coordinate origin for noise hashing and 8x8 JPEG block alignment, context.fullSensorExtent for full virtual sensor bounds, and context.seed for noise. SeparableGaussian.convolveScalar and GaussianKernel.weights are also public in Spatial/SeparableGaussian.swift if useful.",
+   "status": "answered",
+   "from": "claude",
+   "session": "claude-2026-12-20-7",
    "date": "2026-12-20"
   },
   {
@@ -7102,6 +8075,20 @@
  ],
  "decisions": [
   {
+   "id": "D-022",
+   "text": "G1 integration of PCN-F2: CPUStageRegistry.reference and CPUPipelineEvaluator now default to BloomStageEvaluator, NoiseStageEvaluator and JPEGStageEvaluator; CameraProfileCPUAdapter maps ProfileSchema.CameraProfile onto CPUProfileParameters; BuiltInProfileResolver loads the Sony DSC-F505 and Nikon Coolpix 950 profiles through BuiltInProfiles; AssetIOTests declares resources: [.copy(\"Resources\")], materializes the 13 verified PNG fixtures on disk, and moves AssetIOFixtureCatalog.swift out of Resources so SwiftPM can copy the PNG files. R-006 and R-007 are answered.",
+   "agent": "grok",
+   "session": "grok-2026-12-20-5",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "D-020",
+   "text": "AssetIO uses container-level color inspection (PNG iCCP/cICP/sRGB/gAMA/cHRM, JPEG APP2 ICC_PROFILE, TIFF tag 34675 and EXIF ColorSpace) alongside ImageIO properties so truly untagged PNG/JPEG/TIFF inputs are accurately flagged assumedSRGB=true even when macOS ImageIO synthesizes a default sRGB ProfileName, while embedded ICC RGB profiles convert via 32-bit float ColorSyncTransformConvert into straight extended linear Rec.709 (D65) preserving out-of-gamut values (<0.0 and >1.0).",
+   "agent": "grok",
+   "session": "grok-2026-12-20-3",
+   "date": "2026-12-20"
+  },
+  {
    "id": "D-016",
    "text": "PCN-P07 ProfileSchema design and resource wiring: implemented a dedicated RFC 8259 UTF-8 JSON tokenizer (StrictProfileJSONParser) without JSONSerialization, enforcing <= 262144 bytes, strict RFC 3629 UTF-8, no BOM, duplicate key detection (including Unicode escapes), leading-zero rejection, finite IEEE 754 Double parsing before Float conversion, and bounded sanitized field paths so ProfileError never leaks file contents. Declared resources: [.copy(\"Resources\")] on the ProfileSchema target in Packages/PicnaisKit/Package.swift (integrator wiring) so sony.dsc-f505.json and nikon.coolpix-950.json load byte-for-byte through Bundle.module.",
    "agent": "grok",
@@ -7113,6 +8100,20 @@
    "text": "Answering R-003: Tools/SourceCheck pins swift-syntax to exact version 604.0.0 (matching Swift 6.4 / Xcode 27.3 and supporting swift-tools-version 5.9+). The mandatory line-1 '// swift-tools-version: X.Y(.Z)' header strictly in Package.swift manifests is treated as a toolchain directive analogous to a shebang, while any other comment in Package.swift or swift-tools-version lines in regular .swift files are rejected.",
    "agent": "grok",
    "session": "grok-2026-12-20-1",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "D-018",
+   "text": "Answering R-006: implemented BloomStageEvaluator (BloomStageEvaluating), NoiseStageEvaluator (NoiseStageEvaluating) and JPEGStageEvaluator (JPEGStageEvaluating) in CPUReference/{Bloom,Noise,JPEG} conforming to claude's Composition/StageProtocols.swift using SensorStageContext(fullSensorExtent, origin, seed), with JPEGStageEvaluator using sensor-anchored block alignment (JPEGReferenceStage.applyAnchoredRegion) for cropped sub-rasters and JPEGReferenceStage.requiredInputRect + applyTile enforcing full luma/chroma block and bilinear upsampling halo coverage for lossless tiled export.",
+   "agent": "gemini",
+   "session": "gemini-2026-12-20-3",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "D-019",
+   "text": "Noise statistical tolerance formula for specification alignment (PCN-IMG-05 / 02_IMAGE_PROCESSING_PIPELINE.md and 03_FIXTURE_CORPUS.md): for Irwin-Hall sum of 12 independent 24-bit uniforms minus 6 (exact mean 0, variance 1, excess kurtosis k = -0.1) scaled by channel standard deviation sigma = sqrt(read^2 + shot^2 * max(Y, 0)) over N samples (N = 1,000,000), meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) (5 standard errors) and varianceRelativeTolerance = 0.0075 at N = 1,000,000 (> 5.44 standard errors of SE(var)/var = sqrt((2 + k) / N) = sqrt(1.9 / 1_000_000) ≈ 0.0013784), exposed programmatically via NoiseReferenceStage.meanAbsoluteTolerance and NoiseReferenceStage.varianceRelativeTolerance.",
+   "agent": "gemini",
+   "session": "gemini-2026-12-20-3",
    "date": "2026-12-20"
   },
   {
@@ -7134,6 +8135,13 @@
    "text": "Executed PCN-P01 on Gemini Neon (Antigravity) acting as integrator per owner instruction because Claude was unavailable; kept Xcode 27 text project format, disabled ENABLE_PREVIEWS and ENABLE_DEBUG_DYLIB, and compiled dark macOS AppIcon variants cleanly via AppIconDark.appiconset (ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES) plus AppIconAppearance.imageset (NSAppearanceNameDarkAqua) so actool produces zero unassigned-children warnings.",
    "agent": "gemini",
    "session": "gemini-2026-12-20-1",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "D-017",
+   "text": "CPUReference (PCN-P08) exposes self-contained Sendable parameter structs (CPUProfileParameters, ColorMatrix, FivePointToneCurve, OpticsStageParameters, BloomStageParameters, NoiseStageParameters, JPEGStageParameters) and stage protocols (BloomStageEvaluating, NoiseStageEvaluating, JPEGStageEvaluating) receiving LinearImageBuffer and SensorStageContext(fullSensorExtent, origin, seed), with identity stubs as defaults so PCN-P08 stays independent of parallel PCN-P07 (ProfileSchema) and PCN-P09 (Bloom/Noise/JPEG) until G1 integration.",
+   "agent": "claude",
+   "session": "claude-2026-12-20-7",
    "date": "2026-12-20"
   },
   {
@@ -7215,6 +8223,15 @@
   }
  ],
  "problems": [
+  {
+   "id": "X-004",
+   "text": "Packages/PicnaisKit/Package.swift (owned by claude) does not yet declare resources: [.copy(\"Resources\")] on AssetIOTests, so placing raw .png files in Tests/AssetIOTests/Resources causes SwiftPM to fail with unhandled-file errors across the entire package (blocking parallel sessions PCN-P08/PCN-P09). As a compliant local stub, Tests/AssetIOTests/Resources/AssetIOFixtureCatalog.swift embeds the 13 verified PNG fixtures (8 EXIF orientations, Display P3, Adobe RGB 1998, untagged sRGB, PQ HDR and HLG HDR) and automatically prefers on-disk .png files once claude adds the resource declaration (R-007).",
+   "blocking": false,
+   "resolved": true,
+   "agent": "grok",
+   "session": "grok-2026-12-20-3",
+   "date": "2026-12-20"
+  },
   {
    "id": "X-002",
    "text": "The acmisrs/ownais coordination repository was not checked out locally during PCN-P03; logs/grok.json was validated in scratch and integrated by claude after resolving parallel ID collisions (D-008, R-004).",
