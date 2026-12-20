@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "picnais",
+ "name": "Picnais",
+ "prefix": "PCN",
+ "description": "Emulación reversible de cámaras digitales antiguas y efectos ópticos sobre fotografías importadas. Los originales nunca se modifican; el documento guarda una receta de capas. Versión actual: escritorio macOS solo para Apple Silicon. Android y Web son fases futuras.",
+ "codeRepository": "Picnais code repository (today a local Git repository without remote at ~/Documents/Code/Mac/Ownais/Picnais; its remote is decided in PCN-FND-01)",
+ "architecture": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
+ "platforms": [
+  { "id": "macos", "name": "macOS (Apple Silicon)", "scope": "current" },
+  { "id": "android", "name": "Android", "scope": "future" },
+  { "id": "web", "name": "Web", "scope": "future" }
+ ],
+ "modules": [
+  { "id": "PLN", "name": "Planificación", "summary": "Documentación, plan versionado y panel de Picnais.", "platform": "shared" },
+  { "id": "FND", "name": "Cimientos", "summary": "Repositorio, proyecto Xcode, paquetes, normas de código, pruebas y CI.", "platform": "macos" },
+  { "id": "CTR", "name": "Contratos y dominio", "summary": "Tipos de dominio, contratos de render, formato de documento y corpus de fixtures.", "platform": "shared" },
+  { "id": "PRF", "name": "Perfiles de cámara", "summary": "Esquema JSON, sobre binario .picnais, validación, instalación y perfiles Sony DSC-F505 y Nikon Coolpix 950.", "platform": "shared" },
+  { "id": "IMG", "name": "Procesado de imagen", "summary": "Gestión de color, referencia CPU, curvas, matrices, óptica, bloom, ruido, JPEG y fusión de capas.", "platform": "shared" },
+  { "id": "GPU", "name": "Motor Metal", "summary": "Recursos GPU, kernels, grafo, vista previa, exportación por teselas y paridad con la referencia.", "platform": "macos" },
+  { "id": "MAC", "name": "Aplicación macOS", "summary": "AppKit, estado del documento, paneles flotantes, materiales, Finder, Quick Look y ciclo de vida.", "platform": "macos" },
+  { "id": "QLT", "name": "Calidad y lanzamiento", "summary": "Rendimiento, presión de memoria, accesibilidad, empaquetado, notarización y validación de la versión.", "platform": "macos" },
+  { "id": "CAL", "name": "Calibración", "summary": "Programa de medición con cámaras reales antes de afirmar fidelidad física.", "platform": "shared" },
+  { "id": "AND", "name": "Android", "summary": "Puerto futuro: Kotlin, NDK, Vulkan/GLES y ciclo de vida.", "platform": "android" },
+  { "id": "WEB", "name": "Web", "summary": "Puerto futuro: Rust/WASM, WebGPU, WebGL2 y archivos.", "platform": "web" }
+ ],
+ "docs": [
+  "apps/picnais/docs/product-vision.md",
+  "apps/picnais/docs/requirements.md",
+  "apps/picnais/docs/construction-plan.md",
+  "apps/picnais/docs/repository-layout.md",
+  "apps/picnais/docs/contract-gaps.md",
+  "apps/picnais/docs/adr/ADR-0001-appkit-application-host.md",
+  "apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md",
+  "apps/picnais/docs/adr/ADR-0003-swift-cpu-reference.md",
+  "apps/picnais/docs/adr/ADR-0004-profile-extension-and-envelope-magic.md",
+  "apps/picnais/docs/adr/ADR-0005-authored-coefficients-and-calibration.md",
+  "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
+  "apps/picnais/docs/specs/01_CAMERA_PROFILE_SCHEMA.md",
+  "apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md",
+  "apps/picnais/docs/specs/macos/01_APPKIT_WINDOW_SYSTEM.md",
+  "apps/picnais/docs/specs/macos/02_MATERIAL_DESIGN_SYSTEM.md",
+  "apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md",
+  "apps/picnais/docs/specs/macos/04_LIFECYCLE_AND_IDLE_MODE.md",
+  "apps/picnais/docs/specs/android/01_ARCHITECTURE_AND_NDK.md",
+  "apps/picnais/docs/specs/android/02_UI_AND_MATERIAL_PARITY.md",
+  "apps/picnais/docs/specs/android/03_MEMORY_AND_LIFECYCLE.md",
+  "apps/picnais/docs/specs/web/01_WASM_AND_WEBGPU_ENGINE.md",
+  "apps/picnais/docs/specs/web/02_FLOATING_UI_FRAMEWORK.md",
+  "apps/picnais/docs/specs/web/03_FILE_SYSTEM_AND_WORKERS.md"
+ ]
+}

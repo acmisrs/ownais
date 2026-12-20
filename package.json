@@ -1,0 +1,17 @@
+{
+  "name": "ownais",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ownais: documentación, planificación y panel privado de la suite (Picnais).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check:source": "node tools/check-source.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "verify": "node tools/build.mjs --check && node tools/check-source.mjs && node --test \"tests/*.test.mjs\"",
+    "publish:masific": "sh tools/publish.sh"
+  }
+}

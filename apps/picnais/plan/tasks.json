@@ -1,0 +1,792 @@
+{
+ "schemaVersion": 1,
+ "tasks": [
+  {
+   "id": "PCN-PLN-01", "module": "PLN", "group": "Documentación", "phase": "PCN-F0", "priority": "P0", "complexity": "M", "owner": "claude",
+   "title": "Estándar de documentación y modelo de planificación de Ownais",
+   "description": "Norma reutilizable para documentar cualquier aplicación de Ownais, esquema versionado del plan, reglas de progreso y de coordinación.",
+   "acceptance": [
+    "docs/documentation-standard.md defines purpose, format, ownership and required sections for every document type listed in the brief, with Picnais examples.",
+    "docs/planning-model.md and schema/planning-v1.schema.json define project, application, phase, task, prompt and agent log with statuses and transitions.",
+    "docs/coordination.md and docs/source-code-policy.md are complete and referenced by AGENTS.md."
+   ]
+  },
+  {
+   "id": "PCN-PLN-02", "module": "PLN", "group": "Documentación", "phase": "PCN-F0", "priority": "P0", "complexity": "S", "owner": "claude",
+   "title": "Especificaciones de Picnais importadas con el nombre corregido",
+   "description": "Las 13 especificaciones del Mac copiadas sin cambios de contenido técnico bajo apps/picnais/docs/specs, con Picnais como nombre en todas partes.",
+   "acceptance": [
+    "The 13 specification files exist under apps/picnais/docs/specs with their original file names.",
+    "A case-insensitive search for the misspelled former name returns no match in the repository."
+   ]
+  },
+  {
+   "id": "PCN-PLN-03", "module": "PLN", "group": "Plan", "phase": "PCN-F0", "priority": "P0", "complexity": "L", "owner": "claude",
+   "title": "Plan de construcción de Picnais validado",
+   "description": "Fases, tareas, prompts por grupos paralelos, propiedad de archivos y dependencias, validados por el builder.",
+   "dependsOn": ["PCN-PLN-01"],
+   "acceptance": [
+    "npm run verify passes in the Ownais repository with zero errors.",
+    "Every current-scope task has measurable acceptance criteria and is covered by exactly one prompt or an owner.",
+    "Every prompt has objective, required reading, prerequisites, owned and forbidden paths, deliverables, tests and handoff."
+   ]
+  },
+  {
+   "id": "PCN-PLN-04", "module": "PLN", "group": "Plan", "phase": "PCN-F0", "priority": "P0", "complexity": "M", "owner": "claude",
+   "title": "Panel de Ownais publicado en masific.com/admin",
+   "description": "Panel privado en /admin/ownais/ servido solo con la sesión de acmis y visible en la navegación del admin como Ownais.",
+   "dependsOn": ["PCN-PLN-03"],
+   "acceptance": [
+    "The Masific Worker serves /admin/ownais/ only to an authenticated acmis session and redirects /ownais paths to /admin#ownais/plan, with tests.",
+    "The Masific change is merged and deployed after the owner's approval and Workers Builds reports success for that commit.",
+    "The owner confirms the panel loads at masific.com/admin#ownais/plan."
+   ]
+  },
+  {
+   "id": "PCN-FND-01", "module": "FND", "group": "Decisiones", "phase": "PCN-F0", "priority": "P0", "complexity": "S", "owner": "acmis",
+   "title": "Decidir remoto del código, identificador del paquete y versión mínima de macOS",
+   "description": "El repositorio Git local de Picnais no tiene remoto, el bundle ID es un marcador y el destino de despliegue es 26.6.2. Hace falta tu decisión.",
+   "acceptance": [
+    "The private remote for the Picnais code repository is created and recorded in apps/picnais/app.json codeRepository.",
+    "The reverse-DNS bundle identifier and the Quick Look extension identifier are recorded in ADR-0002.",
+    "The minimum macOS version is recorded in ADR-0002 as accepted."
+   ]
+  },
+  {
+   "id": "PCN-FND-02", "module": "FND", "group": "Proyecto Xcode", "phase": "PCN-F0", "priority": "P0", "complexity": "M",
+   "title": "Sustituir la plantilla SwiftUI multiplataforma por un host AppKit solo para macOS",
+   "description": "La aplicación debe arrancar con NSApplication y un NSApplicationDelegate; el proyecto deja de ser multiplataforma.",
+   "dependsOn": ["PCN-FND-01"],
+   "acceptance": [
+    "The app target has an AppKit entry point with NSApplicationDelegate and no SwiftUI, Playgrounds or #Preview code remains.",
+    "SUPPORTED_PLATFORMS is macosx only and TARGETED_DEVICE_FAMILY and iOS or visionOS settings are removed.",
+    "xcodebuild -scheme Picnais -configuration Debug build succeeds and the app opens an empty document window."
+   ]
+  },
+  {
+   "id": "PCN-FND-03", "module": "FND", "group": "Proyecto Xcode", "phase": "PCN-F0", "priority": "P0", "complexity": "S",
+   "title": "Compilación solo Apple Silicon y versión mínima acordada",
+   "description": "Release compila hoy arm64 y x86_64; el alcance es solo Apple Silicon.",
+   "dependsOn": ["PCN-FND-01"],
+   "acceptance": [
+    "ARCHS is arm64 for Debug and Release and lipo -archs on the Release product prints only arm64.",
+    "MACOSX_DEPLOYMENT_TARGET equals the value accepted in ADR-0002 for every target."
+   ]
+  },
+  {
+   "id": "PCN-FND-04", "module": "FND", "group": "Proyecto Xcode", "phase": "PCN-F0", "priority": "P0", "complexity": "S",
+   "title": "Identificador real, firma y entitlements del sandbox",
+   "description": "Reemplazar devplaceholder por el identificador decidido y declarar el sandbox con acceso de solo lectura a archivos elegidos por el usuario.",
+   "dependsOn": ["PCN-FND-01"],
+   "acceptance": [
+    "The built Info.plist CFBundleIdentifier equals the identifier recorded in ADR-0002.",
+    "The entitlements enable App Sandbox, user-selected read-only files and app-scoped security bookmarks, and codesign -d --entitlements shows them."
+   ]
+  },
+  {
+   "id": "PCN-FND-05", "module": "FND", "group": "Módulos", "phase": "PCN-F0", "priority": "P0", "complexity": "L",
+   "title": "Paquete PicnaisKit con un target por módulo y sus reglas de dependencia",
+   "description": "Domain, RenderContracts, ProfileSchema, ProfileStore, AssetIO, DocumentState, CPUReference, FixtureKit, MetalKernels, MetalRenderer, Lifecycle y AppKitUI, según el grafo de la arquitectura.",
+   "dependsOn": ["PCN-FND-02"],
+   "acceptance": [
+    "Packages/PicnaisKit/Package.swift declares every module of repository-layout.md with exactly the dependencies of the architecture graph.",
+    "Swift 6 language mode with complete strict concurrency checking compiles every target without warnings.",
+    "A dependency test fails when Domain or RenderContracts imports AppKit, Metal, CoreImage or a persistence framework."
+   ]
+  },
+  {
+   "id": "PCN-FND-06", "module": "FND", "group": "Pruebas", "phase": "PCN-F0", "priority": "P0", "complexity": "M",
+   "title": "Infraestructura de pruebas",
+   "description": "Un target de pruebas por módulo, el esquema de Xcode con todas las pruebas y FixtureKit para cargar el corpus.",
+   "dependsOn": ["PCN-FND-05"],
+   "acceptance": [
+    "Every module has a test target with at least one passing test and swift test passes from Packages/PicnaisKit.",
+    "xcodebuild test -scheme Picnais -destination platform=macOS,arch=arm64 runs the app and package tests.",
+    "FixtureKit loads a fixture by id and version from Fixtures/ and fails with a typed error for a missing one."
+   ]
+  },
+  {
+   "id": "PCN-FND-07", "module": "FND", "group": "Normas de código", "phase": "PCN-F0", "priority": "P0", "complexity": "M",
+   "title": "Comprobación de cero comentarios con SwiftSyntax y lexer Metal",
+   "description": "Herramienta que analiza la trivia de Swift y tokens de Metal y rechaza cualquier comentario fuera de los directorios generados declarados.",
+   "acceptance": [
+    "Tools/SourceCheck rejects line, block and documentation comment trivia in Swift using SwiftSyntax.",
+    "The Metal lexer distinguishes comments from string literals and preprocessor tokens, with tests for each case.",
+    "Generated files are exempt only through the explicit inventory file and the tool exits non-zero listing path and line of each violation."
+   ]
+  },
+  {
+   "id": "PCN-FND-08", "module": "FND", "group": "Proyecto Xcode", "phase": "PCN-F0", "priority": "P1", "complexity": "S",
+   "title": "Higiene del repositorio e icono de la aplicación",
+   "description": "Sin .gitignore y con xcuserdata versionado; falta el conjunto AppIcon.",
+   "acceptance": [
+    "A .gitignore excludes xcuserdata, DerivedData and build products, and git ls-files shows no xcuserdata path.",
+    "Assets.xcassets contains an AppIcon set with every macOS size and light and dark variants referenced by the target."
+   ]
+  },
+  {
+   "id": "PCN-FND-09", "module": "FND", "group": "Integración continua", "phase": "PCN-F0", "priority": "P0", "complexity": "M",
+   "title": "CI en un runner macOS Apple Silicon",
+   "description": "Compilación, pruebas y comprobación de comentarios en cada pull request del repositorio de código.",
+   "dependsOn": ["PCN-FND-06", "PCN-FND-07", "PCN-FND-08"],
+   "acceptance": [
+    "A workflow on an arm64 macOS runner runs build, swift test, xcodebuild test and the source check on every pull request.",
+    "A pull request that adds a Swift comment fails the workflow."
+   ]
+  },
+  {
+   "id": "PCN-FND-10", "module": "FND", "group": "Normas de código", "phase": "PCN-F0", "priority": "P1", "complexity": "S",
+   "title": "Formato y lint sin supresiones por comentario",
+   "description": "Configuración de swift-format aplicada en CI; las excepciones se declaran en la configuración, nunca en el código.",
+   "dependsOn": ["PCN-FND-09"],
+   "acceptance": [
+    "swift-format lint --strict passes on all authored Swift sources and runs in CI.",
+    "The configuration file documents every disabled rule in apps/picnais/docs/repository-layout.md, not in source."
+   ]
+  },
+  {
+   "id": "PCN-CTR-01", "module": "CTR", "group": "Dominio", "phase": "PCN-F1", "priority": "P0", "complexity": "M",
+   "title": "Tipos de dominio con construcción validada",
+   "description": "PixelExtent, BlendMode, ProfileReference, CameraLayer, EffectLayer, OpticalEffect y RecipeLayer con inicializadores públicos y factorías que lanzan errores tipados.",
+   "dependsOn": ["PCN-FND-06"],
+   "acceptance": [
+    "Every value type of the master architecture is public, Sendable and constructed only through validating public initializers or throwing factories.",
+    "Tests reject nonpositive extents, nonfinite or out-of-range opacity and duplicate layer IDs.",
+    "Domain imports only the Swift standard library and Foundation value types."
+   ]
+  },
+  {
+   "id": "PCN-CTR-02", "module": "CTR", "group": "Contratos de render", "phase": "PCN-F1", "priority": "P0", "complexity": "M",
+   "title": "Contratos de render, presentación, sumidero de exportación y gobernador de memoria",
+   "description": "ImageRendering, RenderTicket con metadatos, adaptador de presentación, sumidero de exportación por franjas y protocolo del gobernador de memoria, ahora solo descritos en prosa.",
+   "dependsOn": ["PCN-CTR-01"],
+   "acceptance": [
+    "RenderContracts declares ImageRendering, the presentation adapter, the export sink with ordered strips and the memory governor as protocols with typed errors.",
+    "RenderTicket carries generation, extent and pixel format and release is idempotent in the fake renderer tests.",
+    "The contract is tagged v1 and every gap closed is marked resolved in apps/picnais/docs/contract-gaps.md."
+   ]
+  },
+  {
+   "id": "PCN-CTR-03", "module": "CTR", "group": "Documento", "phase": "PCN-F1", "priority": "P0", "complexity": "L",
+   "title": "Formato de documento v1: esquema, códec y migraciones",
+   "description": "JSON con claves ordenadas, semillas UInt64 como texto decimal, recorte normalizado, guardado atómico y apertura de solo lectura para versiones desconocidas.",
+   "dependsOn": ["PCN-CTR-01"],
+   "acceptance": [
+    "A JSON Schema and an example for document v1 are added to the specifications and the codec round-trips the example byte for byte.",
+    "Seeds serialize as decimal strings and decode losslessly up to UInt64.max.",
+    "Saving writes a sibling temporary file and atomically replaces the target; a test interrupts before replacement and the previous file is intact.",
+    "Bounds are validated before any image allocation and an unknown version opens read-only or fails with a typed error."
+   ]
+  },
+  {
+   "id": "PCN-CTR-04", "module": "CTR", "group": "Documento", "phase": "PCN-F1", "priority": "P0", "complexity": "M",
+   "title": "Representación JSON de capas",
+   "description": "Codificación explícita con type camera o effect, sin síntesis de enums de Swift, rechazando claves desconocidas.",
+   "dependsOn": ["PCN-CTR-01"],
+   "acceptance": [
+    "Explicit Codable implementations produce the tagged layer objects of the master architecture for camera, unsharp, vignette, bloom and noise.",
+    "Unknown keys, unknown effect kinds and out-of-bounds parameters are rejected with a field path."
+   ]
+  },
+  {
+   "id": "PCN-CTR-05", "module": "CTR", "group": "Fixtures", "phase": "PCN-F1", "priority": "P0", "complexity": "M",
+   "title": "Formato y ubicación del corpus de fixtures",
+   "description": "Hoy no existe formato ni ubicación. Debe servir a macOS, Android y Web.",
+   "dependsOn": ["PCN-FND-06"],
+   "acceptance": [
+    "Fixtures/README.md is replaced by a specification document in the Ownais repository describing id, version, input raster encoding, expected output encoding and tolerance per fixture.",
+    "Raster data uses a platform-neutral little-endian float32 format with a JSON manifest and SHA-256 per file.",
+    "FixtureKit reads the format and verifies every digest."
+   ]
+  },
+  {
+   "id": "PCN-CTR-06", "module": "CTR", "group": "Fixtures", "phase": "PCN-F1", "priority": "P0", "complexity": "M",
+   "title": "Vectores de referencia v1",
+   "description": "Identidad, impulso, barras de color, bordes transparentes, rampa neutra, parches primarios y secundarios, borde duro y tablero impar.",
+   "dependsOn": ["PCN-CTR-05"],
+   "acceptance": [
+    "Fixture set v1 contains every acceptance vector listed in the processing specification, generated by a reproducible script.",
+    "Regenerating the set produces identical digests."
+   ]
+  },
+  {
+   "id": "PCN-PRF-01", "module": "PRF", "group": "Esquema", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Lector JSON estricto de perfiles",
+   "description": "Rechaza claves duplicadas, UTF-8 inválido, números no finitos, campos desconocidos y archivos de más de 256 KiB.",
+   "dependsOn": ["PCN-CTR-01"],
+   "acceptance": [
+    "Tests cover missing fields, extra properties, duplicate keys, invalid UTF-8, numeric overflow and a 256 KiB plus one byte file, each with its error category.",
+    "Numbers parse as finite doubles before conversion to float32."
+   ]
+  },
+  {
+   "id": "PCN-PRF-02", "module": "PRF", "group": "Esquema", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Validación semántica y errores tipados",
+   "description": "Curvas monótonas con extremos 0 y 1, límite del sensor con multiplicación de 64 bits comprobada y filas de matriz con suma absoluta máxima de 8.",
+   "dependsOn": ["PCN-PRF-01"],
+   "acceptance": [
+    "Every error category of the profile specification is returned with a stable category and field path and never includes file contents.",
+    "Tests cover negative sigma, repeated curve input, decreasing output, wrong table length and zero quantization entries."
+   ]
+  },
+  {
+   "id": "PCN-PRF-03", "module": "PRF", "group": "Sobre binario", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Sobre binario .picnais (magia PNIS)",
+   "description": "Cabecera de 44 bytes con versión, flags, longitud y SHA-256; verificación antes de analizar el JSON.",
+   "dependsOn": ["PCN-PRF-01"],
+   "acceptance": [
+    "The parser rejects unsupported versions, nonzero flags, truncated headers, length mismatch, trailing bytes and digest mismatch.",
+    "The payload length is checked against 262144 before allocation with overflow-safe arithmetic.",
+    "An unchanged envelope yields the same profile identity as its JSON payload."
+   ]
+  },
+  {
+   "id": "PCN-PRF-04", "module": "PRF", "group": "Perfiles incluidos", "phase": "PCN-F2", "priority": "P0", "complexity": "S",
+   "title": "Perfiles Sony DSC-F505 y Nikon Coolpix 950 incluidos",
+   "description": "Los dos perfiles de la especificación como recursos del paquete, validados por el mismo camino que los descargados.",
+   "dependsOn": ["PCN-PRF-02", "PCN-PRF-03"],
+   "acceptance": [
+    "Both JSON profiles are bundled byte for byte as in the specification and their SHA-256 digests are recorded in a golden test.",
+    "Both profiles load through the public validation path and their provenance states authored approximation v1."
+   ]
+  },
+  {
+   "id": "PCN-PRF-05", "module": "PRF", "group": "Instalación", "phase": "PCN-F2", "priority": "P0", "complexity": "L",
+   "title": "Almacén de perfiles direccionado por contenido",
+   "description": "Instalación en temporal, validación completa y renombrado; índice inmutable publicado tras el commit.",
+   "dependsOn": ["PCN-PRF-04"],
+   "acceptance": [
+    "The on-disk layout and index format are specified in contract-gaps.md resolution and implemented by ProfileStore.",
+    "A failed install leaves the registry unchanged and concurrent installs of the same payload yield one entry.",
+    "Installing an existing identifier and revision with a different digest fails with identityConflict."
+   ]
+  },
+  {
+   "id": "PCN-PRF-06", "module": "PRF", "group": "Instalación", "phase": "PCN-F2", "priority": "P1", "complexity": "S",
+   "title": "Tipo UTType de .picnais y cuarentena de perfiles corruptos",
+   "description": "Declarar el identificador de tipo y apartar perfiles corruptos sin bloquear el documento.",
+   "dependsOn": ["PCN-PRF-05"],
+   "acceptance": [
+    "The exported UTType identifier for .picnais is recorded in ADR-0004 and declared for the app target.",
+    "A corrupt installed profile is quarantined and the document stays editable with the layer marked unresolved."
+   ]
+  },
+  {
+   "id": "PCN-IMG-01", "module": "IMG", "group": "Color", "phase": "PCN-F2", "priority": "P0", "complexity": "S",
+   "title": "Transferencia sRGB y espacio de trabajo lineal Rec.709",
+   "description": "Funciones de ida y vuelta exactas según la especificación.",
+   "dependsOn": ["PCN-CTR-06"],
+   "acceptance": [
+    "The sRGB encode and decode functions match the specification thresholds 0.04045 and 0.0031308 with round-trip error below 1e-6 on 4096 samples."
+   ]
+  },
+  {
+   "id": "PCN-IMG-02", "module": "IMG", "group": "Color", "phase": "PCN-F2", "priority": "P0", "complexity": "S",
+   "title": "Matriz de color y curva tonal",
+   "description": "Matriz sobre RGB lineal, recorte a [0,1] y curva por tramos de cinco puntos por canal.",
+   "dependsOn": ["PCN-IMG-01"],
+   "acceptance": [
+    "Neutral input stays neutral within 1e-6 for both built-in matrices.",
+    "The identity profile reproduces the identity fixture within 0.002 in linear RGB."
+   ]
+  },
+  {
+   "id": "PCN-IMG-03", "module": "IMG", "group": "Óptica", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Gaussiana separable, enfoque y viñeta",
+   "description": "Pesos normalizados en ±ceil(3σ), bordes replicados y viñeta estilizada.",
+   "dependsOn": ["PCN-IMG-02"],
+   "acceptance": [
+    "Sigma 1 uses seven normalized weights and sigma 0 returns the input exactly.",
+    "Border impulse fixtures match expected arrays within 1e-5."
+   ]
+  },
+  {
+   "id": "PCN-IMG-04", "module": "IMG", "group": "Bloom", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Bloom vertical y radial",
+   "description": "Extracción sobre la imagen previa, dos campos desenfocados y mezcla declarada.",
+   "dependsOn": ["PCN-CTR-06"],
+   "acceptance": [
+    "Center, corner and edge impulses and thresholds 0 and 1 match the reference arrays.",
+    "A flat white field adds exactly strength times H to each channel."
+   ]
+  },
+  {
+   "id": "PCN-IMG-05", "module": "IMG", "group": "Ruido", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Flujo aleatorio determinista y ruido en YCbCr",
+   "description": "Hash de 32 bits, doce uniformes y amplitud lectura más disparo.",
+   "dependsOn": ["PCN-CTR-06"],
+   "acceptance": [
+    "The hash and stream reproduce a published table of 64 values for fixed seed, coordinates, channel and sample index.",
+    "Mean and variance over one million samples fall within the tolerance recorded with the fixture."
+   ]
+  },
+  {
+   "id": "PCN-IMG-06", "module": "IMG", "group": "JPEG", "phase": "PCN-F2", "priority": "P0", "complexity": "L",
+   "title": "Simulación JPEG: submuestreo, DCT y cuantización",
+   "description": "YCbCr, 444/422/420, DCT 8×8 anclada a la rejilla del sensor y redondeo lejos de cero.",
+   "dependsOn": ["PCN-CTR-06"],
+   "acceptance": [
+    "The numerical examples of the specification reproduce DC -4 to 0 and DC 1016 to 64 exactly.",
+    "Positive and negative half ties round away from zero and DCT round trip without quantization stays within 1e-4.",
+    "Tiled evaluation equals full-frame evaluation for 420 at odd dimensions."
+   ]
+  },
+  {
+   "id": "PCN-IMG-07", "module": "IMG", "group": "Composición", "phase": "PCN-F2", "priority": "P0", "complexity": "S",
+   "title": "Modos de fusión y composición premultiplicada",
+   "description": "Normal, multiplicar, trama y superponer con opacidad de capa.",
+   "dependsOn": ["PCN-IMG-01"],
+   "acceptance": [
+    "Each blend mode matches the specification formulas on a 17-step grid within 1e-6.",
+    "Transparent pixels and zero opacity are identity."
+   ]
+  },
+  {
+   "id": "PCN-IMG-08", "module": "IMG", "group": "Composición", "phase": "PCN-F2", "priority": "P0", "complexity": "M",
+   "title": "Rejilla virtual del sensor, recorte y orden de evaluación",
+   "description": "Mapeo de centros de píxel, reconstrucción bilineal y pila de capas con distintas rejillas.",
+   "dependsOn": ["PCN-IMG-03", "PCN-IMG-07"],
+   "acceptance": [
+    "A full profile evaluation executes matrix, tone, optics, bloom, noise and JPEG in order and reordering layers changes the result as specified.",
+    "A crop preserves the absolute sensor origin for noise and JPEG blocks."
+   ]
+  },
+  {
+   "id": "PCN-IMG-09", "module": "IMG", "group": "Importación", "phase": "PCN-F2", "priority": "P0", "complexity": "L",
+   "title": "AssetIO: orientación, ICC, resumen SHA-256 y originales inmutables",
+   "description": "Lectura con acceso de seguridad, ocho orientaciones EXIF, conversión ICC a lineal y suposición sRGB visible.",
+   "dependsOn": ["PCN-CTR-01"],
+   "acceptance": [
+    "All eight EXIF orientations decode to a top-left canonical raster in fixture tests.",
+    "Embedded ICC profiles convert to extended linear Rec.709 and untagged input is marked as assumed sRGB in metadata.",
+    "Tests prove the original file bytes are unchanged after import and unsupported HDR input is rejected with a typed error."
+   ]
+  },
+  {
+   "id": "PCN-MAC-01", "module": "MAC", "group": "Estado", "phase": "PCN-F2", "priority": "P0", "complexity": "L",
+   "title": "DocumentState: comandos, deshacer y generaciones",
+   "description": "Actor serie que admite comandos validados, produce inversos, agrupa arrastres y publica instantáneas inmutables.",
+   "dependsOn": ["PCN-CTR-03", "PCN-CTR-04"],
+   "acceptance": [
+    "Every DocumentCommand has a unit test for admission, rejection and undo.",
+    "Every accepted edit increments the generation once and undo restores content with a new generation.",
+    "Slider drags coalesce into one undo transaction and snapshots stream with newest-one buffering."
+   ]
+  },
+  {
+   "id": "PCN-GPU-01", "module": "GPU", "group": "Dispositivo", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Dispositivo, cola y caché de pipelines",
+   "description": "Ejecutor dedicado, biblioteca de funciones y caché por función, constantes y formato.",
+   "dependsOn": ["PCN-CTR-02"],
+   "acceptance": [
+    "Pipelines are compiled before first interaction and cached by function name, specialization and pixel format, verified by a counter test.",
+    "Compile failures are reported with function name and specialization."
+   ]
+  },
+  {
+   "id": "PCN-GPU-02", "module": "GPU", "group": "Recursos", "phase": "PCN-F3", "priority": "P0", "complexity": "L",
+   "title": "Reserva de memoria, pool de texturas y gobernador",
+   "description": "Estimación con 25 % de margen, reserva antes de asignar y liberación tras la finalización GPU.",
+   "dependsOn": ["PCN-GPU-01"],
+   "acceptance": [
+    "Admission reserves estimated bytes before allocation and releases them only after GPU completion and sink acknowledgement.",
+    "Preview pool defaults to 256 MiB and export working set to 512 MiB, configurable downward by the governor.",
+    "A simulated allocation failure trims caches and retries once with smaller tiles."
+   ]
+  },
+  {
+   "id": "PCN-GPU-03", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Kernels de matriz y curva tonal",
+   "description": "Kernel puntual con la tabla de enlaces fija.",
+   "dependsOn": ["PCN-GPU-01", "PCN-IMG-02"],
+   "acceptance": [
+    "GPU output matches the CPU reference within 0.002 for identity, ramp and color patch fixtures.",
+    "Swift and Metal parameter struct offsets are compared in a host test."
+   ]
+  },
+  {
+   "id": "PCN-GPU-04", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Kernels gaussiano, enfoque y viñeta",
+   "description": "Pasadas separables con constantes de función para el eje.",
+   "dependsOn": ["PCN-GPU-01", "PCN-IMG-03"],
+   "acceptance": [
+    "Horizontal and vertical passes match the CPU reference within 0.002 including border impulses.",
+    "Every dispatch has a bounds guard tested at odd extents."
+   ]
+  },
+  {
+   "id": "PCN-GPU-05", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Kernels de bloom",
+   "description": "Extracción escalar, desenfoques y combineBloom de la especificación.",
+   "dependsOn": ["PCN-GPU-01", "PCN-IMG-04"],
+   "acceptance": [
+    "Vertical and horizontal impulse profiles match the separable CPU reference within 0.002.",
+    "Input and output textures never alias, enforced by a validation test."
+   ]
+  },
+  {
+   "id": "PCN-GPU-06", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Kernel de ruido",
+   "description": "Hash idéntico en Metal con uniformes de 24 bits y coordenadas absolutas.",
+   "dependsOn": ["PCN-IMG-05"],
+   "acceptance": [
+    "The Metal hash reproduces the CPU table of 64 values exactly.",
+    "Noise statistics over one million samples match the CPU reference within the fixture tolerance."
+   ]
+  },
+  {
+   "id": "PCN-GPU-07", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "L",
+   "title": "Kernels de simulación JPEG",
+   "description": "Transformada por bloques y cuantización en pasada separada.",
+   "dependsOn": ["PCN-IMG-06"],
+   "acceptance": [
+    "Quantized coefficient arrays equal the CPU reference for every JPEG fixture.",
+    "Reconstructed samples match within 0.002 and half ties round away from zero on GPU."
+   ]
+  },
+  {
+   "id": "PCN-GPU-08", "module": "GPU", "group": "Kernels", "phase": "PCN-F3", "priority": "P0", "complexity": "S",
+   "title": "Kernels de fusión y composición",
+   "description": "Cuatro modos con opacidad y alfa premultiplicado.",
+   "dependsOn": ["PCN-IMG-07"],
+   "acceptance": [
+    "Each blend mode matches the CPU reference within 0.002 on the blend fixture grid."
+   ]
+  },
+  {
+   "id": "PCN-GPU-09", "module": "GPU", "group": "Grafo", "phase": "PCN-F3", "priority": "P0", "complexity": "L",
+   "title": "Compilación del grafo y planificación",
+   "description": "Nodos con formatos, halo y vida útil; orden topológico y reutilización tras completarse.",
+   "dependsOn": ["PCN-GPU-02", "PCN-GPU-03", "PCN-GPU-04", "PCN-GPU-05", "PCN-GPU-06", "PCN-GPU-07", "PCN-GPU-08", "PCN-IMG-08"],
+   "acceptance": [
+    "A recipe with both profiles and four effects compiles to a graph whose node order and halo sums equal a golden description.",
+    "Textures are reused only after GPU completion, verified with Metal API validation enabled."
+   ]
+  },
+  {
+   "id": "PCN-GPU-10", "module": "GPU", "group": "Vista previa", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Ruta de vista previa con mips y generaciones",
+   "description": "Pirámide lineal perezosa, máximo dos envíos en vuelo y descarte de generaciones obsoletas.",
+   "dependsOn": ["PCN-GPU-09"],
+   "acceptance": [
+    "Mip selection follows floor(log2(sourceWidth / displayedPixelWidth)) with the height constraint, covered by tests.",
+    "At most two preview submissions are in flight and stale tickets are released."
+   ]
+  },
+  {
+   "id": "PCN-GPU-11", "module": "GPU", "group": "Exportación", "phase": "PCN-F3", "priority": "P0", "complexity": "XL",
+   "title": "Exportación por teselas con sumidero en streaming y reemplazo atómico",
+   "description": "Teselas de 512 px con halos alineados a bloques JPEG, franjas ordenadas y estados de trabajo.",
+   "dependsOn": ["PCN-GPU-09"],
+   "acceptance": [
+    "Tiled export equals full-frame evaluation within 0.002 with no seams at tile borders.",
+    "Export jobs follow the job state contract including pause at strip boundaries, idempotent cancellation and retry as a new job.",
+    "The destination is replaced only after encoder finalization and cancellation deletes the temporary output."
+   ]
+  },
+  {
+   "id": "PCN-GPU-12", "module": "GPU", "group": "Paridad", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Suite de paridad GPU contra CPU",
+   "description": "Todos los fixtures por la ruta completa del renderizador.",
+   "dependsOn": ["PCN-GPU-10", "PCN-GPU-11"],
+   "acceptance": [
+    "Every nonrandom fixture passes within 0.002 and every noise fixture passes its statistical tolerance through MetalRenderer.",
+    "The suite runs in CI on the arm64 runner."
+   ]
+  },
+  {
+   "id": "PCN-MAC-02", "module": "MAC", "group": "Ventanas", "phase": "PCN-F3", "priority": "P0", "complexity": "M",
+   "title": "Ventana de documento y lienzo Metal",
+   "description": "NSWindowController, lienzo NSView con CAMetalLayer y la ventana de documento como ancla del teclado y la accesibilidad.",
+   "dependsOn": ["PCN-CTR-02", "PCN-FND-05"],
+   "acceptance": [
+    "The document window hosts a CAMetalLayer canvas driven by the fake renderer and contains no SwiftUI.",
+    "All AppKit mutation is MainActor-isolated and compiles under strict concurrency."
+   ]
+  },
+  {
+   "id": "PCN-MAC-03", "module": "MAC", "group": "Paneles", "phase": "PCN-F3", "priority": "P0", "complexity": "L",
+   "title": "Paneles flotantes: geometría, imán, plegado y anclaje",
+   "description": "Imán a 12 puntos, liberación a 20, asa visible de 32 y transiciones plegado/anclado.",
+   "dependsOn": ["PCN-MAC-02"],
+   "acceptance": [
+    "Geometry tests cover snapping at 12 points, release at 20, ties by distance then panel ID and the 32-point visible handle.",
+    "Collapse restores the saved expanded frame and Escape cancels a drag restoring the original frame.",
+    "The persisted layout schema is specified and closes its gap in contract-gaps.md."
+   ]
+  },
+  {
+   "id": "PCN-MAC-04", "module": "MAC", "group": "Materiales", "phase": "PCN-F3", "priority": "P1", "complexity": "M",
+   "title": "Sistema de materiales: Liquid Glass, glassmorfismo y neumorfismo",
+   "description": "Descriptores inmutables, NSGlassEffectView y alternativas de accesibilidad.",
+   "dependsOn": ["PCN-MAC-02"],
+   "acceptance": [
+    "A token table for colors, radii and elevations per component is added to the material specification and implemented.",
+    "Snapshot tests cover light and dark, 1x and 2x, inactive windows, increased contrast and reduced transparency."
+   ]
+  },
+  {
+   "id": "PCN-MAC-05", "module": "MAC", "group": "Paneles", "phase": "PCN-F3", "priority": "P0", "complexity": "L",
+   "title": "Paneles de pila de capas, inspector de perfil, escopios y cola de exportación",
+   "description": "Controles que emiten DocumentCommand mediante un adaptador del MainActor y funcionan con el renderizador falso.",
+   "dependsOn": ["PCN-MAC-03", "PCN-MAC-01"],
+   "acceptance": [
+    "Each panel emits typed commands and renders snapshots from the fake renderer in UI tests.",
+    "Every control exposes an accessibility label and keyboard traversal reaches every panel."
+   ]
+  },
+  {
+   "id": "PCN-MAC-06", "module": "MAC", "group": "Integración", "phase": "PCN-F4", "priority": "P0", "complexity": "L",
+   "title": "Conectar MetalRenderer a la presentación",
+   "description": "Adaptador de presentación con comprobación de generación y conservación del último fotograma válido.",
+   "dependsOn": ["PCN-GPU-10", "PCN-MAC-05"],
+   "acceptance": [
+    "Only matching generations are presented and stale tickets are released, verified by an integration test.",
+    "No synchronous GPU wait occurs on the main thread, verified with a main-thread checker run."
+   ]
+  },
+  {
+   "id": "PCN-MAC-07", "module": "MAC", "group": "Integración", "phase": "PCN-F4", "priority": "P0", "complexity": "M",
+   "title": "Cola de exportación en la interfaz",
+   "description": "Progreso monótono por filas, pausa, cancelación y reintento.",
+   "dependsOn": ["PCN-GPU-11", "PCN-MAC-05"],
+   "acceptance": [
+    "The export queue panel shows committed rows of total rows and supports pause, resume, cancel and retry.",
+    "Editing during an export does not change the frozen job, verified by digest of the output."
+   ]
+  },
+  {
+   "id": "PCN-MAC-08", "module": "MAC", "group": "Finder", "phase": "PCN-F4", "priority": "P0", "complexity": "M",
+   "title": "Tipos de documento, arrastrar y soltar y apertura desde el Dock",
+   "description": "UTType y CFBundleDocumentTypes, destino de arrastre en el lienzo y deduplicación por resumen.",
+   "dependsOn": ["PCN-IMG-09", "PCN-PRF-06", "PCN-MAC-02"],
+   "acceptance": [
+    "Finder multi-file drops, Dock drops and application(_:open:) import images without decoding on the main thread.",
+    "Unsupported files are rejected with a visible error and duplicates by digest are not imported twice.",
+    "Security-scoped access is released after import, verified by a test."
+   ]
+  },
+  {
+   "id": "PCN-MAC-09", "module": "MAC", "group": "Finder", "phase": "PCN-F4", "priority": "P2", "complexity": "S",
+   "title": "Servicios de macOS",
+   "description": "Proveedor declarado en NSServices que valida el portapapeles.",
+   "dependsOn": ["PCN-MAC-08"],
+   "acceptance": [
+    "The service appears in the Services menu for images and returns an error string for invalid pasteboard input."
+   ]
+  },
+  {
+   "id": "PCN-MAC-10", "module": "MAC", "group": "Finder", "phase": "PCN-F4", "priority": "P1", "complexity": "M",
+   "title": "Extensión de miniaturas de Quick Look",
+   "description": "Target separado con sandbox y resolución de perfiles de solo lectura.",
+   "dependsOn": ["PCN-PRF-05", "PCN-GPU-09"],
+   "acceptance": [
+    "QLThumbnailProvider replies exactly once with a thumbnail or an error within the requested bounds.",
+    "qlmanage -t generates a thumbnail for a Picnais document without the main app running."
+   ]
+  },
+  {
+   "id": "PCN-MAC-11", "module": "MAC", "group": "Ciclo de vida", "phase": "PCN-F4", "priority": "P0", "complexity": "M",
+   "title": "Coordinador de ciclo de vida",
+   "description": "Estados activo, ocluido, inactivo, dormido y terminando según la tabla de transiciones.",
+   "dependsOn": ["PCN-CTR-02"],
+   "acceptance": [
+    "Every row of the transition table is covered by a test with events in different orders.",
+    "Stale idle deadlines cannot transition a resumed workspace, verified with generation tokens."
+   ]
+  },
+  {
+   "id": "PCN-MAC-12", "module": "MAC", "group": "Ciclo de vida", "phase": "PCN-F4", "priority": "P0", "complexity": "M",
+   "title": "Presión de memoria y recuperación de errores",
+   "description": "Fuente de presión de memoria, desalojo y errores tipados recuperables.",
+   "dependsOn": ["PCN-GPU-02"],
+   "acceptance": [
+    "Warning evicts unpinned caches and critical stops preview submissions and reduces export concurrency to one, in tests with a simulated source.",
+    "Transient allocation and device failures retry once after reclamation and then surface a typed failure."
+   ]
+  },
+  {
+   "id": "PCN-MAC-13", "module": "MAC", "group": "Integración", "phase": "PCN-F4", "priority": "P0", "complexity": "M",
+   "title": "Integrar ciclo de vida y recuperación en la aplicación",
+   "description": "Observadores de oclusión, reposo y activación conectados al renderizador y a la cola de exportación.",
+   "dependsOn": ["PCN-MAC-06", "PCN-MAC-07", "PCN-MAC-11", "PCN-MAC-12"],
+   "acceptance": [
+    "No preview submission occurs while sleeping and exports pause at strip boundaries with resumable metadata persisted.",
+    "Occlusion releases drawables and leaves zero retained intermediate textures, measured with Instruments."
+   ]
+  },
+  {
+   "id": "PCN-QLT-01", "module": "QLT", "group": "Rendimiento", "phase": "PCN-F5", "priority": "P0", "complexity": "M",
+   "title": "Rendimiento en el Mac de referencia",
+   "description": "Traza de interacción de 30 segundos con percentiles por etapa.",
+   "dependsOn": ["PCN-MAC-13", "PCN-GPU-12"],
+   "acceptance": [
+    "A report records OS, chip, GPU, input size, thermal state and p50, p95 and p99 of planning, encoding, GPU and presentation.",
+    "The bounded viewport path meets 6 ms GPU p95 on the reference Mac or the proxy scale reduction is documented."
+   ]
+  },
+  {
+   "id": "PCN-QLT-02", "module": "QLT", "group": "Memoria", "phase": "PCN-F5", "priority": "P0", "complexity": "M",
+   "title": "Memoria e inactividad medidas",
+   "description": "Objetivos de caché tras oclusión y CPU casi nula en reposo.",
+   "dependsOn": ["PCN-MAC-13"],
+   "acceptance": [
+    "Optional caches stay under 32 MiB after occlusion and no periodic work occurs after quiescence, measured with signposts.",
+    "Memory warnings during export complete without crash or corrupted output."
+   ]
+  },
+  {
+   "id": "PCN-QLT-03", "module": "QLT", "group": "Paridad", "phase": "PCN-F5", "priority": "P0", "complexity": "S",
+   "title": "Paridad completa con exportación por teselas",
+   "description": "Todo el corpus exportado por teselas en el Mac de referencia.",
+   "dependsOn": ["PCN-GPU-12"],
+   "acceptance": [
+    "The full fixture corpus passes through tiled export on the reference Mac and the report is stored with the release."
+   ]
+  },
+  {
+   "id": "PCN-QLT-04", "module": "QLT", "group": "Accesibilidad", "phase": "PCN-F5", "priority": "P0", "complexity": "M",
+   "title": "Accesibilidad y revisión visual",
+   "description": "VoiceOver, teclado, movimiento y transparencia reducidos y contraste aumentado.",
+   "dependsOn": ["PCN-MAC-13"],
+   "acceptance": [
+    "A review report lists every panel with VoiceOver labels, keyboard path and reduced-motion behavior verified.",
+    "Light and dark snapshots at 1x and 2x pass contrast checks with every finding resolved or recorded as a task."
+   ]
+  },
+  {
+   "id": "PCN-QLT-05", "module": "QLT", "group": "Empaquetado", "phase": "PCN-F5", "priority": "P0", "complexity": "M",
+   "title": "Firma, runtime reforzado y entitlements de distribución",
+   "description": "Firma Developer ID de la app y de la extensión.",
+   "dependsOn": ["PCN-QLT-01", "PCN-QLT-02"],
+   "acceptance": [
+    "codesign --verify --deep --strict passes for the app and the Quick Look extension with hardened runtime enabled."
+   ]
+  },
+  {
+   "id": "PCN-QLT-06", "module": "QLT", "group": "Empaquetado", "phase": "PCN-F5", "priority": "P0", "complexity": "M",
+   "title": "Notarización y paquete de distribución",
+   "description": "Imagen de disco notarizada y grapada, solo arm64.",
+   "dependsOn": ["PCN-QLT-05"],
+   "acceptance": [
+    "notarytool reports Accepted and stapler validate passes for the disk image.",
+    "spctl --assess accepts the installed app and lipo -archs prints only arm64."
+   ]
+  },
+  {
+   "id": "PCN-QLT-07", "module": "QLT", "group": "Lanzamiento", "phase": "PCN-F5", "priority": "P0", "complexity": "S",
+   "title": "Lista de validación de la versión 1.0",
+   "description": "Lista reproducible de comprobaciones antes de entregar la versión.",
+   "dependsOn": ["PCN-QLT-03", "PCN-QLT-04", "PCN-QLT-06"],
+   "acceptance": [
+    "A release checklist document exists and every item is checked with evidence for version 1.0.",
+    "Release notes state that profiles are authored approximations, not calibrated reproductions."
+   ]
+  },
+  {
+   "id": "PCN-QLT-08", "module": "QLT", "group": "Lanzamiento", "phase": "PCN-F5", "priority": "P0", "complexity": "S", "owner": "acmis",
+   "title": "Prueba de aceptación del propietario",
+   "description": "Tú instalas la versión en tu Mac y la apruebas.",
+   "dependsOn": ["PCN-QLT-07"],
+   "acceptance": [
+    "The owner installs the notarized build, edits and exports a photo with each profile and records approval in logs/acmis.json."
+   ]
+  },
+  {
+   "id": "PCN-CAL-01", "module": "CAL", "group": "Medición", "phase": "PCN-F6", "priority": "P1", "complexity": "L", "owner": "acmis",
+   "title": "Capturas de referencia con las cámaras reales",
+   "description": "Cuña de grises, carta de color, bordes inclinados, campos planos y puntos de luz con exposición registrada.",
+   "acceptance": [
+    "Legally usable captures with recorded exposure, ISO, focal length, white balance and compression mode exist for both cameras."
+   ]
+  },
+  {
+   "id": "PCN-CAL-02", "module": "CAL", "group": "Ajuste", "phase": "PCN-F6", "priority": "P1", "complexity": "XL", "owner": "claude",
+   "title": "Herramientas de ajuste de matriz, curva, ruido, nitidez y bloom",
+   "description": "Mínimos cuadrados con parches reservados y estimación de ruido por diferencias.",
+   "dependsOn": ["PCN-CAL-01"],
+   "acceptance": [
+    "The fitting tools report chart color error, edge response, noise power spectra and residual bloom error with confidence intervals."
+   ]
+  },
+  {
+   "id": "PCN-CAL-03", "module": "CAL", "group": "Ajuste", "phase": "PCN-F6", "priority": "P1", "complexity": "M", "owner": "claude",
+   "title": "Revisiones calibradas de los perfiles",
+   "description": "Nueva revisión con procedencia de la medición.",
+   "dependsOn": ["PCN-CAL-02"],
+   "acceptance": [
+    "Each calibrated profile has a new revision with measurement provenance and passes validation."
+   ]
+  },
+  {
+   "id": "PCN-AND-01", "module": "AND", "group": "Arquitectura", "phase": "PCN-F7", "priority": "P1", "complexity": "L", "owner": "claude",
+   "title": "Módulos Kotlin y nivel mínimo de API",
+   "description": "app, ui, state, storage, render-api, render-bridge y render-core con reglas de Gradle.",
+   "acceptance": [
+    "The minimum API level is decided in an ADR and Gradle rules reject reverse imports between modules."
+   ]
+  },
+  {
+   "id": "PCN-AND-02", "module": "AND", "group": "Render", "phase": "PCN-F7", "priority": "P1", "complexity": "XL", "owner": "claude",
+   "title": "Puente JNI y backends Vulkan y GLES",
+   "description": "Manejadores nativos por generación y barreras explícitas.",
+   "dependsOn": ["PCN-AND-01"],
+   "acceptance": [
+    "Vulkan and GLES outputs match the CPU reference within 0.002 on emulator and on Adreno and Mali devices."
+   ]
+  },
+  {
+   "id": "PCN-AND-03", "module": "AND", "group": "Interfaz", "phase": "PCN-F7", "priority": "P2", "complexity": "L", "owner": "claude",
+   "title": "Interfaz Compose con paridad de paneles y materiales",
+   "description": "Paneles y materiales equivalentes a macOS.",
+   "dependsOn": ["PCN-AND-01"],
+   "acceptance": [
+    "Every macOS panel has a Compose equivalent with accessibility labels and screenshot tests."
+   ]
+  },
+  {
+   "id": "PCN-AND-04", "module": "AND", "group": "Ciclo de vida", "phase": "PCN-F7", "priority": "P1", "complexity": "M", "owner": "claude",
+   "title": "Ciclo de vida, memoria y almacenamiento en Android",
+   "description": "Presupuestos, HardwareBuffer y pérdida de contexto.",
+   "dependsOn": ["PCN-AND-02"],
+   "acceptance": [
+    "Context loss and allocation failure injection recover or surface typed failures without leaking JNI references."
+   ]
+  },
+  {
+   "id": "PCN-WEB-01", "module": "WEB", "group": "Arquitectura", "phase": "PCN-F8", "priority": "P1", "complexity": "M", "owner": "claude",
+   "title": "Decidir el núcleo de referencia compartido para la web",
+   "description": "La especificación web usa Rust/WASM y macOS usa Swift; hay que decidir cómo se comparte la referencia.",
+   "acceptance": [
+    "An ADR decides between a Rust reference with Swift parity tests and separate references gated by the shared fixtures."
+   ]
+  },
+  {
+   "id": "PCN-WEB-02", "module": "WEB", "group": "Render", "phase": "PCN-F8", "priority": "P1", "complexity": "XL", "owner": "claude",
+   "title": "Motor WASM con WebGPU y alternativa WebGL2",
+   "description": "Worker dedicado con OffscreenCanvas y mensajes versionados.",
+   "dependsOn": ["PCN-WEB-01"],
+   "acceptance": [
+    "WebGPU and WebGL2 paths pass the fixture corpus within 0.002 or select the WASM reference path."
+   ]
+  },
+  {
+   "id": "PCN-WEB-03", "module": "WEB", "group": "Interfaz", "phase": "PCN-F8", "priority": "P2", "complexity": "L", "owner": "claude",
+   "title": "Paneles flotantes web y materiales",
+   "description": "Paneles DOM equivalentes a macOS.",
+   "dependsOn": ["PCN-WEB-01"],
+   "acceptance": [
+    "Floating panels support snapping, collapse and keyboard access with the same geometry rules as macOS."
+   ]
+  },
+  {
+   "id": "PCN-WEB-04", "module": "WEB", "group": "Archivos", "phase": "PCN-F8", "priority": "P1", "complexity": "M", "owner": "claude",
+   "title": "Archivos, OPFS y protocolo de workers",
+   "description": "Esquemas de mensajes que hoy no están definidos.",
+   "dependsOn": ["PCN-WEB-02"],
+   "acceptance": [
+    "Worker message payload schemas are specified and validated, and exports stream to OPFS within a bounded working set."
+   ]
+  }
+ ]
+}

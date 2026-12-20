@@ -1,0 +1,6 @@
+{
+ "schemaVersion": 1,
+ "authored": ["tools", "tests", "panel"],
+ "generated": ["build/panel"],
+ "exempt": []
+}

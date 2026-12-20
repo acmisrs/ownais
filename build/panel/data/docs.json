@@ -1,0 +1,1338 @@
+{
+ "generator": {
+  "name": "ownais-builder",
+  "version": "1.0.0",
+  "schemaVersion": 1
+ },
+ "sourceDigest": "6879924c25ddc4689487e8513721fbe4838027b2a59438ce278b4f97ed0f62f7",
+ "docs": [
+  {
+   "id": "README",
+   "path": "README.md",
+   "title": "Ownais",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Layout",
+     "anchor": "layout"
+    },
+    {
+     "level": 2,
+     "text": "Commands",
+     "anchor": "commands"
+    }
+   ],
+   "content": "# Ownais\n\nOwnais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/plan`.\n\nApplications:\n\n| ID | Name | Current scope | Code repository |\n| --- | --- | --- | --- |\n| `picnais` | Picnais | macOS desktop, Apple Silicon only | See `apps/picnais/app.json` (`codeRepository`) |\n\n## Layout\n\n| Path | Content | Owner |\n| --- | --- | --- |\n| `AGENTS.md` | Standing orders every agent reads first | integrator |\n| `ownais.json` | Project record | integrator |\n| `agents/agents.json` | Agent and role registry | integrator |\n| `logs/<agent>.json` | One append-only session log per agent | that agent |\n| `apps/<id>/app.json` | Application record: platforms, modules, documents | integrator |\n| `apps/<id>/plan/phases.json`, `tasks.json` | Phases and tasks with acceptance criteria | integrator |\n| `apps/<id>/prompts/*.md` | Construction prompts with front matter | integrator |\n| `apps/<id>/docs/` | Vision, requirements, plan narrative, ADRs, specifications | integrator, reviewed by owner |\n| `docs/` | Shared Ownais standards | integrator |\n| `schema/planning-v1.schema.json` | Machine-readable planning schema | integrator |\n| `panel/` | Source of the private panel (HTML, CSS, JavaScript) | integrator |\n| `tools/` | Builder, source check, publish script | integrator |\n| `tests/` | Builder, progress and policy tests | integrator |\n| `build/panel/` | Generated panel; never edit by hand | builder |\n\n## Commands\n\nNode 22.13 or newer, no dependencies.\n\n| Command | Effect |\n| --- | --- |\n| `npm run build` | Validate sources and regenerate `build/panel` |\n| `npm run verify` | Fail if `build/panel` is stale, any comment exists in source, or a test fails |\n| `npm test` | Unit tests only |\n| `npm run publish:masific` | Open a Masific pull request with the panel (never pushes `main`) |\n\nRead [the documentation standard](docs/documentation-standard.md), [the planning model](docs/planning-model.md), [the builder guide](docs/builder.md), [coordination](docs/coordination.md) and [publication](docs/publication.md).\n"
+  },
+  {
+   "id": "AGENTS",
+   "path": "AGENTS.md",
+   "title": "Ownais standing orders",
+   "application": null,
+   "section": "general",
+   "headings": [],
+   "content": "# Ownais standing orders\n\nEvery agent, in every session, reads this file, [coordination](docs/coordination.md), [the source code policy](docs/source-code-policy.md) and the architecture document of its application before doing anything. Never rely on memory of an earlier session or on chat history: the repository is the only source of truth.\n\n1. Work only on the prompt you were given. Its front matter lists the tasks, owned paths, forbidden paths and required checks. Write only inside owned paths.\n2. Shared contracts change only through the integrator ([coordination §4](docs/coordination.md#4-shared-contracts)). To change anything you do not own, add a `request` to your log and continue with a local stub.\n3. Source code contains no comments of any kind ([policy](docs/source-code-policy.md)). Explanations go to Markdown in this repository.\n4. A task is `done` only when every acceptance criterion has a recorded evidence item ([planning model](docs/planning-model.md#6-evidence)). Otherwise use `review`.\n5. Record the session in `logs/<your-agent-id>.json` ([template](docs/templates/agent-log.md)) and end your answer with the Spanish handoff ([template](docs/templates/handoff.md)).\n6. Never deploy, never push to production branches, never change Cloudflare, Masific or the Masific admin, and never create external resources. Publication belongs to the integrator after the owner's approval ([publication](docs/publication.md)).\n7. Never use real credentials in files. Never commit secrets.\n8. When implementation shows that the architecture is wrong or incomplete, stop that part, record a `decision` proposal or a `problem`, and follow [documentation standard §7](docs/documentation-standard.md#7-when-implementation-contradicts-the-architecture).\n9. Text shown to the owner (titles, summaries, handoffs) is Spanish. Specifications, prompts, identifiers and keys are English.\n"
+  },
+  {
+   "id": "docs/builder",
+   "path": "docs/builder.md",
+   "title": "Planning builder",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Commands",
+     "anchor": "1-commands"
+    },
+    {
+     "level": 2,
+     "text": "2. What is validated",
+     "anchor": "2-what-is-validated"
+    },
+    {
+     "level": 2,
+     "text": "3. Generated files",
+     "anchor": "3-generated-files"
+    },
+    {
+     "level": 2,
+     "text": "4. How to add things",
+     "anchor": "4-how-to-add-things"
+    }
+   ],
+   "content": "# Planning builder\n\n`tools/build.mjs` reads every canonical source, validates it, computes statuses and progress, composes prompts, indexes documents and writes `build/panel/`. It has no dependencies and produces byte-identical output for identical inputs (no timestamps; arrays sorted by ID; a SHA-256 `sourceDigest` of all inputs).\n\n## 1. Commands\n\n| Command | Effect |\n| --- | --- |\n| `npm run build` | Validate and regenerate `build/panel/` (deletes stale files there) |\n| `node tools/build.mjs --out <dir>` | Same, into another directory (used by the publish script) |\n| `node tools/build.mjs --check` | Fail if `build/panel/` differs from a fresh build (missing, outdated or unexpected files) |\n| `npm run check:source` | Comment check of `tools/`, `tests/`, `panel/` and `build/panel/` |\n| `npm test` | Unit tests (`tests/*.test.mjs`) |\n| `npm run verify` | `--check`, the comment check and the tests; run before every commit |\n\nErrors are printed as `error: <file> <entity>: <message>` and the exit code is 1. Warnings (for example a task started before its dependencies finished) do not fail the build and appear in the panel.\n\n## 2. What is validated\n\nRequired fields and enums; ID patterns and global uniqueness (applications, phases, tasks, prompts, agents, sessions); references (modules, phases, tasks, prompts, agents, roles, documents); dependency cycles in tasks, phases and prompt prerequisites; phase ordering; prompt prerequisite ordering; parallel ownership conflicts; agent role assignments; required prompt sections; status transitions and evidence; Markdown links and anchors.\n\n## 3. Generated files\n\n| File | Content |\n| --- | --- |\n| `build/panel/index.html`, `app.js`, `styles.css`, `icon.svg` | Copies of `panel/` |\n| `build/panel/data/ownais.json` | Project, agents with progress, applications with phases, tasks (derived status and history), composed prompts, progress, activity, requests, decisions, problems, blockers, warnings |\n| `build/panel/data/docs.json` | Every document with title, application, section, headings and Markdown content |\n\nNever edit generated files; change the sources and rebuild. `--check` in CI catches hand edits.\n\n## 4. How to add things\n\n- **Application:** follow [new application](new-application.md).\n- **Phase:** add an object to `plan/phases.json` with a new `id` and unique `order`; set `dependsOn` and `completion`.\n- **Task:** add an object to `plan/tasks.json` with the next free number of its module; give measurable `acceptance`; either list it in exactly one prompt's `tasks` or set `owner`.\n- **Prompt:** copy [the prompt template](templates/prompt.md) to `apps/<id>/prompts/<PREFIX>-Pnn-<slug>.md`; choose the group so that owned paths do not overlap other prompts in the same group.\n- **Agent:** add it to `agents/agents.json` with roles and `log`, then create `logs/<agent>.json` from [the agent log template](templates/agent-log.md).\n- **Agent log session:** append a session to your own log; never edit earlier sessions.\n- **Document:** add the Markdown file, link it from a related document and, if it is part of the application's reference set, list it in `docs` of `app.json`.\n\nAfter any change: `npm run build && npm run verify`.\n"
+  },
+  {
+   "id": "docs/coordination",
+   "path": "docs/coordination.md",
+   "title": "Multi-agent coordination",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Roles",
+     "anchor": "1-roles"
+    },
+    {
+     "level": 2,
+     "text": "2. Session protocol",
+     "anchor": "2-session-protocol"
+    },
+    {
+     "level": 2,
+     "text": "3. File ownership",
+     "anchor": "3-file-ownership"
+    },
+    {
+     "level": 2,
+     "text": "4. Shared contracts",
+     "anchor": "4-shared-contracts"
+    },
+    {
+     "level": 2,
+     "text": "5. Parallel work and dependency gates",
+     "anchor": "5-parallel-work-and-dependency-gates"
+    },
+    {
+     "level": 2,
+     "text": "6. Requests between agents",
+     "anchor": "6-requests-between-agents"
+    },
+    {
+     "level": 2,
+     "text": "7. Conflicts",
+     "anchor": "7-conflicts"
+    },
+    {
+     "level": 2,
+     "text": "8. Integration ownership and verification",
+     "anchor": "8-integration-ownership-and-verification"
+    },
+    {
+     "level": 2,
+     "text": "9. Progress logging and handoffs",
+     "anchor": "9-progress-logging-and-handoffs"
+    }
+   ],
+   "content": "# Multi-agent coordination\n\nApplies to every Ownais application and every agent (Claude, Grok, Gemini and any future one). The registry is `agents/agents.json`.\n\n## 1. Roles\n\n| Role | Responsibilities | Who today |\n| --- | --- | --- |\n| `owner` | Scope, approvals, decisions marked owner, hardware checks, final acceptance | `acmis` |\n| `integrator` | Shared contracts, workspace and project files, CI, integration of parallel work, Git history, planning sources, panel publication | `claude` |\n| `implementer` | One prompt at a time inside its owned paths | `claude`, `grok`, `gemini` |\n| `reviewer` | Reports and requests; no implementation files | `claude`, `grok`, `gemini` |\n\nThe same agent may run two sessions in parallel when two prompts of one group are assigned to it; each session keeps to its own prompt.\n\n## 2. Session protocol\n\n1. Read [AGENTS.md](../AGENTS.md), this file, [the source code policy](source-code-policy.md), the application architecture and every document under Required reading.\n2. Check the panel or `build/panel/data/ownais.json`: prerequisites of your prompt must be `done`; open requests addressed to you come first.\n3. Work only inside owned paths. Run the required checks.\n4. Append your session to `logs/<agent>.json`: status changes with evidence, decisions, problems, requests, changed files, verification results, Spanish summary and handoff.\n5. Run `npm run build && npm run verify` in this repository before committing the log.\n6. End your answer with the Spanish handoff ([template](templates/handoff.md)).\n\n## 3. File ownership\n\n- Ownership is declared per prompt (`owns`, `forbids`). Paths outside both lists are read-only.\n- No two prompts of the same phase and group own overlapping paths; the builder rejects such plans.\n- Project files (`*.xcodeproj`, `Package.swift`, CI workflows, signing) belong to the integrator unless a prompt explicitly owns them.\n- Logs: each agent writes only its own `logs/<agent>.json`.\n\n## 4. Shared contracts\n\nShared contracts are public types and protocols used by more than one module (in Picnais: `Domain`, `RenderContracts`, document and layer wire formats, profile format, fixture format).\n\n1. Only the integrator changes them, after `contract-v1` is tagged.\n2. A change is proposed through a `request` with the reason and the evidence.\n3. The integrator updates the specification, bumps the contract version, merges the contract change first, then updates consumers in an explicit integration step.\n4. Numerical semantic changes also require a new fixture version and a compatibility decision.\n\n## 5. Parallel work and dependency gates\n\n- Prompts in the same group start together; a group waits until every prompt of the previous group is integrated.\n- A prompt starts only when its prerequisites are `done` and integrated by the integrator.\n- Inside a group, depend on other prompts only through frozen contracts; use stubs or fakes until integration.\n\n## 6. Requests between agents\n\nA request is an entry in the requester's log: `id`, `to`, `text`, `status` (`open`, `answered`, `withdrawn`). The addressee answers in its own next session with a `decision` that cites the request id and then the requester (or integrator) marks it `answered`. Requests to `acmis` are questions for the owner and appear in the panel.\n\n## 7. Conflicts\n\n- File conflict: the owner of the path wins; the other agent rebases and moves its change into a request.\n- Design conflict: the integrator decides with an ADR; if it affects scope, cost or distribution, the owner decides.\n- Disagreement about evidence: the task returns to `in-progress` with a note until the reviewer's criteria are met.\n\n## 8. Integration ownership and verification\n\nThe integrator merges each group, runs the full test suite, the comment check and CI, marks tasks `done` only with evidence, and republishes the panel. Implementers mark their tasks `review` when they believe criteria are met without independent verification, or `done` when their evidence is the required check output.\n\n## 9. Progress logging and handoffs\n\nLogs are append-only. One session per working session. The `summary` is two to four Spanish sentences for the owner; the `handoff` follows [the template](templates/handoff.md). The latest handoff of each agent is shown in the panel's Agentes view.\n"
+  },
+  {
+   "id": "docs/documentation-standard",
+   "path": "docs/documentation-standard.md",
+   "title": "Ownais documentation standard",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Principles",
+     "anchor": "1-principles"
+    },
+    {
+     "level": 2,
+     "text": "2. Repository structure per application",
+     "anchor": "2-repository-structure-per-application"
+    },
+    {
+     "level": 2,
+     "text": "3. Document types",
+     "anchor": "3-document-types"
+    },
+    {
+     "level": 2,
+     "text": "4. Naming and stable identifiers",
+     "anchor": "4-naming-and-stable-identifiers"
+    },
+    {
+     "level": 2,
+     "text": "5. Cross-references",
+     "anchor": "5-cross-references"
+    },
+    {
+     "level": 2,
+     "text": "6. How ADRs become binding",
+     "anchor": "6-how-adrs-become-binding"
+    },
+    {
+     "level": 2,
+     "text": "7. When implementation contradicts the architecture",
+     "anchor": "7-when-implementation-contradicts-the-architecture"
+    },
+    {
+     "level": 2,
+     "text": "8. Starting a new application",
+     "anchor": "8-starting-a-new-application"
+    },
+    {
+     "level": 2,
+     "text": "9. Worked examples in Picnais",
+     "anchor": "9-worked-examples-in-picnais"
+    }
+   ],
+   "content": "# Ownais documentation standard\n\nVersion 1. Applies to every Ownais application. A new agent must be able to start work from the repository alone, without chat history.\n\n## 1. Principles\n\n- One canonical place per fact. Structured facts (IDs, statuses, dependencies, ownership, acceptance criteria) live in JSON or prompt front matter; explanations live in Markdown. Generated files are never edited by hand.\n- Specifications, prompts, identifiers and data keys are English. Text the owner reads in the panel (titles, descriptions, summaries, handoffs) is Spanish.\n- Every document starts with one `# ` title, uses `## ` numbered or named sections, and links other documents with relative Markdown links. The builder fails on broken links and anchors.\n- Diagrams are fenced `text` blocks (ASCII), so they render everywhere and diff cleanly.\n- Hardware facts and authored values are always labelled as such (see [ADR-0005 of Picnais](../apps/picnais/docs/adr/ADR-0005-authored-coefficients-and-calibration.md)).\n\n## 2. Repository structure per application\n\n```text\napps/<app-id>/\n  app.json                  application record\n  plan/phases.json          phases\n  plan/tasks.json           tasks and acceptance criteria\n  prompts/<PREFIX>-Pnn-*.md construction prompts\n  docs/\n    product-vision.md\n    requirements.md\n    construction-plan.md\n    repository-layout.md\n    contract-gaps.md\n    adr/ADR-nnnn-<slug>.md\n    specs/                  architecture and module specifications\n```\n\nShared Ownais conventions live once in `docs/` and are referenced, never copied, by applications.\n\n## 3. Document types\n\nEach row: purpose, format, owner and required sections. \"Integrator\" is the agent with the integrator role in `agents/agents.json`; \"owner\" is the human owner.\n\n| Type | Purpose | Format and location | Owner | Required sections |\n| --- | --- | --- | --- | --- |\n| Product vision | Why the app exists, for whom, what it will never do | `docs/product-vision.md` | owner, written by integrator | Purpose, Users, Principles, Scope now, Future scope, Non-goals |\n| Requirements | Testable functional and non-functional requirements with IDs `REQ-<AREA>-nn` | `docs/requirements.md` | integrator, approved by owner | Functional, Non-functional (performance, memory, accessibility, security, privacy), Constraints, Traceability to tasks |\n| Architecture | Module graph, contracts, data flow, concurrency | `docs/specs/00_*.md` | integrator | Scope and decisions, Dependency graph, Values and boundaries, Data flow, Persistence and concurrency, Delivery gates |\n| ADR | One binding decision | `docs/adr/ADR-nnnn-<slug>.md` | integrator, accepted by owner when it affects scope, cost or distribution | Status, Context, Decision, Consequences, Alternatives |\n| Module specification | Contract of one module | `docs/specs/...` or `docs/modules/<module>.md` | integrator | Responsibility, Public API, Errors, Resources, Tests, How to change ([template](templates/module-spec.md)) |\n| API contract | Public interfaces between modules or processes | inside the module specification or architecture, as code blocks | integrator | Types, Errors, Versioning |\n| Data contract | Persistent or wire formats | specification with JSON Schema and example | integrator | Schema, Example, Validation, Compatibility, Migration |\n| Security | Threats, sandbox, credentials | `docs/security.md` when the app handles external input or credentials | integrator | Assets, Threats, Controls, Secrets handling |\n| Performance | Budgets and how they are measured | requirements plus platform specification | integrator | Budgets, Reference device, Method, Reports |\n| Lifecycle | States and transitions of the running app | platform specification | integrator | State machine, Resource policy, Transition table |\n| Error handling | Typed failures and recovery | each specification, \"Errors\" section | integrator | Categories, Recoverability, Diagnostics without user data |\n| Testing | What proves correctness | each specification, \"Tests\" or \"Verification\" section, plus fixture specification | integrator | Unit, Integration, Fixtures, Tolerances |\n| Deployment and release | How a build reaches the owner | `docs/release.md` or the packaging prompt | integrator | Signing, Distribution, Rollback, Checklist |\n| Construction prompt | Self-contained instructions for one agent session | `prompts/<PREFIX>-Pnn-<slug>.md` ([template](templates/prompt.md)) | integrator | Front matter + Objective, Required reading, Deliverables, Tests, Handoff |\n| Task | Unit of progress | `plan/tasks.json` | integrator | See [planning model](planning-model.md#3-entities) |\n| Phase | Gate between groups of tasks | `plan/phases.json` | integrator | Objective, Dependencies, Completion criteria |\n| Agent coordination | Roles, ownership, protocol | `docs/coordination.md` (shared) | integrator | Shared for all apps |\n| Progress log | What happened in each session | `logs/<agent>.json` ([template](templates/agent-log.md)) | each agent | Session fields of the planning model |\n| Handoff | What the next session needs | last field of each session and end of each answer ([template](templates/handoff.md)) | each agent | Hecho, Pendiente, Bloqueos, Decisiones, Siguiente paso |\n\n## 4. Naming and stable identifiers\n\n| Entity | Pattern | Example |\n| --- | --- | --- |\n| Application | lowercase slug | `picnais` |\n| Application prefix | 2 to 4 capitals, unique in Ownais | `PCN` |\n| Module | 2 to 4 capitals, unique in the app | `PRF` |\n| Phase | `<PREFIX>-F<n>` | `PCN-F2` |\n| Task | `<PREFIX>-<MODULE>-<nn>` | `PCN-PRF-03` |\n| Prompt | `<PREFIX>-P<nn>` | `PCN-P07` |\n| Parallel group | `G<n>` inside a phase | `G1` |\n| ADR | `ADR-<nnnn>` per app | `ADR-0004` |\n| Agent | lowercase slug | `grok` |\n| Session | `<agent>-YYYY-MM-DD-<n>` | `claude-2026-12-20-1` |\n| Requirement | `REQ-<AREA>-<nn>` | `REQ-PRF-02` |\n\nIDs never change and are never reused. Renaming a task, phase or prompt changes only its `title`/`name`. A removed task becomes `cancelled` through a log entry; it is not deleted. Prompt file names may change; the `id` in front matter is authoritative.\n\n## 5. Cross-references\n\n- Markdown links are relative paths, optionally with an anchor generated from the heading text (lowercase, accents removed, spaces to hyphens).\n- JSON references use IDs (`dependsOn`, `tasks`, `prerequisites`) or repository paths (`architecture`, `docs`).\n- The builder validates every reference and fails on unknown IDs, broken links and missing anchors.\n\n## 6. How ADRs become binding\n\n1. The integrator writes `docs/adr/ADR-nnnn-<slug>.md` with `Status: Proposed` ([template](templates/adr.md)).\n2. If it affects scope, cost, distribution, external resources or a public contract, the owner accepts it; the integrator records the acceptance as a `decision` in its log and sets `Status: Accepted (YYYY-MM-DD)`.\n3. Accepted ADRs are binding for every prompt that lists them in Required reading. A later ADR may supersede one; the old one becomes `Superseded by ADR-nnnn`, never deleted.\n\nExample: [ADR-0002 of Picnais](../apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md) restricts builds to arm64 and waits for the owner's acceptance of the bundle identifier and minimum macOS version (task `PCN-FND-01`).\n\n## 7. When implementation contradicts the architecture\n\n1. The implementer stops the affected part, keeps the rest of the prompt going and records a `problem` (blocking if necessary) and a `request` to the integrator with the evidence (failing test, measurement, API limitation).\n2. The integrator updates the specification or writes an ADR, bumps the contract version if a public contract changes, adds or changes tasks in `plan/tasks.json`, and records a `decision`.\n3. Affected prompts are updated; tasks already `done` that the change invalidates are moved back to `in-progress` with a note.\n4. The panel is regenerated and republished.\n\nExample: the Picnais inventory showed the Xcode project uses a multiplatform SwiftUI template while the architecture requires AppKit; this became [ADR-0001](../apps/picnais/docs/adr/ADR-0001-appkit-application-host.md) and task `PCN-FND-02`.\n\n## 8. Starting a new application\n\nSee [new application](new-application.md).\n\n## 9. Worked examples in Picnais\n\n- Vision and requirements: [product vision](../apps/picnais/docs/product-vision.md), [requirements](../apps/picnais/docs/requirements.md).\n- Architecture and module specifications: [master architecture](../apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md), [Metal render engine](../apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md).\n- Data contract: [camera profile format](../apps/picnais/docs/specs/01_CAMERA_PROFILE_SCHEMA.md).\n- Open contracts: [contract gaps](../apps/picnais/docs/contract-gaps.md).\n- Plan: [construction plan](../apps/picnais/docs/construction-plan.md) and `apps/picnais/plan/`.\n- Prompt: `apps/picnais/prompts/PCN-P07-profile-schema.md`.\n"
+  },
+  {
+   "id": "docs/new-application",
+   "path": "docs/new-application.md",
+   "title": "Starting a new Ownais application",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Choose identifiers",
+     "anchor": "1-choose-identifiers"
+    },
+    {
+     "level": 2,
+     "text": "2. Create the application record",
+     "anchor": "2-create-the-application-record"
+    },
+    {
+     "level": 2,
+     "text": "3. Write the documents",
+     "anchor": "3-write-the-documents"
+    },
+    {
+     "level": 2,
+     "text": "4. Plan",
+     "anchor": "4-plan"
+    },
+    {
+     "level": 2,
+     "text": "5. Code repository",
+     "anchor": "5-code-repository"
+    },
+    {
+     "level": 2,
+     "text": "6. Build and publish",
+     "anchor": "6-build-and-publish"
+    }
+   ],
+   "content": "# Starting a new Ownais application\n\nFrom an empty code repository to a published construction plan. Picnais followed these steps; its files are the reference examples.\n\n## 1. Choose identifiers\n\nPick an application id (lowercase slug) and a unique prefix of 2 to 4 capitals. Check `ownais.json` and every `apps/*/app.json` for collisions. They never change afterwards.\n\n## 2. Create the application record\n\n1. Add the id to `applications` in `ownais.json`.\n2. Create `apps/<id>/app.json` with `schemaVersion`, `id`, `name`, `prefix`, Spanish `description`, `codeRepository`, `architecture`, `platforms` (each `current` or `future`), `modules` and `docs`. Copy the shape of `apps/picnais/app.json`.\n\n## 3. Write the documents\n\nIn this order, using the [documentation standard](documentation-standard.md): product vision, requirements, architecture specification, platform specifications, ADRs for every decision that is not obvious, repository layout of the code repository (module folders that prompts will own), contract gaps.\n\n## 4. Plan\n\n1. `plan/phases.json`: phase `<PREFIX>-F0` is always foundations (repository, build, tests, source check, CI). Freeze shared contracts in the next phase before parallel implementation. Mark future platforms with `scope: \"future\"`.\n2. `plan/tasks.json`: every task with module, group, phase, priority, complexity and at least one measurable acceptance criterion. Owner decisions are tasks owned by the human owner.\n3. `prompts/`: group tasks into prompts; prompts in the same phase and group run in parallel and must own disjoint paths. Prerequisites must be in an earlier group or phase.\n\n## 5. Code repository\n\nCreate the code repository (private) only with the owner's approval. Its foundations prompt installs the comment check of the [source code policy](source-code-policy.md) before any feature code.\n\n## 6. Build and publish\n\nRun `npm run build` and `npm run verify`, fix every error, commit, then follow [publication](publication.md). The panel lists the new application automatically; the Masific admin needs no change.\n"
+  },
+  {
+   "id": "docs/planning-model",
+   "path": "docs/planning-model.md",
+   "title": "Ownais planning model",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Inspiration and differences",
+     "anchor": "1-inspiration-and-differences"
+    },
+    {
+     "level": 2,
+     "text": "2. Sources of truth",
+     "anchor": "2-sources-of-truth"
+    },
+    {
+     "level": 2,
+     "text": "3. Entities",
+     "anchor": "3-entities"
+    },
+    {
+     "level": 2,
+     "text": "4. Statuses and transitions",
+     "anchor": "4-statuses-and-transitions"
+    },
+    {
+     "level": 2,
+     "text": "5. Gates",
+     "anchor": "5-gates"
+    },
+    {
+     "level": 2,
+     "text": "6. Evidence",
+     "anchor": "6-evidence"
+    },
+    {
+     "level": 2,
+     "text": "7. Ownership and parallelism",
+     "anchor": "7-ownership-and-parallelism"
+    },
+    {
+     "level": 2,
+     "text": "8. Versioning",
+     "anchor": "8-versioning"
+    },
+    {
+     "level": 2,
+     "text": "9. Progress",
+     "anchor": "9-progress"
+    }
+   ],
+   "content": "# Ownais planning model\n\nSchema version 1. Machine-readable form: [`schema/planning-v1.schema.json`](../schema/planning-v1.schema.json). The builder (`tools/lib/validate.mjs`) enforces every rule below.\n\n## 1. Inspiration and differences\n\nVerified in the reference projects (read-only clones, 2026-12-20):\n\n- Tradia keeps checklist items in a data file, prompts as Markdown with front matter (`docs/prompts/P*.md`), and statuses in per-agent logs; `CheckList/build.mjs` validates references, parallel symmetry and prerequisite order, and weights items S=1, M=2, L=3, XL=5.\n- Madox keeps tasks in `docs/tasks.md`, per-instance logs and computed progress tracks in its panel.\n\nOwnais keeps the same separation (plan, prompts, logs) and adds: stable app-qualified IDs, explicit transitions, evidence for completion, ownership conflict detection, cycle detection, future-scope exclusion and a reproducibility check.\n\n## 2. Sources of truth\n\n| Fact | Canonical source | Never duplicated in |\n| --- | --- | --- |\n| Project, applications, documents | `ownais.json`, `apps/<id>/app.json` | panel code |\n| Phases, tasks, acceptance criteria | `apps/<id>/plan/*.json` | prompts (they reference task IDs; the builder inlines the criteria) |\n| Prompt metadata and brief | `apps/<id>/prompts/*.md` | tasks.json |\n| Task status and evidence | `logs/<agent>.json` status changes | tasks.json (a `status` field there is an error) |\n| Explanations | Markdown documents | JSON |\n| Dashboard data | `build/panel/data/*.json`, generated | anywhere else |\n\n## 3. Entities\n\n**Project** (`ownais.json`): `schemaVersion`, `id`, `name`, `version` (semver of the planning content), `description`, `repository`, `admin`, `applications` (ids), `docs` (paths).\n\n**Application** (`apps/<id>/app.json`): `id`, `name`, `prefix`, `description`, `codeRepository`, `architecture` (path), `platforms[]` (`id`, `name`, `scope`), `modules[]` (`id`, `name`, `summary`, `platform`), `docs[]`. Phases and tasks are in `plan/`.\n\n**Phase**: `id`, `order` (unique integer), `name`, `objective`, `scope` (`current` or `future`), `platform`, `dependsOn[]` (phases of the same app with lower order), `completion[]` (criteria). Status is derived: `done` when every non-cancelled task is done, `blocked` if any task is blocked, `active` if any task has started, otherwise `pending`.\n\n**Task**: `id`, `title` (Spanish), `description` (Spanish), `module`, `group` (task group inside the module, Spanish), `phase`, `priority` (`P0` to `P2`), `complexity` (`S`, `M`, `L`, `XL`), `owner` (only when no prompt covers it), `dependsOn[]`, `acceptance[]` (English, measurable). Derived: `status`, `owner` (agent of the covering prompt), `prompt`, `history`, `scope`.\n\n**Construction prompt** (front matter): `id`, `title`, `titleEs`, `application`, `phase`, `group`, `role`, `agent`, `prerequisites[]`, `tasks[]`, `owns[]`, `forbids[]`, `checks[]`; body sections `Objective`, `Required reading`, `Deliverables`, `Tests`, `Handoff`. The builder composes the full prompt text (identity, standing orders, ownership, tasks with criteria, checks, brief, log instructions).\n\n**Agent** (`agents/agents.json`): `id`, `name`, `kind` (`ai` or `human`), `model`, `tools[]`, `roles[]`, `log`.\n\n**Agent log** (`logs/<agent>.json`): `schemaVersion`, `agent`, `sessions[]` with `id`, `date`, `model`, `tool`, `prompt`, `tasks[]`, `statusChanges[]`, `decisions[]`, `problems[]` (`blocking`, `resolved`), `requests[]` (`to`, `status`), `changedFiles[]`, `verification[]` (`command`, `result`), `summary` (Spanish), `handoff` (Spanish).\n\n## 4. Statuses and transitions\n\n| From | Allowed to |\n| --- | --- |\n| `pending` | `in-progress`, `blocked`, `cancelled` |\n| `in-progress` | `review`, `blocked`, `pending`, `cancelled` |\n| `review` | `done`, `in-progress` |\n| `blocked` | `in-progress`, `pending`, `cancelled` |\n| `done` | `in-progress` (reopen with a note) |\n| `cancelled` | `pending` |\n\nEvery task starts `pending`. Status changes from all logs are applied in order of `at` (ISO instant with offset), then agent id, then position. A change whose `from` differs from the current status is an error. `blocked` needs a `note`.\n\n## 5. Gates\n\n- A task cannot become `done` before all its dependencies are `done`.\n- Starting a task before its dependencies are done is reported as a warning.\n- Current-scope work cannot depend on future-scope tasks or phases.\n- A task may depend only on tasks of the same or earlier phases of the same application.\n- Tasks of two prompts in the same phase and group cannot depend on each other.\n- A dependency covered by another prompt must run in an earlier group or be a prerequisite.\n\n## 6. Evidence\n\nA change to `done` carries `evidence[]` with at least one item per acceptance criterion: `criterion` (1-based index), `kind` (`command`, `test`, `file`, `commit`, `review`, `measurement`, `url`), `value` (what was run or inspected) and `result` (what it showed). Missing evidence is a build error. `review` means implemented but not yet verified.\n\n## 7. Ownership and parallelism\n\nOwned and forbidden paths are relative to the code repository (prefix `ownais:` for paths in this repository), without `..`, with globs only as a trailing `/**`. Within one phase and group no two prompts may own overlapping paths (a path overlaps its descendants). A prompt's owned paths may not overlap its own forbidden paths. The prompt's `agent` must exist and hold the prompt's `role`.\n\n## 8. Versioning\n\n`schemaVersion` is 1 in every file. A change of meaning or required structure increments it, together with the builder and the panel, in one commit. `ownais.json` `version` follows semantic versioning of the planning content. Generated data carries the generator version and a SHA-256 `sourceDigest` of every input.\n\n## 9. Progress\n\nSee [progress](progress.md).\n"
+  },
+  {
+   "id": "docs/progress",
+   "path": "docs/progress.md",
+   "title": "Progress calculation",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Weights",
+     "anchor": "1-weights"
+    },
+    {
+     "level": 2,
+     "text": "2. Status contribution",
+     "anchor": "2-status-contribution"
+    },
+    {
+     "level": 2,
+     "text": "3. Formula",
+     "anchor": "3-formula"
+    },
+    {
+     "level": 2,
+     "text": "4. Aggregations",
+     "anchor": "4-aggregations"
+    },
+    {
+     "level": 2,
+     "text": "5. Example",
+     "anchor": "5-example"
+    }
+   ],
+   "content": "# Progress calculation\n\nDeterministic and covered by `tests/progress.test.mjs`. Implementation: `tools/lib/progress.mjs`.\n\n## 1. Weights\n\nComplexity weight: S = 1, M = 2, L = 3, XL = 5 (as in Tradia; XL is deliberately more than L+S because XL tasks hide integration risk).\n\n## 2. Status contribution\n\n| Status | Contribution |\n| --- | --- |\n| `done` | 1 |\n| `review` | 0.75 |\n| `in-progress` | 0.5 |\n| `blocked` | 0 |\n| `pending` | 0 |\n| `cancelled` | excluded from numerator and denominator |\n\n`done` requires evidence for every acceptance criterion, so progress never counts unverified work as complete. `review` (implemented, not yet verified) earns more than `in-progress` but less than `done`. A blocked task earns nothing until unblocked, so blockers are visible in the figures.\n\n## 3. Formula\n\nFor a set of tasks: `percent = round1(100 × Σ(weight × contribution) / Σ weight)`, computed with integer hundredths to avoid floating point drift; `round1` rounds half up to one decimal. An empty set has `percent = null` (shown as «sin tareas»).\n\n## 4. Aggregations\n\n- Task group (`module/group`), module and agent: current-scope tasks only.\n- Phase: all tasks of that phase.\n- Application: `current` (current-scope phases) and `future` reported separately.\n- Ownais overall: all current-scope tasks of all applications. Future phases (Calibración, Android, Web in Picnais) never lower the current figure.\n- Agent: tasks owned through a covering prompt or an explicit `owner`.\n\n## 5. Example\n\nThree current tasks: M done (2 × 1), L in progress (3 × 0.5), S pending (1 × 0). Percent = 100 × 3.5 / 6 = 58.3.\n"
+  },
+  {
+   "id": "docs/publication",
+   "path": "docs/publication.md",
+   "title": "Publication",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Where it lives",
+     "anchor": "1-where-it-lives"
+    },
+    {
+     "level": 2,
+     "text": "2. Protection",
+     "anchor": "2-protection"
+    },
+    {
+     "level": 2,
+     "text": "3. Publishing",
+     "anchor": "3-publishing"
+    },
+    {
+     "level": 2,
+     "text": "4. Deployment",
+     "anchor": "4-deployment"
+    },
+    {
+     "level": 2,
+     "text": "5. Rollback",
+     "anchor": "5-rollback"
+    }
+   ],
+   "content": "# Publication\n\nThe panel is static files generated by the builder and served privately by the Masific Worker. No new Worker, Pages project, domain, binding or other Cloudflare resource is involved.\n\n## 1. Where it lives\n\n| Item | Location |\n| --- | --- |\n| Generated panel | `build/panel/` in this repository |\n| Published copy | `front/public/ownais/` in `acmisrs/masific` |\n| Private URL | `https://masific.com/admin/ownais/` (acmis session only) |\n| Admin entry | `https://masific.com/admin#ownais/plan` (navigation in `acmisrs/plasmia`, `public/admin/admin.js`) |\n\n## 2. Protection\n\nThe Masific Worker runs first for `/ownais*` and `/admin/ownais*` (`assets.run_worker_first` in `wrangler.jsonc`):\n\n- `/ownais` and `/ownais/...` always redirect to `/admin#ownais/plan`; the static files are never served at their public path.\n- `/admin/ownais/...` is served by `privatePanel` only when the Plasmia Worker confirms the acmis session (`/api/v1/admin/status`, `authenticated: true`). Without a session, pages redirect to `/admin#ownais/plan` and every other file (including `data/*.json`) answers 401.\n- Responses are `private, no-store`, `noindex`, with the site CSP (`script-src 'self'`, `connect-src 'self'`), so the panel uses no inline scripts.\n\nNavigation visibility (Plasmia) and direct file protection (Masific Worker) are independent and tested separately.\n\n## 3. Publishing\n\n```text\nnpm run publish:masific\n```\n\n`tools/publish.sh`:\n\n1. Runs `npm run verify` and builds into a temporary directory.\n2. Clones `acmisrs/masific`, creates the branch `ownais/publish-<ownais-commit>` from `main`.\n3. Replaces `front/public/ownais/` with the build, runs the Masific comment-free check on it, commits and pushes the branch.\n4. Opens a pull request with `gh pr create` (or prints the compare URL when `gh` cannot).\n\nIt never pushes `main`. Requires a clean working tree in this repository and Git credentials that can push branches to `acmisrs/masific`.\n\n## 4. Deployment\n\nCloudflare Workers Builds deploys the `masific` Worker automatically on every push to Masific `main`, so merging the pull request deploys it. GitHub Actions (`.github/workflows/validate.yml`) runs `npm ci`, `npm run cloudflare:check` and `npm test` on the pull request; merge only when they pass and the owner approves. After the deployment, `npm run cloudflare:verify` in Masific checks the live site.\n\n## 5. Rollback\n\n- Fast: in Masific, `npx wrangler deployments list` then `npx wrangler rollback <version-id>` (see Masific `docs/CLOUDFLARE_DEPLOYMENT.md`). The next push to `main` deploys again.\n- Durable: revert the merge commit in Masific with a pull request.\n- Panel content only: publish an earlier commit of this repository (`git checkout <commit> && npm run publish:masific`).\n"
+  },
+  {
+   "id": "docs/source-code-policy",
+   "path": "docs/source-code-policy.md",
+   "title": "Source code policy",
+   "application": null,
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "1. Rule",
+     "anchor": "1-rule"
+    },
+    {
+     "level": 2,
+     "text": "2. Writing without comments",
+     "anchor": "2-writing-without-comments"
+    },
+    {
+     "level": 2,
+     "text": "3. Automated checks",
+     "anchor": "3-automated-checks"
+    }
+   ],
+   "content": "# Source code policy\n\n## 1. Rule\n\nComments in source code are strictly prohibited in newly authored source files, tests, build scripts and maintained generated code, in every language: line comments, block comments, documentation comments and comment-based lint or compiler suppressions. Explanations, rationale and examples live in Markdown documents of this repository.\n\nExceptions: legal notices required by a license are preserved verbatim; unrelated existing files are not rewritten only to remove comments; shebang lines are not comments.\n\n## 2. Writing without comments\n\nUse descriptive names with units (`radiusPixels`, `timeoutMilliseconds`), small functions, typed errors, narrow interfaces and tests named after the behavior they prove. Lint exceptions go in the linter configuration with their reason recorded in Markdown.\n\n## 3. Automated checks\n\n| Scope | Tool | Command |\n| --- | --- | --- |\n| This repository (`tools/`, `tests/`, `panel/`, `build/panel/`) | `tools/check-source.mjs` with language-aware lexers for JavaScript, CSS, HTML, shell and C-family languages (Swift, Metal, C, C++, Kotlin, Java, Rust) | `npm run check:source` |\n| Masific files added for Ownais | the same tool, `--root <masific> --policy <policy> <files>` | see [publication](publication.md) |\n| Picnais code repository | `Tools/SourceCheck` (SwiftSyntax trivia for Swift, lexer for Metal), task `PCN-FND-07` | `swift run --package-path Tools/SourceCheck source-check .` |\n\nThe JavaScript lexer skips string, template and regular expression literals, so `\"https://\"` is not a comment. Scope is declared in `source-policy.json` (`authored`, `generated`, `exempt`); an exemption must name an exact file and its reason in this document.\n\nCurrent exemptions: none.\n"
+  },
+  {
+   "id": "docs/templates/adr",
+   "path": "docs/templates/adr.md",
+   "title": "ADR template",
+   "application": null,
+   "section": "templates",
+   "headings": [],
+   "content": "# ADR template\n\nFile `apps/<app>/docs/adr/ADR-nnnn-<slug>.md`. Binding rules are in the [documentation standard](../documentation-standard.md#6-how-adrs-become-binding).\n\n```text\n# ADR-nnnn: <decision in one line>\n\nStatus: Proposed | Accepted (YYYY-MM-DD) | Superseded by ADR-nnnn\n\nTasks: <task IDs that implement it>\n\n## Context\n<facts, with sources; label assumptions>\n\n## Decision\n<what is decided, in testable terms>\n\n## Consequences\n<what becomes easier, harder, required>\n\n## Alternatives\n<options considered and why they were rejected>\n```\n"
+  },
+  {
+   "id": "docs/templates/agent-log",
+   "path": "docs/templates/agent-log.md",
+   "title": "Agent log template",
+   "application": null,
+   "section": "templates",
+   "headings": [],
+   "content": "# Agent log template\n\nFile `logs/<agent>.json`. Append one session per working session; never edit earlier ones. Field rules are in the [planning model](../planning-model.md#3-entities).\n\n```json\n{\n \"schemaVersion\": 1,\n \"agent\": \"grok\",\n \"sessions\": [\n  {\n   \"id\": \"grok-2027-01-05-1\",\n   \"date\": \"2027-01-05\",\n   \"model\": \"Grok 4.7\",\n   \"tool\": \"Cursor\",\n   \"prompt\": \"PCN-P07\",\n   \"tasks\": [\"PCN-PRF-01\"],\n   \"statusChanges\": [\n    { \"task\": \"PCN-PRF-01\", \"from\": \"pending\", \"to\": \"in-progress\", \"at\": \"2027-01-05T09:00:00+01:00\" },\n    {\n     \"task\": \"PCN-PRF-01\", \"from\": \"in-progress\", \"to\": \"done\", \"at\": \"2027-01-05T13:00:00+01:00\",\n     \"evidence\": [\n      { \"criterion\": 1, \"kind\": \"test\", \"value\": \"swift test --filter ProfileValidationTests\", \"result\": \"14 tests passed\" }\n     ]\n    }\n   ],\n   \"decisions\": [{ \"id\": \"D-001\", \"text\": \"...\" }],\n   \"problems\": [{ \"id\": \"X-001\", \"text\": \"...\", \"blocking\": false, \"resolved\": true }],\n   \"requests\": [{ \"id\": \"R-001\", \"to\": \"claude\", \"text\": \"...\", \"status\": \"open\" }],\n   \"changedFiles\": [\"Packages/PicnaisKit/Sources/Profiles/Validation.swift\"],\n   \"verification\": [{ \"command\": \"swift test\", \"result\": \"passed\" }],\n   \"summary\": \"Resumen en español para el propietario.\",\n   \"handoff\": \"Hecho: ... Pendiente: ... Bloqueos: ... Decisiones: ... Siguiente paso: ...\"\n  }\n ]\n}\n```\n\nEvidence needs one item per acceptance criterion of the task (criterion numbers start at 1).\n"
+  },
+  {
+   "id": "docs/templates/handoff",
+   "path": "docs/templates/handoff.md",
+   "title": "Handoff template",
+   "application": null,
+   "section": "templates",
+   "headings": [],
+   "content": "# Handoff template\n\nWritten in Spanish, as the `handoff` field of the session and at the end of the agent's answer.\n\n```text\nHecho: <tareas y entregables terminados, con su evidencia principal>\nPendiente: <lo que queda de las tareas del prompt>\nBloqueos: <bloqueos y a quién se ha pedido qué, o «ninguno»>\nDecisiones: <decisiones tomadas o pedidas, con ADR si existe>\nSiguiente paso: <la primera acción de la próxima sesión>\n```\n\nExample:\n\n```text\nHecho: PCN-PRF-01 validador con 14 pruebas en verde.\nPendiente: PCN-PRF-02 migración de versión 0.\nBloqueos: ninguno.\nDecisiones: los coeficientes autorizados se marcan con authored=true (ADR-0005).\nSiguiente paso: escribir las fixtures de migración.\n```\n"
+  },
+  {
+   "id": "docs/templates/module-spec",
+   "path": "docs/templates/module-spec.md",
+   "title": "Module specification template",
+   "application": null,
+   "section": "templates",
+   "headings": [],
+   "content": "# Module specification template\n\n```text\n# <Module name>\n\n## Responsibility\n<one paragraph; what the module owns and what it never does>\n\n## Dependencies\n<allowed imports, forbidden imports>\n\n## Public API\n<types and functions as code blocks; units in names>\n\n## Errors\n<typed failures, recoverability, diagnostics without user data>\n\n## Resources\n<memory, threads, GPU, files; budgets>\n\n## Tests\n<unit, integration, fixtures, tolerances>\n\n## How to change\n<who owns the contract, versioning, migration>\n```\n"
+  },
+  {
+   "id": "docs/templates/prompt",
+   "path": "docs/templates/prompt.md",
+   "title": "Construction prompt template",
+   "application": null,
+   "section": "templates",
+   "headings": [],
+   "content": "# Construction prompt template\n\nFile `apps/<app>/prompts/<PREFIX>-Pnn-<slug>.md`. Front matter values are single-line; lists use `[a, b]` and their items cannot contain commas. The builder adds identity, standing orders, ownership, task acceptance criteria, checks and logging instructions, so the body holds only the brief.\n\n```text\n---\nid: PCN-P07\ntitle: Camera profile schema and validation\ntitleEs: Esquema y validación de perfiles de cámara\napplication: picnais\nphase: PCN-F2\ngroup: G1\nrole: implementer\nagent: grok\nprerequisites: [PCN-P05]\ntasks: [PCN-PRF-01, PCN-PRF-02]\nowns: [Packages/PicnaisKit/Sources/Profiles/**]\nforbids: [Packages/PicnaisKit/Sources/Domain/**]\nchecks: [swift test --package-path Packages/PicnaisKit]\n---\n\n## Objective\n## Required reading\n## Deliverables\n## Tests\n## Handoff\n```\n"
+  },
+  {
+   "id": "apps/picnais/docs/adr/ADR-0001-appkit-application-host",
+   "path": "apps/picnais/docs/adr/ADR-0001-appkit-application-host.md",
+   "title": "ADR-0001: AppKit application host for macOS",
+   "application": "picnais",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0001: AppKit application host for macOS\n\nStatus: Accepted (2026-12-20)\n\nTasks: PCN-FND-02, PCN-MAC-02, PCN-MAC-03\n\n## Context\n\nThe [master architecture](../specs/00_MASTER_ARCHITECTURE.md) and the [AppKit window system](../specs/macos/01_APPKIT_WINDOW_SYSTEM.md) require an `NSApplication` host with `NSPanel` tool panels, precise snapping and collapse behavior, and a Metal canvas. The Xcode project was created from the Xcode 27 multiplatform SwiftUI template: a SwiftUI `App` entry point, `ContentView.swift` importing `Playgrounds`, and iOS, iPadOS and visionOS destinations.\n\n## Decision\n\nReplace the template with an AppKit host (`NSApplicationDelegate`, `NSWindowController`, `NSPanel`) targeting macOS only. SwiftUI may appear only inside panels where a specification allows it, hosted by `NSHostingView`, never in core windowing.\n\n## Consequences\n\nThe SwiftUI entry point, `ContentView.swift` and non-macOS destinations are removed in PCN-FND-02. Window and panel behavior is fully controllable; more code is needed for state binding.\n\n## Alternatives\n\nKeeping SwiftUI scenes with AppKit bridges was rejected: panel snapping, attachment and collapse transitions require direct `NSPanel` control.\n"
+  },
+  {
+   "id": "apps/picnais/docs/adr/ADR-0002-apple-silicon-only",
+   "path": "apps/picnais/docs/adr/ADR-0002-apple-silicon-only.md",
+   "title": "ADR-0002: Apple Silicon only",
+   "application": "picnais",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0002: Apple Silicon only\n\nStatus: Accepted for architecture (2026-12-20); minimum macOS version and bundle identifier pending owner decision PCN-FND-01\n\nTasks: PCN-FND-01, PCN-FND-03, PCN-FND-04\n\n## Context\n\nThe current scope is macOS on Apple Silicon. The Release configuration builds `arm64` and `x86_64`; the deployment target is macOS 26.6.2; the bundle identifier is the template placeholder `devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).$(PRODUCT_NAME:rfc1034identifier)`. Metal performance gates assume unified memory.\n\n## Decision\n\n- Build `arm64` only in every configuration (`ARCHS = arm64`, no `x86_64`).\n- The owner chooses the minimum macOS version in PCN-FND-01, taking into account the Liquid Glass APIs of the [material design system](../specs/macos/02_MATERIAL_DESIGN_SYSTEM.md).\n- The owner chooses a real reverse-DNS bundle identifier and the UTType naming convention for Ownais applications in PCN-FND-01.\n\n## Consequences\n\nSmaller binaries, a single GPU family to test, no Rosetta paths. Intel Macs are unsupported.\n\n## Alternatives\n\nUniversal binaries were rejected: they double test effort for hardware outside the scope.\n"
+  },
+  {
+   "id": "apps/picnais/docs/adr/ADR-0003-swift-cpu-reference",
+   "path": "apps/picnais/docs/adr/ADR-0003-swift-cpu-reference.md",
+   "title": "ADR-0003: Swift CPU reference as numerical oracle",
+   "application": "picnais",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0003: Swift CPU reference as numerical oracle\n\nStatus: Accepted for macOS (2026-12-20); cross-platform reference decided in PCN-WEB-01\n\nTasks: PCN-CTR-06, PCN-IMG-01 to PCN-IMG-08, PCN-GPU-12, PCN-WEB-01\n\n## Context\n\nThe [image processing pipeline](../specs/02_IMAGE_PROCESSING_PIPELINE.md) defines operations and acceptance vectors. The [WASM and WebGPU engine](../specs/web/01_WASM_AND_WEBGPU_ENGINE.md) implies a Rust core for the web. GPU output needs an oracle.\n\n## Decision\n\nA Swift CPU implementation (`CPUReference`) of every operation is the oracle for macOS. Fixtures and reference vectors are stored as data (PCN-CTR-05) so future Android and Web implementations are tested against the same data, regardless of their language.\n\n## Consequences\n\nGPU kernels are verified against the reference with the tolerances of the fixture corpus. Changing numerical semantics requires a new fixture version.\n\n## Alternatives\n\nA shared Rust core for all platforms was deferred to PCN-WEB-01: it would add a toolchain to the macOS build before it is needed.\n"
+  },
+  {
+   "id": "apps/picnais/docs/adr/ADR-0004-profile-extension-and-envelope-magic",
+   "path": "apps/picnais/docs/adr/ADR-0004-profile-extension-and-envelope-magic.md",
+   "title": "ADR-0004: Profile extension `.picnais` and envelope magic `PNIS`",
+   "application": "picnais",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0004: Profile extension `.picnais` and envelope magic `PNIS`\n\nStatus: Accepted (2026-12-20)\n\nTasks: PCN-PRF-03, PCN-PRF-06\n\n## Context\n\nThe original specifications used the misspelled product name; the [camera profile schema](../specs/01_CAMERA_PROFILE_SCHEMA.md) was corrected to the `.picnais` extension and `urn:picnais:profile:1` schema identifier. The binary envelope starts with the 4-byte magic `PNIS`, which is a format constant rather than the misspelling.\n\n## Decision\n\nKeep `.picnais` as the profile file extension and `PNIS` as the envelope magic. The UTType identifier follows the convention chosen in PCN-FND-01.\n\n## Consequences\n\nNo migration is needed; existing test vectors remain valid. Changing the magic later would require a new envelope version.\n\n## Alternatives\n\nChanging the magic to `PNAS` was rejected: no files exist that would benefit, and it adds churn.\n"
+  },
+  {
+   "id": "apps/picnais/docs/adr/ADR-0005-authored-coefficients-and-calibration",
+   "path": "apps/picnais/docs/adr/ADR-0005-authored-coefficients-and-calibration.md",
+   "title": "ADR-0005: Authored coefficients until calibration",
+   "application": "picnais",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0005: Authored coefficients until calibration\n\nStatus: Accepted (2026-12-20)\n\nTasks: PCN-PRF-04, PCN-CAL-01, PCN-CAL-02, PCN-CAL-03\n\n## Context\n\nThe [camera profile schema](../specs/01_CAMERA_PROFILE_SCHEMA.md) separates published hardware facts (sensor size, resolution, lens range) from rendering coefficients (color matrix, tone curve, noise, bloom, sharpening) that were not measured on real cameras.\n\n## Decision\n\nProfiles mark every coefficient that was not measured as authored. The application never claims physical fidelity for authored values. The calibration program (phase PCN-F6, future scope) measures them with the real cameras and publishes calibrated profile revisions.\n\n## Consequences\n\nVersion 1.0 ships aesthetic emulations clearly labelled as such. Calibration does not block the current scope and does not count in current progress.\n\n## Alternatives\n\nCalibrating before release was rejected because it needs the physical cameras and a measurement setup that the owner schedules separately (PCN-CAL-01).\n"
+  },
+  {
+   "id": "apps/picnais/docs/construction-plan",
+   "path": "apps/picnais/docs/construction-plan.md",
+   "title": "Picnais construction plan",
+   "application": "picnais",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Current state (2026-12-20)",
+     "anchor": "current-state-2026-12-20"
+    },
+    {
+     "level": 2,
+     "text": "Phases",
+     "anchor": "phases"
+    },
+    {
+     "level": 2,
+     "text": "Parallel groups",
+     "anchor": "parallel-groups"
+    },
+    {
+     "level": 2,
+     "text": "Agents",
+     "anchor": "agents"
+    },
+    {
+     "level": 2,
+     "text": "Risks",
+     "anchor": "risks"
+    }
+   ],
+   "content": "# Picnais construction plan\n\nStructured source: `apps/picnais/plan/phases.json`, `apps/picnais/plan/tasks.json` and `apps/picnais/prompts/`. This document explains the order; the panel shows live status.\n\n## Current state (2026-12-20)\n\nThe code repository is a local Git repository without remote, created from the Xcode 27 multiplatform SwiftUI template:\n\n- SwiftUI entry point and multiplatform settings, while the architecture requires an AppKit host for macOS.\n- Release builds `arm64` and `x86_64`, while the scope is Apple Silicon only.\n- Deployment target macOS 26.6.2; placeholder bundle identifier.\n- No packages, modules, tests, Metal files, Quick Look extension, document types or AppIcon; no `.gitignore` and `xcuserdata` tracked.\n\nPhase PCN-F0 fixes all of these before any feature work.\n\n## Phases\n\n| Phase | Goal | Gate |\n| --- | --- | --- |\n| PCN-F0 Cimientos | Owner decisions (PCN-FND-01), AppKit host, arm64 only, signing, PicnaisKit modules, tests, comment check, hygiene, CI, formatting | CI green on a clean clone with the source check |\n| PCN-F1 Contratos y dominio | Domain types, render contracts, document format, layer wire format, fixture corpus, reference vectors | Tag `contract-v1` |\n| PCN-F2 Perfiles y referencia CPU | Profile reader, validation, envelope, store; CPU reference of every operation; AssetIO; DocumentState | CPU reference passes all v1 vectors |\n| PCN-F3 Motor Metal e interfaz | Metal kernels, graph, preview, tiled export, parity; windows, panels and materials | GPU parity suite green |\n| PCN-F4 Integración macOS | Renderer to presentation, export queue, Finder, Services, Quick Look, lifecycle, recovery | End-to-end import, edit, save, export |\n| PCN-F5 Calidad y lanzamiento | Performance, memory, accessibility, signing, notarization, owner acceptance | Version 1.0 accepted by the owner |\n| PCN-F6 Calibración (future) | Measure the real cameras and replace authored coefficients | Not counted in current progress |\n| PCN-F7 Android (future) | Kotlin, NDK, Vulkan/GLES port | Not counted |\n| PCN-F8 Web (future) | WASM, WebGPU/WebGL2 port | Not counted |\n\n## Parallel groups\n\nWithin a phase, prompts of the same group run in parallel with disjoint owned paths; groups run in order. Example: in PCN-F2 group G1, profiles (Grok), CPU reference color and optics (Claude), CPU reference noise and JPEG (Gemini) and AssetIO (Grok) run together because each owns its own module folder and depends only on `contract-v1`.\n\n## Agents\n\nClaude is the integrator and owns shared contracts, project files and integration prompts; Grok and Gemini implement modules and review. acmis owns decisions (PCN-FND-01, PCN-QLT-08, PCN-CAL-01). See [coordination](../../../docs/coordination.md).\n\n## Risks\n\n- Liquid Glass APIs and the macOS deployment target must agree (decided in PCN-FND-01).\n- JPEG simulation parity between CPU and GPU is the largest numerical risk (PCN-IMG-06, PCN-GPU-07).\n- Fidelity claims depend on calibration, which is future scope ([ADR-0005](adr/ADR-0005-authored-coefficients-and-calibration.md)).\n"
+  },
+  {
+   "id": "apps/picnais/docs/contract-gaps",
+   "path": "apps/picnais/docs/contract-gaps.md",
+   "title": "Picnais contract gaps",
+   "application": "picnais",
+   "section": "general",
+   "headings": [],
+   "content": "# Picnais contract gaps\n\nOpen points found while importing the specifications (2026-12-20). Each gap has the task that closes it. Gaps are closed by updating the specification or writing an ADR, following the [documentation standard](../../../docs/documentation-standard.md#7-when-implementation-contradicts-the-architecture).\n\n| Specification | Gap | Closed by |\n| --- | --- | --- |\n| [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | No full document v1 JSON schema or example | PCN-CTR-03 |\n| Master architecture | Undo and add-layer commands deferred | PCN-MAC-01 |\n| Master architecture | Presentation adapter and export sink only in prose; `RenderTicket` lacks extent and format | PCN-CTR-02 |\n| Master architecture | No error types for AssetIO and ProfileStore | PCN-IMG-09, PCN-PRF-05 |\n| Master architecture | No package and file layout | PCN-FND-05, [repository layout](repository-layout.md) |\n| [Camera profile schema](specs/01_CAMERA_PROFILE_SCHEMA.md) | UTType identifier for `.picnais` undefined | PCN-FND-01, PCN-PRF-06 |\n| Camera profile schema | Profile store layout and index format unspecified | PCN-PRF-05 |\n| Camera profile schema | Quantization index letters swapped relative to the pipeline (8u+v with u vertical against 8v+u with u horizontal) | PCN-CTR-06 |\n| [Image processing pipeline](specs/02_IMAGE_PROCESSING_PIPELINE.md) | No fixture file format or location | PCN-CTR-05 |\n| Image processing pipeline | Noise statistical tolerance and ICC acceptance thresholds not numeric | PCN-CTR-06 |\n| [AppKit window system](specs/macos/01_APPKIT_WINDOW_SYSTEM.md) | No persisted panel layout schema, menu and shortcut map or window restoration contract | PCN-MAC-03 |\n| [Material design system](specs/macos/02_MATERIAL_DESIGN_SYSTEM.md) | No token table; default material undecided | PCN-MAC-04 |\n| [Metal render engine](specs/macos/03_METAL_RENDER_ENGINE.md) | Export sink and memory governor protocols; target encoders; reference device | PCN-CTR-02, PCN-GPU-11, PCN-QLT-01 |\n| [Lifecycle and idle mode](specs/macos/04_LIFECYCLE_AND_IDLE_MODE.md) | Coordinator API and resumable export metadata | PCN-MAC-11 |\n| [Android architecture](specs/android/01_ARCHITECTURE_AND_NDK.md) | Minimum API level | PCN-AND-01 (future) |\n| [WASM and WebGPU engine](specs/web/01_WASM_AND_WEBGPU_ENGINE.md) | Rust reference against the Swift reference | PCN-WEB-01 (future), [ADR-0003](adr/ADR-0003-swift-cpu-reference.md) |\n| [File system and workers](specs/web/03_FILE_SYSTEM_AND_WORKERS.md) | Worker message schemas | PCN-WEB-04 (future) |\n| All | Bundle identifier and UTType naming convention for Ownais applications | PCN-FND-01 |\n"
+  },
+  {
+   "id": "apps/picnais/docs/product-vision",
+   "path": "apps/picnais/docs/product-vision.md",
+   "title": "Picnais product vision",
+   "application": "picnais",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Purpose",
+     "anchor": "purpose"
+    },
+    {
+     "level": 2,
+     "text": "Users",
+     "anchor": "users"
+    },
+    {
+     "level": 2,
+     "text": "Principles",
+     "anchor": "principles"
+    },
+    {
+     "level": 2,
+     "text": "Scope now",
+     "anchor": "scope-now"
+    },
+    {
+     "level": 2,
+     "text": "Future scope",
+     "anchor": "future-scope"
+    },
+    {
+     "level": 2,
+     "text": "Non-goals",
+     "anchor": "non-goals"
+    }
+   ],
+   "content": "# Picnais product vision\n\n## Purpose\n\nPicnais makes imported photographs look as if they had been taken with specific early digital cameras (first profiles: Sony DSC-F505 and Nikon Coolpix 950) and applies optical effects such as bloom, softness, vignetting, sensor noise and JPEG artifacts. Every change is reversible: the original file is never modified; a Picnais document stores a recipe of layers that renders the result on demand.\n\n## Users\n\nA single photographer-owner today (acmis), working on a recent Apple Silicon Mac, who wants a fast, native, fully offline tool. Later, the same recipes on Android and in the browser.\n\n## Principles\n\n- Non-destructive: originals are read-only, identified by SHA-256; exports are new files.\n- Honest emulation: values derived from published hardware facts are labelled; authored (aesthetic) coefficients are labelled as authored until a calibration program measures them ([ADR-0005](adr/ADR-0005-authored-coefficients-and-calibration.md)).\n- Deterministic: the same document, profile and settings produce the same pixels within documented tolerances, on CPU and GPU.\n- Native: AppKit host and Metal rendering on macOS ([ADR-0001](adr/ADR-0001-appkit-application-host.md)); no web views for the core interface.\n- Private: no network access, no telemetry, sandboxed with user-selected file access.\n\n## Scope now\n\nmacOS desktop application for Apple Silicon only ([ADR-0002](adr/ADR-0002-apple-silicon-only.md)): import, layer stack, camera profiles, live preview, tiled export, Finder and Quick Look integration, release build signed and notarized.\n\n## Future scope\n\n- Calibration program with the real cameras (phase PCN-F6).\n- Android port (phase PCN-F7) and Web port (phase PCN-F8), sharing profiles, document format and reference vectors.\n\nThese phases are planned but excluded from current progress.\n\n## Non-goals\n\nRAW development, general photo management, cloud sync, AI generation, Intel Macs, iOS and visionOS.\n"
+  },
+  {
+   "id": "apps/picnais/docs/repository-layout",
+   "path": "apps/picnais/docs/repository-layout.md",
+   "title": "Picnais code repository layout",
+   "application": "picnais",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Dependency rules",
+     "anchor": "dependency-rules"
+    }
+   ],
+   "content": "# Picnais code repository layout\n\nTarget layout after phase PCN-F0. Construction prompts own paths in this tree; the builder rejects overlapping ownership inside a parallel group. The Xcode project itself is not stored in Ownais.\n\n```text\nPicnais.xcodeproj                 integrator\nPicnais/\n  App/Composition                 AppHost composition root\n  App/Services                    macOS Services provider\n  App/Lifecycle                   lifecycle wiring\n  Info.plist                      document types, UTType declarations\n  Picnais.entitlements\n  Assets.xcassets                 AppIcon\nPackages/PicnaisKit/\n  Package.swift                   integrator\n  Sources/Domain                  domain values, document format, layer wire format\n  Sources/RenderContracts\n  Sources/FixtureKit              fixture corpus reader and comparators\n  Sources/ProfileSchema\n  Sources/ProfileStore\n  Sources/CPUReference/{Color,Spatial,Bloom,Noise,JPEG,Composition}\n  Sources/AssetIO\n  Sources/DocumentState\n  Sources/MetalRenderer/{Device,Resources,Graph,Preview,Export}\n  Sources/MetalKernels/{Color,Spatial,Bloom,Noise,JPEG,Blend}\n  Sources/AppKitUI/{Workspace,Panels,Materials,Presentation,ExportQueue,Import}\n  Sources/Lifecycle\n  Tests/<Module>Tests[/<area>]\n  Tests/ParityTests\n  Tests/IntegrationTests\nExtensions/QuickLookThumbnail\nFixtures/                         versioned fixture corpus\nTools/SourceCheck                 SwiftSyntax comment check\nTools/Fixtures                    fixture generation\nTools/Benchmarks\nTools/Release                     signing and notarization scripts\nReports/{Performance,Memory,Parity,Accessibility,Release}\n.github/workflows                 CI\n.swift-format\n.gitignore\n```\n\n## Dependency rules\n\n`Domain` depends on nothing. `RenderContracts` depends on `Domain`. Renderers, stores and UI depend on contracts, never on each other's implementation, except `AppHost` which composes everything. `CPUReference` depends on `Domain`, `RenderContracts` and `ProfileSchema` only and is the numerical oracle. `MetalKernels` holds `.metal` sources only. The rules are enforced by `Package.swift` target dependencies (PCN-FND-05).\n"
+  },
+  {
+   "id": "apps/picnais/docs/requirements",
+   "path": "apps/picnais/docs/requirements.md",
+   "title": "Picnais requirements",
+   "application": "picnais",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Functional",
+     "anchor": "functional"
+    },
+    {
+     "level": 2,
+     "text": "Non-functional",
+     "anchor": "non-functional"
+    },
+    {
+     "level": 2,
+     "text": "Constraints",
+     "anchor": "constraints"
+    },
+    {
+     "level": 2,
+     "text": "Traceability",
+     "anchor": "traceability"
+    }
+   ],
+   "content": "# Picnais requirements\n\nRequirement IDs are stable. Detailed contracts are in the [specifications](specs/00_MASTER_ARCHITECTURE.md); acceptance criteria per task are in `apps/picnais/plan/tasks.json`.\n\n## Functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-DOC-01 | Open, save and reopen a document that references originals by bookmark and SHA-256 and stores an ordered layer recipe (document format v1). | PCN-CTR-03, PCN-MAC-01 |\n| REQ-DOC-02 | Undo and redo every document command. | PCN-MAC-01 |\n| REQ-PRF-01 | Install, validate, list and remove camera profiles in JSON and in the `.picnais` binary envelope. | PCN-PRF-01, PCN-PRF-02, PCN-PRF-03, PCN-PRF-05 |\n| REQ-PRF-02 | Ship the Sony DSC-F505 and Nikon Coolpix 950 profiles. | PCN-PRF-04 |\n| REQ-PRF-03 | Quarantine corrupt or invalid profiles with a typed reason. | PCN-PRF-06 |\n| REQ-IMG-01 | Apply the pipeline in the order of the [image processing pipeline](specs/02_IMAGE_PROCESSING_PIPELINE.md). | PCN-IMG-01 to PCN-IMG-08 |\n| REQ-IMG-02 | Never modify an original file; honour orientation and embedded ICC profiles. | PCN-IMG-09 |\n| REQ-GPU-01 | Live preview at interactive rates with mip levels and generation cancellation. | PCN-GPU-10, PCN-MAC-06 |\n| REQ-GPU-02 | Export at full resolution by tiles with halos, streamed to disk and replaced atomically. | PCN-GPU-11, PCN-MAC-07 |\n| REQ-MAC-01 | Floating tool panels with snapping, collapse and attachment; materials Liquid Glass, glassmorphism and neumorphism with accessibility fallbacks. | PCN-MAC-03, PCN-MAC-04, PCN-MAC-05 |\n| REQ-MAC-02 | Document types, drag and drop, Dock opening, Services and Quick Look thumbnails. | PCN-MAC-08, PCN-MAC-09, PCN-MAC-10 |\n\n## Non-functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-PER-01 | Performance gates of the [Metal render engine](specs/macos/03_METAL_RENDER_ENGINE.md) met on the reference Mac named in PCN-QLT-01. | PCN-QLT-01 |\n| REQ-MEM-01 | Memory budgets respected; idle mode releases GPU caches as specified in [lifecycle and idle mode](specs/macos/04_LIFECYCLE_AND_IDLE_MODE.md). | PCN-GPU-02, PCN-MAC-11, PCN-MAC-12, PCN-QLT-02 |\n| REQ-PAR-01 | GPU output matches the Swift CPU reference within the documented tolerances. | PCN-GPU-12, PCN-QLT-03 |\n| REQ-ACC-01 | VoiceOver labels, keyboard access, Reduce Transparency and Increase Contrast fallbacks. | PCN-QLT-04 |\n| REQ-SEC-01 | App Sandbox with user-selected file access; no network entitlement; hardened runtime. | PCN-FND-04, PCN-QLT-05 |\n| REQ-PRV-01 | No telemetry; diagnostics never include image content or file paths. | PCN-MAC-12 |\n| REQ-SRC-01 | Zero comments in authored source, enforced in CI. | PCN-FND-07, PCN-FND-09 |\n\n## Constraints\n\n- macOS on Apple Silicon only (`arm64`); minimum macOS version decided in PCN-FND-01 ([ADR-0002](adr/ADR-0002-apple-silicon-only.md)).\n- AppKit host; SwiftUI only where a specification allows it ([ADR-0001](adr/ADR-0001-appkit-application-host.md)).\n- Swift CPU reference is the numerical oracle ([ADR-0003](adr/ADR-0003-swift-cpu-reference.md)).\n- Profile extension `.picnais`, envelope magic `PNIS` ([ADR-0004](adr/ADR-0004-profile-extension-and-envelope-magic.md)).\n\n## Traceability\n\nEvery requirement maps to tasks above; every task maps to a prompt in `apps/picnais/prompts/`; the panel shows status and evidence per task.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE",
+   "path": "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
+   "title": "Picnais architecture",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Scope and decisions",
+     "anchor": "scope-and-decisions"
+    },
+    {
+     "level": 2,
+     "text": "Dependency graph",
+     "anchor": "dependency-graph"
+    },
+    {
+     "level": 2,
+     "text": "Values and boundaries",
+     "anchor": "values-and-boundaries"
+    },
+    {
+     "level": 2,
+     "text": "State and data flow",
+     "anchor": "state-and-data-flow"
+    },
+    {
+     "level": 2,
+     "text": "Persistence and concurrency",
+     "anchor": "persistence-and-concurrency"
+    },
+    {
+     "level": 2,
+     "text": "Source code policy",
+     "anchor": "source-code-policy"
+    },
+    {
+     "level": 2,
+     "text": "Delivery and verification",
+     "anchor": "delivery-and-verification"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    },
+    {
+     "level": 2,
+     "text": "Contract completion and integration",
+     "anchor": "contract-completion-and-integration"
+    },
+    {
+     "level": 2,
+     "text": "Delivery gates",
+     "anchor": "delivery-gates"
+    },
+    {
+     "level": 2,
+     "text": "Layer wire representation",
+     "anchor": "layer-wire-representation"
+    },
+    {
+     "level": 2,
+     "text": "Job state contract",
+     "anchor": "job-state-contract"
+    },
+    {
+     "level": 2,
+     "text": "Source checks",
+     "anchor": "source-checks"
+    }
+   ],
+   "content": "# Picnais architecture\n\n## Scope and decisions\n\nPicnais is the flagship creative application of Ownais. It applies reversible camera and optical emulation to imported photographs. The original bytes remain immutable. A document stores an ordered recipe, references to source assets and profile revisions, and presentation state. Export always evaluates a frozen recipe at requested output dimensions. macOS is the MVP. Android and web are planned ports sharing the mathematical contract and fixture corpus.\n\nThe initial profiles are creative approximations of the Sony DSC-F505 and Nikon Coolpix 950. Published camera specifications establish the hardware context. The matrices, curves, noise and bloom coefficients in this specification are authored starting values, not measured camera response or recovered firmware. A calibration program must precede any claim of physical fidelity.\n\n## Dependency graph\n\nArrows point from consumer to dependency. Each module has a separately owned package target and test target.\n\n```text\nAppHost -> AppKitUI, DocumentState, AssetIO, MetalRenderer, ProfileStore\nAppKitUI -> DocumentState, RenderContracts\nDocumentState -> Domain, RenderContracts\nAssetIO -> Domain\nProfileStore -> Domain, ProfileSchema\nMetalRenderer -> RenderContracts, Domain, MetalKernels\nRenderContracts -> Domain\nProfileSchema -> Domain\nMetalKernels -> Metal\nDomain -> Swift standard library\n```\n\nDomain and RenderContracts import no AppKit, Metal, Core Image or persistence framework. AssetIO owns sandbox access and decoding. MetalRenderer owns GPU objects and scheduling. AppKitUI owns windows and gestures. DocumentState serializes commands and publishes immutable snapshots. ProfileStore owns installed profile storage and change notifications. AppHost alone wires concrete implementations. Shared ABI changes require a versioned contract change and conformance tests before consumers merge.\n\n## Values and boundaries\n\nUse UUID for document-local identity and SHA-256 for content identity. Persist identifiers as lowercase strings. All cross-actor payloads must be Sendable values. GPU handles remain inside the renderer. The following interfaces are the initial Swift contract. Render outputs refer to renderer-owned resources with explicit release and never imply ownership of an MTLTexture.\n\n```swift\nimport Foundation\n\npublic struct PixelExtent: Sendable, Codable, Equatable {\n    public let width: Int\n    public let height: Int\n}\n\npublic enum BlendMode: String, Sendable, Codable {\n    case normal, multiply, screen, overlay\n}\n\npublic struct ProfileReference: Sendable, Codable, Equatable {\n    public let identifier: String\n    public let revision: Int\n    public let sha256: String\n}\n\npublic struct CameraLayer: Sendable, Codable, Identifiable {\n    public let id: UUID\n    public let profile: ProfileReference\n    public let opacity: Float\n    public let blend: BlendMode\n    public let enabled: Bool\n    public let seed: UInt64\n}\n\npublic enum OpticalEffect: Sendable, Codable {\n    case unsharp(radiusPixels: Float, amount: Float)\n    case vignette(strength: Float)\n    case bloom(threshold: Float, strength: Float, verticalSigma: Float, radialSigma: Float, verticalMix: Float)\n    case noise(lumaRead: Float, lumaShot: Float, chromaRead: Float, chromaShot: Float)\n}\n\npublic struct EffectLayer: Sendable, Codable, Identifiable {\n    public let id: UUID\n    public let effect: OpticalEffect\n    public let opacity: Float\n    public let blend: BlendMode\n    public let enabled: Bool\n    public let seed: UInt64\n}\n\npublic enum RecipeLayer: Sendable, Codable, Identifiable {\n    case camera(CameraLayer)\n    case effect(EffectLayer)\n\n    public var id: UUID {\n        switch self {\n        case .camera(let layer): return layer.id\n        case .effect(let layer): return layer.id\n        }\n    }\n}\n\npublic struct RecipeSnapshot: Sendable {\n    public let documentID: UUID\n    public let generation: UInt64\n    public let assetDigest: String\n    public let layers: [RecipeLayer]\n}\n\npublic struct RenderTicket: Sendable, Hashable {\n    public let id: UUID\n    public let generation: UInt64\n}\n\npublic enum RenderFailure: Error, Sendable {\n    case invalidExtent\n    case missingAsset\n    case missingProfile\n    case unsupportedProfile\n    case allocationFailed\n    case deviceUnavailable\n    case executionFailed\n    case cancelled\n}\n\npublic protocol ImageRendering: Sendable {\n    func render(_ request: RenderRequest) async throws(RenderFailure) -> RenderTicket\n    func release(_ ticket: RenderTicket) async\n}\n\npublic struct RenderRequest: Sendable {\n    public let snapshot: RecipeSnapshot\n    public let extent: PixelExtent\n    public let quality: RenderQuality\n}\n\npublic enum RenderQuality: String, Sendable {\n    case preview, export\n}\n\npublic protocol DocumentCommandHandling: Sendable {\n    func apply(_ command: DocumentCommand) async throws -> RecipeSnapshot\n}\n\npublic enum DocumentCommand: Sendable {\n    case insertLayer(RecipeLayer, Int)\n    case setOpacity(UUID, Float)\n    case setBlend(UUID, BlendMode)\n    case setEnabled(UUID, Bool)\n    case moveLayer(UUID, Int)\n    case removeLayer(UUID)\n}\n```\n\nA ticket is an opaque lease. Presentation uses a renderer-owned adapter that resolves the lease to a drawable on the rendering executor. An export uses a separate streaming sink contract defined in the Metal specification. Release is idempotent. Validate finite opacity in [0,1], positive extents and unique layer IDs at command admission. Reject missing IDs and out-of-range moves. Add-layer commands are admitted only after the referenced profile is pinned.\n\n## State and data flow\n\n1. AssetIO acquires a security-scoped URL when needed, reads orientation and ICC metadata, computes the source digest and stages immutable source bytes.\n2. DocumentState commits an asset reference and recipe as a new generation. A command produces an inverse command or a prior snapshot for undo. Coalesce slider drags into one undo transaction.\n3. ProfileStore resolves exact content hashes. A missing profile leaves the layer disabled for evaluation and visibly unresolved. Never substitute a newer revision silently.\n4. The preview coordinator requests a bounded proxy for the latest generation. The renderer compiles a dependency graph, evaluates it and returns a lease.\n5. The main actor presents only a matching generation and releases stale tickets. A newer preview cancels queued work and marks submitted work obsolete.\n6. Export pins source, profile bytes, recipe, color settings and seed. Subsequent edits cannot change the job. Stream tiles into a temporary destination and atomically replace the final file after successful encoding.\n\n## Persistence and concurrency\n\nDocument format version 1 stores schemaVersion, documentID, asset references, ordered layers, and export settings. Store UI layout separately in application preferences. Use sorted-key JSON for stable diffs, with explicit version migration and validated decode. Save via a sibling temporary file and atomic replacement. Keep original assets in a document package or use bookmarks with a missing-file relink flow. Never modify originals.\n\nUse a serial state actor for mutations, a bounded render executor for GPU submissions and independent export tasks under a shared memory governor. AppKit runs on MainActor. No synchronous GPU waits on the main thread. Cancellation is cooperative after GPU submission. Resource destruction follows completion handlers.\n\n## Source code policy\n\nSource code must contain zero inline or block comments in Swift, Metal, C++, Kotlin, Rust, JavaScript and other implementation languages. Documentation comments are prohibited too. Explain decisions in these specifications and architecture records. Use descriptive names, explicit units, small functions, typed errors and narrow interfaces. CI must inspect parsed source trivia or language-aware tokens for comments, excluding string literals and required tool-generated files from the authored-source scope. Avoid comment-based lint suppressions. Keep generated files outside authored-source checks and document generator ownership.\n\n## Delivery and verification\n\nBuild Domain and schema fixtures first, then renderer and state independently against frozen contracts. UI uses a fake renderer until integration. AssetIO supplies orientation and color fixtures. Require unit tests for every command, migration, blend and validation rule. GPU tests compare linear float output against a CPU reference with absolute tolerance 0.002 for nonrandom operations and separately calibrated statistical tests for noise. Test cancellation, memory pressure, device failure and export atomicity. Review public API changes centrally to avoid conflicting edits.\n\n## References\n\nPlatform contracts and implementation details are linked in the platform documents. Camera provenance and calibration limits are recorded in the profile specification.\n\n## Contract completion and integration\n\nThe Swift declarations above define value fields. Public package types must expose explicit public initializers for validated construction, since synthesized memberwise initializers are internal. Provide throwing factories for externally supplied extents and layer values. Define add-layer and undo commands in the state package after resolving a pinned profile. A layer insertion uses a stable UUID and an index in 0...count. A move index is the final index after removal. Every accepted edit increments generation once. Undo restores content with a new generation.\n\nThe renderer adapter offers a main-actor presentation method accepting a RenderTicket and a drawable provider owned by the UI. The adapter rejects expired tickets and mismatched generations. A successful presentation retains the resource until GPU completion. The release operation removes the caller lease and schedules reclamation after all GPU consumers finish. A fake renderer implements the same lifecycle for UI tests.\n\nUse a Swift package per independently owned module or a target with equivalent dependency restrictions. Keep shader resources within MetalKernels and load them through the package bundle. AppHost supplies the dependency injection composition root. The current Xcode project is an initial shell and requires an AppKit application entry point before core window integration.\n\nDocument v1 persists the source digest, source dimensions, orientation normalization, normalized crop rectangle, ordered layers, profile digests and seeds. Serialize UInt64 seeds as decimal strings in the external document format to preserve precision in JavaScript. Document loading validates bounds before allocating images. Unknown document versions open read-only only if safely inspectable.\n\n## Delivery gates\n\n1. Freeze schema and reference vectors, including identity, impulse, color bars and transparent edges.\n2. Implement Domain and ProfileSchema with malformed input tests and golden profile parsing.\n3. Implement AssetIO and state with fixtures for EXIF orientations, ICC conversion, undo and missing assets.\n4. Implement CPU reference and Metal graph independently, then compare fixtures and tiled exports.\n5. Connect AppKit panels using fake rendering, then integrate presentation and lifecycle transitions.\n6. Measure performance on an identified Apple Silicon device and record OS, GPU, input size, thermal state and percentile frame times.\n7. Port the shared fixture corpus to Android and web. Gate each backend on the same error bounds.\n\nEach change to numerical semantics requires a new fixture version and a compatibility decision. Record ownership of files before parallel implementation. Merge contract changes first and avoid simultaneous edits to shared declarations.\n\n## Layer wire representation\n\nUse an explicit tagged JSON object for each layer, with type equal to camera or effect, an id string, enabled boolean, opacity number, blend string and seed decimal string. A camera layer adds profile with identifier, revision and sha256. An effect layer adds effect with kind equal to unsharp, vignette, bloom or noise and a parameters object. Parameter names, units and bounds match the corresponding profile fields. Unsharp uses radiusPixels and amount. Vignette uses strength in [0,1]. Bloom and noise use the complete corresponding profile objects. Reject unknown keys in v1. Implement explicit Codable encoding for this representation. Swift enum synthesis is not the wire format.\n\nStandalone effects operate on the document raster using a stored reference sensor extent of 1600 × 1200 unless the document specifies another validated extent. The same scaling and halo rules apply. Camera layers execute the full profile. An effect layer executes only its named operation. Use effect opacity and blend with the same composition contract. Profiles are immutable; users can add an independent effect to adjust a look without modifying installed bytes.\n\n## Job state contract\n\nExport jobs transition queued to running to completed, failed or cancelled. Running may enter pausing and paused at a committed strip boundary, then return to running. Cancellation is idempotent and can occur from queued or paused. A terminal job cannot restart. Retry creates a new job with the same frozen inputs and a new ID. Progress is monotonic within an attempt and includes committed rows and total rows. Only the destination owner may finalize or delete temporary files.\n\n## Source checks\n\nRun language-aware checks in CI on authored source files. For Swift, inspect trivia with SwiftSyntax and reject line, block and documentation comment trivia. For Metal and C++, use a lexer that distinguishes comments from quoted strings and preprocessor tokens. Apply equivalent parsers to Kotlin, Rust and JavaScript. Reject new suppression comments and documentation comments. Allow generated files only through an explicit generated-directory inventory. The source policy covers test code and examples intended for copying into source files.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/01_CAMERA_PROFILE_SCHEMA",
+   "path": "apps/picnais/docs/specs/01_CAMERA_PROFILE_SCHEMA.md",
+   "title": "Camera profile format",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Hardware evidence and calibration status",
+     "anchor": "hardware-evidence-and-calibration-status"
+    },
+    {
+     "level": 2,
+     "text": "Wire contract",
+     "anchor": "wire-contract"
+    },
+    {
+     "level": 2,
+     "text": "Sony DSC-F505 profile",
+     "anchor": "sony-dsc-f505-profile"
+    },
+    {
+     "level": 2,
+     "text": "Nikon Coolpix 950 profile",
+     "anchor": "nikon-coolpix-950-profile"
+    },
+    {
+     "level": 2,
+     "text": "Binary envelope",
+     "anchor": "binary-envelope"
+    },
+    {
+     "level": 2,
+     "text": "Identity and installation",
+     "anchor": "identity-and-installation"
+    },
+    {
+     "level": 2,
+     "text": "Semantic validation",
+     "anchor": "semantic-validation"
+    },
+    {
+     "level": 2,
+     "text": "Parameter interpretation",
+     "anchor": "parameter-interpretation"
+    },
+    {
+     "level": 2,
+     "text": "Calibration protocol",
+     "anchor": "calibration-protocol"
+    },
+    {
+     "level": 2,
+     "text": "Error categories",
+     "anchor": "error-categories"
+    },
+    {
+     "level": 2,
+     "text": "Compatibility rules",
+     "anchor": "compatibility-rules"
+    },
+    {
+     "level": 2,
+     "text": "Validation cases",
+     "anchor": "validation-cases"
+    }
+   ],
+   "content": "# Camera profile format\n\n## Hardware evidence and calibration status\n\nThe Sony DSC-F505 was announced in 1999 with a 1/2-inch type 2.1 MP Super HAD CCD, 1600 × 1200 output and a 5× Carl Zeiss zoom with approximately 35–190 mm equivalent coverage and f/2.8–3.3 aperture. Contemporary review identifies a primary-color filter arrangement. The Nikon Coolpix 950 uses a 1/2-inch type 2.11 MP CCD, 1600 × 1200 output and a 7–21 mm Nikkor 3× zoom, approximately 38–115 mm equivalent, f/2.6–4. It offered TIFF and multiple JPEG compression settings. Optical format is a historical designation, not a literal sensor diagonal.\n\nThe requested red/blue emphasis, vertical bloom and shadow chroma for Sony and warm-green midtones, strong sharpening and JPEG texture for Nikon are artistic targets. The sources do not establish numerical color matrices, blooming thresholds, sensor bit depth, noise coefficients or quantization tables. All such values below are authored simulation parameters. The sensor bit depth is a simulated precision. Nikon mosaic is unknown. The profile tables are representative JPEG tables, not camera-extracted tables. Lens blur/sharpening is a tunable approximation.\n\nSources: [Sony review](https://www.dpreview.com/reviews/1796930185/sonydscf505/), [Sony contemporary announcement](https://pc.watch.impress.co.jp/docs/article/990823/sony.htm), [Nikon review](https://www.dpreview.com/reviews/4563530139/nikoncp950/), [Nikon manual](https://www.nikonusa.com/pdf/manuals/coolpix/cp950rm.pdf).\n\n## Wire contract\n\nA .json file contains UTF-8 JSON with no byte order mark. A .picnais file may contain that same JSON or the binary envelope defined below. The payload representation is identical. Reject duplicate keys, invalid UTF-8, nonfinite numbers, unknown fields and files larger than 256 KiB. Parse numbers as finite double values before conversion to float32. JSON Schema 2020-12 follows. Matrix rows multiply column RGB in linear Rec.709 primaries with D65 white. Curves contain five ordered [input, output] pairs. Require strictly increasing inputs, nondecreasing outputs and input endpoints 0 and 1. Quantization arrays use natural row-major frequency order, with index 8u+v for vertical frequency u and horizontal frequency v. Sigma and optical radius use virtual sensor pixels. Additional semantic checks apply after schema validation.\n\n\n```json\n{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$id\": \"urn:picnais:profile:1\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n    \"schemaVersion\",\n    \"identifier\",\n    \"revision\",\n    \"name\",\n    \"provenance\",\n    \"sensor\",\n    \"matrix\",\n    \"tone\",\n    \"optics\",\n    \"noise\",\n    \"bloom\",\n    \"jpeg\"\n  ],\n  \"properties\": {\n    \"schemaVersion\": {\n      \"const\": 1\n    },\n    \"identifier\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[a-z0-9]+([.-][a-z0-9]+)*$\",\n      \"maxLength\": 96\n    },\n    \"revision\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 2147483647\n    },\n    \"name\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 128\n    },\n    \"provenance\": {\n      \"type\": \"string\",\n      \"minLength\": 1,\n      \"maxLength\": 128\n    },\n    \"sensor\": {\n      \"$ref\": \"#/$defs/sensor\"\n    },\n    \"matrix\": {\n      \"$ref\": \"#/$defs/matrix\"\n    },\n    \"tone\": {\n      \"$ref\": \"#/$defs/curve\"\n    },\n    \"optics\": {\n      \"$ref\": \"#/$defs/optics\"\n    },\n    \"noise\": {\n      \"$ref\": \"#/$defs/noise\"\n    },\n    \"bloom\": {\n      \"$ref\": \"#/$defs/bloom\"\n    },\n    \"jpeg\": {\n      \"$ref\": \"#/$defs/jpeg\"\n    }\n  },\n  \"$defs\": {\n    \"matrix\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"number\",\n          \"minimum\": -4,\n          \"maximum\": 4\n        },\n        \"minItems\": 3,\n        \"maxItems\": 3\n      },\n      \"minItems\": 3,\n      \"maxItems\": 3\n    },\n    \"curve\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"minItems\": 2,\n        \"maxItems\": 2\n      },\n      \"minItems\": 5,\n      \"maxItems\": 5\n    },\n    \"quant\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"integer\",\n        \"minimum\": 1,\n        \"maximum\": 255\n      },\n      \"minItems\": 64,\n      \"maxItems\": 64\n    },\n    \"sensor\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"width\",\n        \"height\",\n        \"technology\",\n        \"mosaic\",\n        \"bitDepth\"\n      ],\n      \"properties\": {\n        \"width\": {\n          \"type\": \"integer\",\n          \"minimum\": 16,\n          \"maximum\": 65536\n        },\n        \"height\": {\n          \"type\": \"integer\",\n          \"minimum\": 16,\n          \"maximum\": 65536\n        },\n        \"technology\": {\n          \"enum\": [\n            \"ccd\",\n            \"cmos\",\n            \"other\"\n          ]\n        },\n        \"mosaic\": {\n          \"enum\": [\n            \"rggb\",\n            \"unknown\",\n            \"none\"\n          ]\n        },\n        \"bitDepth\": {\n          \"type\": \"integer\",\n          \"minimum\": 8,\n          \"maximum\": 24\n        }\n      }\n    },\n    \"optics\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"radiusPixels\",\n        \"amount\",\n        \"vignette\"\n      ],\n      \"properties\": {\n        \"radiusPixels\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 32\n        },\n        \"amount\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 3\n        },\n        \"vignette\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        }\n      }\n    },\n    \"noise\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"lumaRead\",\n        \"lumaShot\",\n        \"chromaRead\",\n        \"chromaShot\"\n      ],\n      \"properties\": {\n        \"lumaRead\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"lumaShot\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"chromaRead\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"chromaShot\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        }\n      }\n    },\n    \"bloom\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"threshold\",\n        \"strength\",\n        \"verticalSigma\",\n        \"radialSigma\",\n        \"verticalMix\"\n      ],\n      \"properties\": {\n        \"threshold\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"strength\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 4\n        },\n        \"verticalSigma\": {\n          \"type\": \"number\",\n          \"minimum\": 0.1,\n          \"maximum\": 64\n        },\n        \"radialSigma\": {\n          \"type\": \"number\",\n          \"minimum\": 0.1,\n          \"maximum\": 64\n        },\n        \"verticalMix\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        }\n      }\n    },\n    \"jpeg\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\n        \"subsampling\",\n        \"strength\",\n        \"luma\",\n        \"chroma\"\n      ],\n      \"properties\": {\n        \"subsampling\": {\n          \"enum\": [\n            \"444\",\n            \"422\",\n            \"420\"\n          ]\n        },\n        \"strength\": {\n          \"type\": \"number\",\n          \"minimum\": 0,\n          \"maximum\": 1\n        },\n        \"luma\": {\n          \"$ref\": \"#/$defs/quant\"\n        },\n        \"chroma\": {\n          \"$ref\": \"#/$defs/quant\"\n        }\n      }\n    }\n  }\n}\n```\n\n## Sony DSC-F505 profile\n\n```json\n{\n  \"schemaVersion\": 1,\n  \"identifier\": \"sony.dsc-f505\",\n  \"revision\": 1,\n  \"name\": \"Sony Cyber-shot DSC-F505\",\n  \"provenance\": \"Authored approximation v1; hardware references below\",\n  \"sensor\": {\n    \"width\": 1600,\n    \"height\": 1200,\n    \"technology\": \"ccd\",\n    \"mosaic\": \"rggb\",\n    \"bitDepth\": 12\n  },\n  \"matrix\": [\n    [\n      1.09,\n      -0.05,\n      -0.04\n    ],\n    [\n      -0.025,\n      1.05,\n      -0.025\n    ],\n    [\n      -0.02,\n      -0.07,\n      1.09\n    ]\n  ],\n  \"tone\": [\n    [\n      0,\n      0\n    ],\n    [\n      0.18,\n      0.16\n    ],\n    [\n      0.5,\n      0.52\n    ],\n    [\n      0.8,\n      0.86\n    ],\n    [\n      1,\n      1\n    ]\n  ],\n  \"optics\": {\n    \"radiusPixels\": 1.1,\n    \"amount\": 0.35,\n    \"vignette\": 0.12\n  },\n  \"noise\": {\n    \"lumaRead\": 0.004,\n    \"lumaShot\": 0.012,\n    \"chromaRead\": 0.012,\n    \"chromaShot\": 0.008\n  },\n  \"bloom\": {\n    \"threshold\": 0.86,\n    \"strength\": 0.28,\n    \"verticalSigma\": 12,\n    \"radialSigma\": 2.5,\n    \"verticalMix\": 0.75\n  },\n  \"jpeg\": {\n    \"subsampling\": \"420\",\n    \"strength\": 0.35,\n    \"luma\": [\n      16,\n      11,\n      10,\n      16,\n      24,\n      40,\n      51,\n      61,\n      12,\n      12,\n      14,\n      19,\n      26,\n      58,\n      60,\n      55,\n      14,\n      13,\n      16,\n      24,\n      40,\n      57,\n      69,\n      56,\n      14,\n      17,\n      22,\n      29,\n      51,\n      87,\n      80,\n      62,\n      18,\n      22,\n      37,\n      56,\n      68,\n      109,\n      103,\n      77,\n      24,\n      35,\n      55,\n      64,\n      81,\n      104,\n      113,\n      92,\n      49,\n      64,\n      78,\n      87,\n      103,\n      121,\n      120,\n      101,\n      72,\n      92,\n      95,\n      98,\n      112,\n      100,\n      103,\n      99\n    ],\n    \"chroma\": [\n      17,\n      18,\n      24,\n      47,\n      99,\n      99,\n      99,\n      99,\n      18,\n      21,\n      26,\n      66,\n      99,\n      99,\n      99,\n      99,\n      24,\n      26,\n      56,\n      99,\n      99,\n      99,\n      99,\n      99,\n      47,\n      66,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99\n    ]\n  }\n}\n```\n\n## Nikon Coolpix 950 profile\n\n```json\n{\n  \"schemaVersion\": 1,\n  \"identifier\": \"nikon.coolpix-950\",\n  \"revision\": 1,\n  \"name\": \"Nikon Coolpix 950\",\n  \"provenance\": \"Authored approximation v1; hardware references below\",\n  \"sensor\": {\n    \"width\": 1600,\n    \"height\": 1200,\n    \"technology\": \"ccd\",\n    \"mosaic\": \"unknown\",\n    \"bitDepth\": 12\n  },\n  \"matrix\": [\n    [\n      1.03,\n      -0.01,\n      -0.02\n    ],\n    [\n      0.01,\n      1.025,\n      -0.035\n    ],\n    [\n      -0.025,\n      0.015,\n      1.01\n    ]\n  ],\n  \"tone\": [\n    [\n      0,\n      0.005\n    ],\n    [\n      0.18,\n      0.17\n    ],\n    [\n      0.5,\n      0.53\n    ],\n    [\n      0.8,\n      0.83\n    ],\n    [\n      1,\n      0.98\n    ]\n  ],\n  \"optics\": {\n    \"radiusPixels\": 0.8,\n    \"amount\": 0.65,\n    \"vignette\": 0.08\n  },\n  \"noise\": {\n    \"lumaRead\": 0.005,\n    \"lumaShot\": 0.012,\n    \"chromaRead\": 0.009,\n    \"chromaShot\": 0.008\n  },\n  \"bloom\": {\n    \"threshold\": 0.91,\n    \"strength\": 0.12,\n    \"verticalSigma\": 6,\n    \"radialSigma\": 2.5,\n    \"verticalMix\": 0.55\n  },\n  \"jpeg\": {\n    \"subsampling\": \"420\",\n    \"strength\": 0.65,\n    \"luma\": [\n      22,\n      15,\n      14,\n      22,\n      32,\n      54,\n      69,\n      82,\n      16,\n      16,\n      19,\n      26,\n      35,\n      78,\n      81,\n      74,\n      19,\n      18,\n      22,\n      32,\n      54,\n      77,\n      93,\n      76,\n      19,\n      23,\n      30,\n      39,\n      69,\n      117,\n      108,\n      84,\n      24,\n      30,\n      50,\n      76,\n      92,\n      147,\n      139,\n      104,\n      32,\n      47,\n      74,\n      86,\n      109,\n      140,\n      153,\n      124,\n      66,\n      86,\n      105,\n      117,\n      139,\n      163,\n      162,\n      136,\n      97,\n      124,\n      128,\n      132,\n      151,\n      135,\n      139,\n      134\n    ],\n    \"chroma\": [\n      17,\n      18,\n      24,\n      47,\n      99,\n      99,\n      99,\n      99,\n      18,\n      21,\n      26,\n      66,\n      99,\n      99,\n      99,\n      99,\n      24,\n      26,\n      56,\n      99,\n      99,\n      99,\n      99,\n      99,\n      47,\n      66,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99,\n      99\n    ]\n  }\n}\n```\n\n## Binary envelope\n\nThe binary .picnais representation begins with the four ASCII bytes PNIS. All integer fields are unsigned little-endian. The fixed header is 44 bytes.\n\n| Offset | Size | Meaning |\n| --- | --- | --- |\n| 0 | 4 | Magic PNIS |\n| 4 | 2 | Envelope version, 1 |\n| 6 | 2 | Flags, zero |\n| 8 | 4 | UTF-8 payload byte count N |\n| 12 | 32 | Raw SHA-256 digest of payload |\n| 44 | N | JSON payload |\n\nReject unsupported versions, nonzero flags, truncated headers, length mismatches and trailing bytes. Check N <= 262144 before allocation and perform overflow-safe arithmetic. Verify the digest before parsing. The envelope provides integrity checking and no publisher authentication. Remote downloads require HTTPS and explicit user installation. Never execute profile content. A text file starts with JSON whitespace or an opening brace. For a .picnais file with PNIS magic, use only the binary parser. Other content is parsed as JSON under the same limits.\n\n## Identity and installation\n\nThe profile content digest is SHA-256 of the exact UTF-8 JSON payload, excluding the binary header. Whitespace changes identity. Store the original payload alongside the parsed value and pin that digest in documents. A normalized encoder may produce sorted-key UTF-8 JSON for newly authored profiles, but must assign the resulting digest. Install into a temporary file, validate completely, then rename into a digest-addressed store. Reject an existing identifier and revision with a different digest. Registry changes publish a new immutable index after commit. Existing render jobs retain their pinned values.\n\n## Semantic validation\n\nValidate the JSON Schema and additionally require finite numbers, monotonic curve inputs and outputs, and exact endpoint inputs of zero and one. Require width times height <= 268435456 using checked 64-bit multiplication. This bound applies to the virtual sensor grid. Validate matrix coefficients after conversion to float32. Reject a matrix row whose absolute sum exceeds 8. The matrix need not be invertible. A profile with unsupported technology or schema version is retained only as an uninstalled file. The v1 renderer treats sensor bitDepth and mosaic as descriptive metadata and does not reconstruct a Bayer mosaic.\n\n## Parameter interpretation\n\nThe matrix acts on linear RGB before tone mapping. Tone points are normalized linear values. Optical radius and bloom sigmas are measured on the virtual sensor grid. Noise coefficients are normalized linear-channel standard deviations in the YCbCr domain defined in the processing specification. JPEG quantization entries are positive integers in natural frequency order. The strength parameter controls interpolation between original and simulated linear RGB. A zero strength bypasses the JPEG stage. Bloom threshold one bypasses bloom. Optical amount zero bypasses unsharp filtering while vignette remains active.\n\n## Calibration protocol\n\nAcquire legally usable reference images from each camera with recorded exposure, ISO, focal length, white balance and compression mode. Photograph a neutral step wedge, a color chart, slanted edges, flat fields and point highlights. Record illumination and repeat exposures. Fit the matrix with least squares on linearized chart patches, holding out patches for validation. Fit the monotonic tone curve from neutral steps. Estimate noise variance from differences of repeated flat fields divided by two. Fit variance against mean intensity. Estimate edge response from oversampled slanted edges and fit the unsharp parameters. Fit bloom to clipped point-source profiles after subtracting the background. Extract JPEG quantization tables only from actual camera files with known provenance. Report chart color error, edge response, noise power spectra and residual bloom error with confidence intervals. Version every calibrated profile and retain its measurement provenance.\n\n## Error categories\n\nReturn a typed profile failure with a stable category and field path. Categories include oversized, malformedJSON, duplicateKey, unsupportedVersion, invalidEnvelope, digestMismatch, invalidField, invalidCurve, invalidDimensions and identityConflict. Do not include full file contents in diagnostics. A failed install must leave the registry unchanged. A missing pinned profile remains a document reference and can be resolved by installing matching payload bytes.\n\n## Compatibility rules\n\nSchema version describes the profile language. Revision describes a particular profile's content. Envelope version describes binary packaging. Increment the revision for any changed parameter or provenance. Increment the schema version when field meanings or required structure change. An engine must reject unsupported versions rather than interpret new fields as old ones. Cache parsed values by payload digest and renderer contract version. The built-in profiles use the same validation path as downloaded profiles.\n\n## Validation cases\n\nTest missing fields, extra properties, duplicate keys, invalid UTF-8, numeric overflow, negative sigma, a repeated curve input, decreasing curve output, an incorrect table length and zero quantization entries. Test binary length overflow, truncated digest and payload corruption. Test identity collisions and concurrent installs. Verify the exact payload digest after round trip and verify that an unchanged binary envelope yields the same profile identity as its JSON payload.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE",
+   "path": "apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md",
+   "title": "Image processing pipeline",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Coordinates and color",
+     "anchor": "coordinates-and-color"
+    },
+    {
+     "level": 2,
+     "text": "Optical response",
+     "anchor": "optical-response"
+    },
+    {
+     "level": 2,
+     "text": "Noise",
+     "anchor": "noise"
+    },
+    {
+     "level": 2,
+     "text": "JPEG approximation",
+     "anchor": "jpeg-approximation"
+    },
+    {
+     "level": 2,
+     "text": "Composition and validation",
+     "anchor": "composition-and-validation"
+    },
+    {
+     "level": 2,
+     "text": "Coordinate and numerical contract",
+     "anchor": "coordinate-and-numerical-contract"
+    },
+    {
+     "level": 2,
+     "text": "Deterministic random stream",
+     "anchor": "deterministic-random-stream"
+    },
+    {
+     "level": 2,
+     "text": "Bloom implementation",
+     "anchor": "bloom-implementation"
+    },
+    {
+     "level": 2,
+     "text": "DCT conventions and rounding",
+     "anchor": "dct-conventions-and-rounding"
+    },
+    {
+     "level": 2,
+     "text": "Metal bloom pass",
+     "anchor": "metal-bloom-pass"
+    },
+    {
+     "level": 2,
+     "text": "Reference evaluation order",
+     "anchor": "reference-evaluation-order"
+    },
+    {
+     "level": 2,
+     "text": "JPEG numerical example",
+     "anchor": "jpeg-numerical-example"
+    },
+    {
+     "level": 2,
+     "text": "Color management boundaries",
+     "anchor": "color-management-boundaries"
+    },
+    {
+     "level": 2,
+     "text": "Acceptance vectors",
+     "anchor": "acceptance-vectors"
+    }
+   ],
+   "content": "# Image processing pipeline\n\n## Coordinates and color\n\nDecode orientation into a canonical top-left origin, x right and y down. Convert embedded ICC profiles into extended linear Rec.709 RGB, D65. Untagged SDR inputs assume sRGB and surface that assumption in metadata. Reject unsupported HDR in v1 unless explicitly tone-mapped at import. Preserve original bytes. Use float32 arithmetic for reference and float16 texture storage where error tests permit. Alpha is straight during color operations. Unpremultiply only when alpha exceeds 1e-6 and set RGB to zero otherwise. Premultiply for compositing.\n\nFor encoded sRGB component c in [0,1], linear L = c/12.92 when c <= 0.04045, otherwise ((c+0.055)/1.055)^2.4. The inverse is 12.92 L for L <= 0.0031308, otherwise 1.055 L^(1/2.4)-0.055. ICC transforms take precedence over this transfer function. Do not apply it twice to a linear decoder output.\n\nEach enabled layer evaluates its profile against the accumulated image. Order is color matrix, tone, optical contrast, bloom, noise and optional JPEG simulation. Layer opacity and blend combine the result with the layer input. Disabled layers are identity. Clamp only at explicit profile boundaries. For the v1 tone operation clamp matrix RGB to [0,1], evaluate the five-point piecewise-linear curve independently per channel, and retain alpha. For segment endpoints (xi,yi), interpolate yi+(x-xi)(yi+1-yi)/(xi+1-xi). This intentionally permits channel-dependent hue changes.\n\n## Optical response\n\nLuminance Y = 0.2126 R + 0.7152 G + 0.0722 B. Let s be the virtual sensor width divided by output width, with aspect-preserving crop or fit recorded in the request. A radius in sensor pixels becomes radius/s output pixels. Evaluate spatial effects in sensor coordinates to avoid changes with viewport zoom. Use separable Gaussian weights w(k) = exp(-k²/(2 sigma²)) / sum exp(-j²/(2 sigma²)) over j from -ceil(3 sigma) through +ceil(3 sigma). Clamp samples at image borders. Radius zero bypasses the filter. Unsharp output C + amount (C - Gsigma(C)). Apply vignette gain 1 - vignette * min(1,r²), where r is distance from center normalized to the center-to-corner distance. This is a stylized optical model.\n\nBloom seed H = max(Y-threshold,0) / max(1-threshold,1e-6). Convolve H with normalized vertical Gaussian (sigma verticalSigma along y, 0.7 pixels across x) and isotropic Gaussian (sigma radialSigma). Add strength * ((verticalMix * vertical) + ((1-verticalMix) * radial)) to each RGB channel. Threshold 1 disables bloom. Retain highlight energy until the next clamp. Evaluate separably and include all halo pixels. This models directional smear and a radial halo without claiming CCD charge-transfer accuracy.\n\n## Noise\n\nUse a counter-based integer hash of seed, absolute sensor pixel coordinates, channel and sample index. Specify unsigned 32-bit wraparound and use the same hash constants across backends. Reference hash x ^= x >> 16; x *= 0x7feb352d; x ^= x >> 15; x *= 0x846ca68b; x ^= x >> 16. Fold the low and high seed words and coordinates through repeated hash calls in that order. Convert (hash+0.5)/2^32 to uniform using double on CPU, or a 24-bit mantissa uniform on GPU. Sum twelve independent uniforms and subtract six for a bounded approximately normal variate. Noise amplitude for channel Y is sqrt(read² + shot² * max(Y,0)); use the chroma coefficients for Cb and Cr independently. Reconstruct RGB after adding noise in YCbCr. Preview and export share the seed and virtual coordinates. Compare distribution statistics across backends, since float conversion can differ.\n\n## JPEG approximation\n\nUse nonlinear sRGB components R', G', B' in [0,1]. Y' = 0.299 R' + 0.587 G' + 0.114 B'. Cb = -0.168736 R' - 0.331264 G' + 0.5 B'; Cr = 0.5 R' - 0.418688 G' - 0.081312 B'. Invert with R' = Y'+1.402 Cr, G' = Y'-0.344136 Cb-0.714136 Cr, B' = Y'+1.772 Cb. Use centered chroma. For 422 average horizontal pairs of chroma samples. For 420 average 2×2 blocks. Replicate edge pixels for incomplete blocks. Reconstruct chroma using bilinear interpolation centered on the sample footprint. For 444 bypass resampling.\n\nMap Y' to 255 Y' - 128 and chroma to 255 C. For each 8×8 block f(x,y), F(u,v) = 1/4 c(u)c(v) sum_x sum_y f(x,y) cos((2x+1)u pi/16) cos((2y+1)v pi/16), with c(0)=1/sqrt(2), otherwise 1. Here u is horizontal frequency and v vertical. Lookup Q at index 8v+u. Quantize round away from zero at half ties: K=round(F/Q). Reconstruct Fhat=KQ and apply the inverse transform with the same basis and factor 1/4. Use edge replication and crop to the original extent. Anchor block origin to the full sensor grid, including for tiles. Convert back through inverse sRGB transfer and mix the reconstructed linear RGB with pre-JPEG RGB using jpeg.strength. This emulates quantization without entropy coding. Final JPEG export is a separate encoding step and can introduce additional loss.\n\n## Composition and validation\n\nFor straight RGB base B and effect E, normal = E, multiply = B E, screen = B+E-BE, overlay = 2BE when B <= 0.5 else 1-2(1-B)(1-E), componentwise. Clamp blend inputs to [0,1] for these modes. Use opacity a and premultiplied source-over: source alpha = effect alpha * a, output premultiplied RGB = source alpha * blend(B,E) + base alpha * (1-source alpha) * B, output alpha = source alpha + base alpha * (1-source alpha). Transparent base uses zero RGB. Effects preserve input alpha in v1. Test identity opacity, grayscale neutrality, border impulses, clipping, transparent pixels, fixed seeds and DCT round trips. Capture CPU reference arrays and compare tiled output to full-frame output.\n\n## Coordinate and numerical contract\n\nFor v1, map the full input rectangle to the virtual sensor rectangle by independent x and y scale. Preserve the document aspect ratio for export unless the user chooses a crop. For a crop, record the normalized source rectangle and map its edges to the sensor rectangle. Pixel centers are at (i+0.5,j+0.5). Inverse-map output centers to sensor coordinates. Neighborhood filters operate on a virtual sensor raster at the profile dimensions, with bilinear reconstruction for source samples. Evaluate a sensor-space tile before resampling to the output grid. This ensures preview zoom does not change the texture scale. The full sensor raster need not be resident. When stacking profiles with different sensor dimensions, each layer resamples its input into that layer's grid and back into the document grid. Include reconstruction footprints in halo calculations. Preview may approximate this path with mip filtering and must converge to export at matching scale.\n\nUse float32 for matrix, convolution accumulation and DCT. Float16 storage is an optimization subject to fixture tolerances. Apply the tone curve after matrix clipping, then optical unsharp and vignette, bloom, noise and JPEG simulation. Clamp RGB to [0,1] before JPEG transfer encoding. For noise use Y, Cb and Cr computed from linear RGB with the coefficients in the JPEG section, retaining signed chroma. Clamp reconstructed RGB after noise. Alpha is resampled separately with premultiplied filtering to prevent colored fringes.\n\n## Deterministic random stream\n\nDefine h as the unsigned 32-bit hash above. For each sample index k and channel c, start v=h(seedLow xor 0x9e3779b9), then v=h(v xor seedHigh), v=h(v xor x), v=h(v xor y), v=h(v xor c), v=h(v xor k). Use x and y as unsigned absolute virtual sensor integer coordinates. Channels 0, 1 and 2 designate Y, Cb and Cr. For k=0 through 11 use the upper 24 bits of v and u=((v >> 8) + 0.5)/16777216. Sum u and subtract six. Use the same stream for every render of a layer. Distinct layer seeds are stored in the recipe. A crop preserves the absolute sensor origin.\n\n## Bloom implementation\n\nFor a separable Gaussian with sigma s, radius is ceil(3s). A vertical bloom uses horizontal sigma 0.7 and vertical sigma verticalSigma. Radial bloom uses radialSigma on both axes. Threshold extraction happens on the pre-bloom image. Keep extracted scalar values in a single-channel float texture. Normalize weights independently on each axis. A highlight at a corner uses replicated edge samples, which can increase local energy. Tests include center, corner and edge impulses, threshold zero and one, and a flat white field. Compute the two blurred fields independently and combine them with the declared mix. For a uniform field the added RGB is strength times H.\n\n## DCT conventions and rounding\n\nThe inverse is fhat(x,y)=1/4 sum_u sum_v c(u)c(v) Fhat(u,v) cos((2x+1)u pi/16) cos((2y+1)v pi/16). Both sums range from 0 to 7. The forward transform is the corresponding orthonormal transform. In the schema, frequency index is 8v+u. Chroma samples are in centered signed units and receive no 128 subtraction. Clamp reconstructed samples to valid encoded range before inverse transfer. For negative half ties use sign(x) floor(abs(x)+0.5). Block origins are multiples of eight on the component raster. For 420, one chroma block covers a 16×16 luma area. Upsample after inverse DCT. For 422 it covers 16×8. Extend edge pixels to complete the block and crop after reconstruction.\n\n## Metal bloom pass\n\nThis kernel combines prefiltered scalar bloom fields. The host binds equal-size textures and passes a finite strength and mix in the ranges defined by the schema. The input and output textures must not alias. Dispatch over the output extent.\n\n```metal\n#include <metal_stdlib>\nusing namespace metal;\n\nstruct BloomParameters {\n    float strength;\n    float verticalMix;\n};\n\nkernel void combineBloom(\n    texture2d<float, access::read> source [[texture(0)]],\n    texture2d<float, access::read> vertical [[texture(1)]],\n    texture2d<float, access::read> radial [[texture(2)]],\n    texture2d<float, access::write> destination [[texture(3)]],\n    constant BloomParameters& parameters [[buffer(0)]],\n    uint2 position [[thread_position_in_grid]]\n) {\n    if (position.x >= destination.get_width() || position.y >= destination.get_height()) {\n        return;\n    }\n    float4 color = source.read(position);\n    float halo = mix(radial.read(position).r, vertical.read(position).r, parameters.verticalMix);\n    destination.write(float4(color.rgb + parameters.strength * halo, color.a), position);\n}\n```\n\nThe shader retains out-of-range highlight energy until the next defined clamp. Bind parameter storage with matching Swift and Metal layout. Validate all texture dimensions before encoding.\n\n## Reference evaluation order\n\nFor each output pixel or tile, decode the source to straight linear RGB and alpha. Apply the crop transform. For each enabled layer in array order, evaluate its effect from the current image on the layer's virtual grid, resample to the document grid and composite using the layer opacity. A layer receives the accumulated image, so reordering layers changes the result. For a profile, execute matrix, tone, optical response, bloom, noise and JPEG simulation in that order. Standalone effects execute only their selected operation.\n\nFor a matrix M, compute output component i as sum over j of M[i][j] times input component j. The Sony first row produces 1.09R - 0.05G - 0.04B. Neutral input (t,t,t) remains neutral because each row sums to one. The Nikon green row also sums to one. These constraints are useful calibration regularizers. Matrix output is clipped to [0,1] before the tone curve. Nonlinear tone mapping independently per channel can shift hue.\n\nFor a Gaussian kernel at sigma 1, use seven weights at integer offsets -3 through 3. Normalize by their sum. For sigma zero, return the input. Radius limits and tile halos are calculated on the virtual raster. When an output pixel maps between virtual samples, use bilinear interpolation of four neighbors. For nearest boundary extension, clamp each integer sample coordinate before reading. For repeated layers, propagate the required rectangle backwards through every resample and filter. A simple sum of radii is sufficient only when all stages share the same grid.\n\n## JPEG numerical example\n\nAn 8×8 constant luma block at Y'=0.5 maps to sample value -0.5 after multiplication by 255 and subtraction of 128. Its DC coefficient is -4 and all AC coefficients are zero in exact arithmetic. With Q[0]=16 the quantized DC is zero, reconstructing Y'=128/255. A constant block at Y'=1 maps to 127, DC 1016, quantized DC 64 and reconstructed DC 1024. The resulting sample is 128 and is clipped to 127 before decoding. Use float32 accumulation and specify the half-away rounding rule in CPU and GPU implementations.\n\nFor 420, first average each 2×2 encoded chroma footprint, then run 8×8 transforms on the reduced chroma plane. For chroma at reduced coordinate (i,j), the center in full-resolution pixel-index coordinates is (2i+0.5,2j+0.5). For bilinear reconstruction at full-resolution index x, sample the reduced plane at (x-0.5)/2. Apply the equivalent transform on y. Pad incomplete blocks with the last valid component sample. The luma block grid begins at the image origin. Cropping a tile cannot reset block alignment.\n\nFor noise, the read term creates a nonzero floor in shadows while the shot term grows with signal. A shadow may exhibit stronger relative chroma variation even when absolute noise is lower. The v1 model uses independent channel samples and does not model row correlation or color filter reconstruction. Measure such behavior before extending the model.\n\n## Color management boundaries\n\nUse ColorSync or Core Graphics color spaces on macOS and explicit transforms on other platforms. Preserve embedded profile metadata separately from working pixels. Convert to the selected output ICC space only after the layer graph. For SDR display, use the display color space and the system compositor contract. For sRGB JPEG export, encode the sRGB transfer function once and embed an sRGB profile where supported. Specify rendering intent and black point compensation in export settings. Start with relative colorimetric intent and validate out-of-gamut handling using saturated test patches.\n\n## Acceptance vectors\n\nUse a neutral ramp, primary and secondary patches, a single white impulse, a hard black-to-white edge, a checkerboard at odd dimensions and a transparent colored border. For a profile with identity matrix, identity curve, zero optical amount and vignette, zero bloom, zero noise and zero JPEG strength, output must match input within 0.002 in linear RGB. For bloom, compare vertical and horizontal impulse profiles against the separable CPU reference. For noise, compare mean and variance over at least one million samples with a fixed seed. Use tolerance derived from sample count and record it alongside each fixture. For JPEG, compare quantized coefficient arrays and reconstructed samples. Test positive and negative half ties explicitly.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/android/01_ARCHITECTURE_AND_NDK",
+   "path": "apps/picnais/docs/specs/android/01_ARCHITECTURE_AND_NDK.md",
+   "title": "Android architecture and native renderer",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Module boundaries",
+     "anchor": "module-boundaries"
+    },
+    {
+     "level": 2,
+     "text": "API and ownership",
+     "anchor": "api-and-ownership"
+    },
+    {
+     "level": 2,
+     "text": "GPU backends",
+     "anchor": "gpu-backends"
+    },
+    {
+     "level": 2,
+     "text": "Scheduling and export",
+     "anchor": "scheduling-and-export"
+    },
+    {
+     "level": 2,
+     "text": "Verification",
+     "anchor": "verification"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    }
+   ],
+   "content": "# Android architecture and native renderer\n\n## Module boundaries\n\nUse Kotlin modules app, ui, state, storage and render-api. The native render-core module contains C++ algorithms and Vulkan and OpenGL ES adapters. JNI is owned by render-bridge. UI depends on state and render-api. State depends on immutable domain values. Storage validates profile JSON against the same v1 contract as macOS. Render-bridge owns native handles and is the only module that calls JNI. Use Gradle dependency rules to prohibit reverse imports.\n\nThe port shares profile bytes, operation order, color transforms and fixtures with the native application. Define Kotlin data classes for PixelExtent, ProfileReference, CameraLayer and RecipeSnapshot with val properties. Copy mutable collections at admission. Use unsigned 32-bit words for seed transport and 64-bit IDs for handles. Every native handle is scoped to a renderer generation. Return typed errors for invalid extent, missing profile, allocation, device loss, cancellation and execution failure.\n\n## API and ownership\n\n```kotlin\ninterface ImageRenderer {\n    suspend fun render(request: RenderRequest): RenderLease\n    suspend fun release(lease: RenderLease)\n}\n\ndata class PixelExtent(val width: Int, val height: Int)\n\ndata class RenderLease(val id: Long, val generation: Long)\n\nenum class RenderQuality { Preview, Export }\n```\n\nA RenderRequest contains an immutable recipe, target extent and quality. JNI copies small parameter buffers and retains large image buffers explicitly. Attach native threads to the JVM only when invoking Java, and detach threads attached by the bridge. Use global references for asynchronous Java objects and delete them on completion. Never retain a local JNI reference across calls. Native exceptions terminate at the bridge and map to typed Kotlin failures.\n\n## GPU backends\n\nPrefer Vulkan when the physical device supports required storage image formats and compute queues. Enumerate with vkEnumeratePhysicalDevices and query format features and limits. Create VkDevice, VkQueue, command pools, descriptor sets and pipelines from SPIR-V. Record image layout transitions and pipeline barriers between writes and reads. Use per-flight fences or timeline semaphores when supported. Allocate transient images from a bounded pool and recycle after completion. Bind immutable uniforms per submission.\n\nFor OpenGL ES 3.2 use GLES32 and EGL14 with an EGL context owned by a dedicated render thread. Compute shaders require ES 3.1 or later. Query extensions and actual limits, including floating point renderability and image load/store formats. Use glDispatchCompute and glMemoryBarrier with the appropriate image and texture fetch bits. A fragment pass with framebuffer attachments is the fallback where compute is unavailable. Use EGLSync or GL sync objects for reuse. Never issue GL calls from arbitrary coroutine threads.\n\nShare the CPU reference math and shader test vectors. Pixel coordinates are top-left in the domain. Convert framebuffer origins at the backend boundary. Match DCT block alignment, border extension, seed hashing and linear color conventions. Validate nonrandom output against the reference with 0.002 absolute tolerance in normalized linear RGB. For unsupported precision, select CPU export or surface a capability failure.\n\n## Scheduling and export\n\nUse a conflated preview channel and a bounded export queue. Cancel queued previews immediately and discard stale submitted results after fence completion. Use a 512-pixel initial export tile and cumulative halos as specified in the shared pipeline. Limit memory to the smaller of the configured cap and device budget. Stream ordered rows to a codec with bounded buffering. Android Bitmap decoding may allocate a full image, so inspect dimensions first and use region decoding where supported.\n\n## Verification\n\nRun golden fixtures on emulator and representative Adreno, Mali and other supported devices. Test Vulkan and GLES against CPU output, including odd dimensions and tile boundaries. Inject context loss and allocation failures. Verify JNI reference cleanup and cancellation under rapid edits.\n\n## References\n\n[Android NDK graphics](https://developer.android.com/ndk/guides/graphics), [Vulkan specification](https://registry.khronos.org/vulkan/), [Android GLES32](https://developer.android.com/reference/android/opengl/GLES32).\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/android/02_UI_AND_MATERIAL_PARITY",
+   "path": "apps/picnais/docs/specs/android/02_UI_AND_MATERIAL_PARITY.md",
+   "title": "Android workspace and materials",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Layout",
+     "anchor": "layout"
+    },
+    {
+     "level": 2,
+     "text": "Material rendering",
+     "anchor": "material-rendering"
+    },
+    {
+     "level": 2,
+     "text": "Interaction",
+     "anchor": "interaction"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    }
+   ],
+   "content": "# Android workspace and materials\n\n## Layout\n\nUse Jetpack Compose for controls and a custom View or SurfaceView for the rendering surface. Host the surface through AndroidView when needed. The activity owns window insets and configuration changes. A workspace controller owns panel positions, expanded frames, docking edges and visibility as immutable state. Expose StateFlow for snapshots and accept typed intents. Keep document recipe changes in the state module.\n\nPhones default to bottom sheets and compact tool pills. Tablets and desktop-size windows support floating panels within the app window. Use pointerInput and awaitEachGesture for dragging, with a 12 dp snap threshold and 20 dp release threshold. Resolve ties by distance and stable panel ID. Clamp handles inside safe drawing bounds. Persist normalized coordinates and restore after rotation. Use WindowInsets for display cutouts, navigation bars and IME. Avoid system-wide overlay permission.\n\n## Material rendering\n\nLiquid Glass uses platform blur only when supported and appropriate. Android 12 RenderEffect.createBlurEffect can blur a view's own rendered content. It does not automatically sample arbitrary content behind that view. For app-owned canvas blur, render a low-resolution background texture and composite clipped tint and highlights. Window blur APIs depend on device support and system settings. Observe cross-window blur availability when using those APIs.\n\nGlassmorphism uses a rounded clipping shape, a translucent tint and a one-device-pixel border. Compute border width as 1/scale in dp. Blur the owned backdrop at sigma 8 dp and update when canvas content or panel position changes. Neumorphism uses paired shadow layers with light offset (-3,-3) dp and dark offset (3,3) dp, blur 6 dp. Reverse the light direction for pressed states. Use explicit outlines for focus and contrast.\n\n## Interaction\n\nAnimate drawer retraction over 180 ms using Compose animation APIs. Honor system animation scale and accessibility settings. Panels support keyboard focus, contentDescription and semantics for collapse and docking. Keep touch targets at least 48 dp. When screen readers are active provide named actions for docking and moving panels. Material changes do not modify document content.\n\n## Tests\n\nUse screenshot tests for light and dark themes, reduced motion and high contrast. Test gesture cancellation, rotation during drag, IME overlap and a keyboard-only workflow. Measure frame pacing with system tracing. Limit blur updates to changed regions and avoid bitmap readback.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/android/03_MEMORY_AND_LIFECYCLE",
+   "path": "apps/picnais/docs/specs/android/03_MEMORY_AND_LIFECYCLE.md",
+   "title": "Android memory and lifecycle",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Lifecycle",
+     "anchor": "lifecycle"
+    },
+    {
+     "level": 2,
+     "text": "Memory budgets",
+     "anchor": "memory-budgets"
+    },
+    {
+     "level": 2,
+     "text": "Buffer sharing",
+     "anchor": "buffer-sharing"
+    },
+    {
+     "level": 2,
+     "text": "Storage",
+     "anchor": "storage"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    }
+   ],
+   "content": "# Android memory and lifecycle\n\n## Lifecycle\n\nUse ProcessLifecycleOwner for app foreground state and Activity lifecycle callbacks for surface validity. SurfaceHolder.Callback creates and destroys presentation surfaces. Stop frame scheduling on pause or surface destruction. onStop releases unpinned preview textures. Handle onTrimMemory signals by evicting optional caches and reducing export concurrency. A process may be killed without a final callback, so persist document state at committed edits.\n\nThe renderer moves through active, suspended, rebuilding and closed states. In-flight work owns its resources until fences signal. Recreate surface-dependent resources after rotation or resume. On VK_ERROR_DEVICE_LOST or EGL_CONTEXT_LOST invalidate the renderer generation, rebuild once and surface a typed failure on repeat. Do not retain activity references in native objects.\n\n## Memory budgets\n\nStart with a 128 MiB preview cache and a 256 MiB export working set on capable devices. Clamp to available device memory and measured GPU limits. Use one export tile and at most two preview submissions in flight. Estimate bytes for input, output, halos, staging and decoder buffers before admitting work. Reduce tile size under pressure. Release HardwareBuffer references and native imports only after GPU completion.\n\n## Buffer sharing\n\nHardwareBuffer is available from API 26. Check usage flags and format compatibility. Vulkan import requires supported external memory extensions and Android hardware buffer properties. Use vkGetAndroidHardwareBufferPropertiesANDROID and import memory through VkImportAndroidHardwareBufferInfoANDROID. Respect external formats and YCbCr conversion requirements. Synchronize ownership with supported fences and semaphore extensions. On GLES use supported EGL image extensions. Fall back to explicit upload if import or synchronization is unavailable. Zero-copy is conditional on producer and consumer compatibility.\n\n## Storage\n\nUse Photo Picker through ActivityResultContracts.PickVisualMedia for photos. Use ACTION_OPEN_DOCUMENT for profile files and ACTION_CREATE_DOCUMENT for export destinations. Persist URI permissions only when granted and needed. Copy inputs to app-private storage when durable access cannot be retained. Use ContentResolver streams and enforce byte and pixel limits before decoding. Never assume a content URI is a filesystem path.\n\nA long user-initiated export must follow current foreground service and background execution rules for the target SDK. Persist checkpoints and use a user-visible notification when required. For provider destinations without atomic replacement, encode to a private temporary file first and copy after finalization. Report a failed copy and remove partial output when the provider permits.\n\n## Tests\n\nExercise background process death, low memory, surface recreation and revoked URI grants. Assert that stale handles cannot be reused. Verify cancellation releases buffers and temporary files. Test export against local and cloud document providers.\n\n## References\n\n[Photo Picker](https://developer.android.com/training/data-storage/shared/photo-picker), [Storage Access Framework](https://developer.android.com/training/data-storage/shared/documents-files), [HardwareBuffer](https://developer.android.com/reference/android/hardware/HardwareBuffer), [Memory management](https://developer.android.com/topic/performance/memory).\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/macos/01_APPKIT_WINDOW_SYSTEM",
+   "path": "apps/picnais/docs/specs/macos/01_APPKIT_WINDOW_SYSTEM.md",
+   "title": "AppKit workspace",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Ownership",
+     "anchor": "ownership"
+    },
+    {
+     "level": 2,
+     "text": "Geometry and transitions",
+     "anchor": "geometry-and-transitions"
+    },
+    {
+     "level": 2,
+     "text": "State bus",
+     "anchor": "state-bus"
+    },
+    {
+     "level": 2,
+     "text": "Import and integration",
+     "anchor": "import-and-integration"
+    },
+    {
+     "level": 2,
+     "text": "Verification",
+     "anchor": "verification"
+    },
+    {
+     "level": 2,
+     "text": "Extension and service contracts",
+     "anchor": "extension-and-service-contracts"
+    },
+    {
+     "level": 2,
+     "text": "Platform references",
+     "anchor": "platform-references"
+    }
+   ],
+   "content": "# AppKit workspace\n\n## Ownership\n\nAppHost owns NSApplication, NSApplicationDelegate and NSWindowController instances. The canvas is an NSView backed by CAMetalLayer or MTKView. Use NSPanel subclasses for tools and an NSWindow for the document. All AppKit mutation occurs on MainActor. Core windowing has no SwiftUI dependency. Keep the document window as the keyboard and accessibility anchor.\n\nEach panel has a stable PanelID and a value state containing frame in screen points, attachment edge, collapsed flag, visibility and display identifier. Panel kinds are layer stack, profile inspector, scopes and export queue. NSPanel can become key when editing text. Use .borderless and .resizable as appropriate, .floating only when the user requests it, and .fullScreenAuxiliary only after testing Spaces behavior. Avoid permanently stealing focus.\n\n## Geometry and transitions\n\nUse NSScreen.visibleFrame for placement and convert between window and screen coordinates through NSWindow methods. AppKit screen coordinates have a bottom-left origin. Snap a candidate edge to workspace or peer edges within 12 points. Resolve ties by smallest distance then stable panel ID. Retain snap until distance exceeds 20 points. Clamp at least a 32-point title handle into a visible screen. Store normalized position relative to the owning screen plus point size. On display removal relocate to the nearest visible screen. Recompute backing scale on windowDidChangeBackingProperties.\n\nA panel transitions expanded to collapsed to expanded, or attached to floating and back. Save expanded frame before collapse. Pill height is 32 points and width is at least 96 points. Attached drawers retract with a 180 ms ease-out animation using NSAnimationContext; respect NSWorkspace accessibilityDisplayShouldReduceMotion and skip animation when requested. Dragging a handle uses mouseDown and mouseDragged with a screen-space origin. Commit layout once at drag end. Escape cancels the gesture and restores the original frame.\n\n## State bus\n\nViews emit typed DocumentCommand values through a main-actor adapter to the state actor. Subscribe to immutable snapshots through AsyncStream with newest-one buffering for presentation. Selection and layout events remain on the main actor. Avoid feedback loops by tagging changes with origin and generation. Undo applies to document edits through NSUndoManager, while layout changes use preferences.\n\n## Import and integration\n\nRegister file URL and image pasteboard types with registerForDraggedTypes. Implement draggingEntered, draggingUpdated, prepareForDragOperation and performDragOperation on the canvas destination. Read NSURL objects with NSPasteboard reading options for file URLs, validate type using UTType and enqueue imports without decoding on the main thread. Dock drops arrive through application(_:open:) or document open handling. Deduplicate by digest. Register Services in NSServices Info.plist with a provider implementing the declared selector and call NSApplication.shared.servicesProvider. Validate pasteboard input and return an error string on failure.\n\nQuick Look uses a separate sandboxed thumbnail or preview extension with shared read-only rendering contracts. Bound thumbnail dimensions to the request and avoid loading external profiles without validation. Use an app group only if shared access is required. App icons use appearance-specific asset catalog variants; observe effectiveAppearance changes and set NSApplication.shared.applicationIconImage only for runtime overrides. Restore the default on termination or theme change. The Dock may cache icon representations.\n\n## Verification\n\nTest multiple displays with mixed scale factors, full-screen Spaces, keyboard traversal, VoiceOver labels, reduced motion and increased contrast. Expose accessibility elements for layer controls and panel collapse. Test Finder multi-file drops, unsupported files and security-scoped access cleanup.\n\n## Extension and service contracts\n\nDeclare Quick Look extension points in separate targets. Implement QLThumbnailProvider.provideThumbnail(for:_:), using QLFileThumbnailRequest and QLThumbnailReply. Preview extensions use the supported Quick Look preview extension interface for the deployment target. A thumbnail request must terminate exactly once with a reply or error. Use the same validated profile resolver in read-only mode. Avoid relying on the main application's running process.\n\nRegister document types through UTType declarations and CFBundleDocumentTypes. Implement NSApplicationDelegate application(_:open:) for external file URLs. A service provider receives NSPasteboard and reports failure through its error pointer. Keep file access alive until asynchronous import has copied or retained the source. Save security-scoped bookmarks only when persistent access is needed and resolve stale bookmarks on reopen.\n\n## Platform references\n\n[AppKit](https://developer.apple.com/documentation/appkit), [NSGlassEffectView](https://developer.apple.com/documentation/appkit/nsglasseffectview), [Quick Look Thumbnailing](https://developer.apple.com/documentation/quicklookthumbnailing), [Services](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SysServices/Introduction/Introduction.html).\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/macos/02_MATERIAL_DESIGN_SYSTEM",
+   "path": "apps/picnais/docs/specs/macos/02_MATERIAL_DESIGN_SYSTEM.md",
+   "title": "Material design system",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Surface contract",
+     "anchor": "surface-contract"
+    },
+    {
+     "level": 2,
+     "text": "Liquid Glass",
+     "anchor": "liquid-glass"
+    },
+    {
+     "level": 2,
+     "text": "Glassmorphism",
+     "anchor": "glassmorphism"
+    },
+    {
+     "level": 2,
+     "text": "Neumorphism",
+     "anchor": "neumorphism"
+    },
+    {
+     "level": 2,
+     "text": "Rendering and lifecycle",
+     "anchor": "rendering-and-lifecycle"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    }
+   ],
+   "content": "# Material design system\n\n## Surface contract\n\nA material descriptor contains kind, tint RGBA, corner radius in points, elevation in points, opacity and interaction state. Resolve appearance on MainActor and publish an immutable render descriptor. The canvas color pipeline never incorporates UI material pixels. Materials are presentation only and do not appear in exports.\n\n## Liquid Glass\n\nOn macOS 26 or later use NSGlassEffectView with contentView, cornerRadius, style, tintColor and effectIsInteractive where available. Group nearby surfaces with NSGlassEffectContainerView where appropriate. Let the system sample and adapt the background. Use NSVisualEffectView with appropriate material and blendingMode as the older-system fallback. Public AppKit does not expose arbitrary system refraction shaders. Custom specular accents may be drawn in a clipped overlay, without promising system glass equivalence. Disable custom overlays in increased contrast or reduced transparency modes.\n\n## Glassmorphism\n\nUse a layer-backed NSView and NSVisualEffectView for background blur where supported. Choose behindWindow for desktop sampling or withinWindow for canvas-local content. Add a border layer with width 1/backingScaleFactor points and a rounded mask. Set border alpha to 0.18 in dark appearance and 0.24 in light appearance. Recompute CGColor values on effective appearance changes. Do not capture other windows or assume a readable desktop texture. For a canvas-local Metal surface, downsample the app-owned image to half resolution and apply separable Gaussian blur with sigma 8 points converted to pixels. Composite tint at 0.24 alpha and clip to the panel shape.\n\n## Neumorphism\n\nUse two rounded shape layers behind content. Light shadow offset is (-d,-d) in a y-down coordinate system and dark shadow is (d,d), with d=3 points at elevation 1 and blur radius 6 points. Convert y direction for the layer coordinate system. Set shadowPath to the rounded shape to avoid repeated alpha rasterization. Pressed controls reverse the lighting and use an inset gradient. Provide visible focus rings and adequate text contrast. Increase separation with an explicit border when contrast settings require it.\n\n## Rendering and lifecycle\n\nResolve colors from NSAppearance and observe system accessibility display options through NSWorkspace notificationCenter. Cache static masks by size, radius and scale. Update dynamic canvas blur only when the underlying image or panel geometry changes. Avoid GPU readback. Core Animation transactions disable implicit animations during live resizing. Coalesce invalidations to one display frame. Reduced transparency selects opaque semantic backgrounds. Reduced motion removes animated retraction and highlight movement.\n\n## Tests\n\nSnapshot light and dark appearances at 1× and 2× scale, window inactive states, high contrast and reduced transparency. Verify hairline width in device pixels, clipped content and readable control labels. Measure frame time with overlapping panels and cap custom blur work under memory pressure.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE",
+   "path": "apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md",
+   "title": "Metal render engine",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Device and execution",
+     "anchor": "device-and-execution"
+    },
+    {
+     "level": 2,
+     "text": "Graph",
+     "anchor": "graph"
+    },
+    {
+     "level": 2,
+     "text": "Dispatch",
+     "anchor": "dispatch"
+    },
+    {
+     "level": 2,
+     "text": "Preview",
+     "anchor": "preview"
+    },
+    {
+     "level": 2,
+     "text": "Export and tiles",
+     "anchor": "export-and-tiles"
+    },
+    {
+     "level": 2,
+     "text": "Memory and sharing",
+     "anchor": "memory-and-sharing"
+    },
+    {
+     "level": 2,
+     "text": "Streaming contract",
+     "anchor": "streaming-contract"
+    },
+    {
+     "level": 2,
+     "text": "Failure and tests",
+     "anchor": "failure-and-tests"
+    },
+    {
+     "level": 2,
+     "text": "Resource accounting",
+     "anchor": "resource-accounting"
+    },
+    {
+     "level": 2,
+     "text": "Submission sequence",
+     "anchor": "submission-sequence"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    },
+    {
+     "level": 2,
+     "text": "Core Image interoperability",
+     "anchor": "core-image-interoperability"
+    },
+    {
+     "level": 2,
+     "text": "Kernel interface",
+     "anchor": "kernel-interface"
+    },
+    {
+     "level": 2,
+     "text": "Presentation and cancellation",
+     "anchor": "presentation-and-cancellation"
+    },
+    {
+     "level": 2,
+     "text": "Performance gates",
+     "anchor": "performance-gates"
+    }
+   ],
+   "content": "# Metal render engine\n\n## Device and execution\n\nCreate MTLDevice with MTLCreateSystemDefaultDevice, an MTLCommandQueue and a library of compiled .metal functions. Cache MTLComputePipelineState by function name, specialization constants and pixel format. Build on a dedicated executor. Use .rgba16Float intermediate textures and .rgba32Float reference textures where supported. Use .private GPU storage for intermediates and .shared staging buffers on unified memory. Check supported limits and texture usage flags before allocation. Metal resources never cross the public contract.\n\n## Graph\n\nCompile each layer to matrix and curve, horizontal and vertical optical filters, bloom extraction and blur, noise, JPEG simulation and blend nodes. Fuse pointwise stages only when reference tests pass. Each node declares input formats, output extent, halo, coordinate transform and lifetime. Topologically sort, calculate last use and reuse compatible textures only after GPU completion. For MTLHeap aliasing use explicit lifetime synchronization and makeAliasable only when safe. Prefer tracked hazards initially. Use command buffer completion handlers to return resources to the pool. Never waitUntilCompleted on MainActor.\n\n## Dispatch\n\nUse dispatchThreads where supported or ceil-divided dispatchThreadgroups with bounds checks. Start with 16×16 threads per group, validate maxTotalThreadsPerThreadgroup and threadExecutionWidth, and benchmark alternatives. Use absolute image coordinates for noise and block alignment. Pack GPU parameter structs with explicit scalar widths and verify Swift/Metal offsets in tests. Upload immutable parameter buffers per in-flight submission. Preserve alpha and linear color conventions from the pipeline specification.\n\n## Preview\n\nChoose mip level floor(log2(sourceWidth / displayedPixelWidth)) clamped to available levels, with a matching height constraint. Build a linear-light pyramid lazily and cache only useful levels. Render at viewport backing-pixel dimensions with a bounded 1.5× overscan when panning. A CAMetalLayer drawable uses a display-compatible pixel format and color space. Present through a final color transform. Use MTKView.isPaused and enableSetNeedsDisplay for event-driven rendering. A ProMotion display can offer 120 Hz, giving 8.33 ms per frame. Target 6 ms GPU work on the reference device, measure actual cadence and lower preview resolution when needed. Never promise full-resolution 120 Hz.\n\n## Export and tiles\n\nFreeze the recipe and pin source/profile data. Start with 512×512 output tiles, adjust to budget and device limits. Expand each tile by the cumulative dependency halo, rounded outward to JPEG block and chroma boundaries. For sequential spatial filters sum support radii along the longest path. Render the expanded tile, crop to the interior and write rows to the sink. Evaluate sensor grid offsets globally. If halo exceeds the tile size, reduce concurrency or enlarge tiles within budget. A sink must accept ordered rows or bounded strips and finalize atomically. Use a separate CPU reference or validated decoder for region reads. If the codec cannot decode regions, spool decoded strips to a bounded temporary backing store or reject the job with a memory estimate. ImageIO full-image decode is not inherently tiled.\n\n## Memory and sharing\n\nA 512×512 rgba16Float texture costs approximately 2 MiB before alignment. Six such textures cost 12 MiB. Start with a 256 MiB preview pool and 512 MiB export working-set cap, configurable downward by the governor. Limit in-flight preview frames to two and export tiles to two, including halos and staging in the estimate. Use device.currentAllocatedSize and measured allocations for telemetry. Use CVMetalTextureCacheCreateTextureFromImage with compatible CVPixelBuffer IOSurface backing when format and usage allow. Retain the pixel buffer and CVMetalTexture through GPU completion. Color conversion may still require a pass. Fall back to explicit upload for incompatible buffers.\n\n## Streaming contract\n\nThe internal export sink accepts extent, pixel format, color space and ordered strips. Each strip includes origin, row count and owned bytes valid until the sink acknowledges consumption. Cancellation closes and deletes the temporary output. Progress counts committed rows. Atomic replacement occurs only after encoder finalization. Use an encoder supporting bounded streaming for large outputs; CGImageDestination alone does not guarantee bounded memory.\n\n## Failure and tests\n\nInspect MTLCommandBuffer.status and error. On device removal or revoked access invalidate the device generation, release affected pools after completion and recreate pipelines once. On out-of-memory trim caches and retry once with smaller tiles. On repeat failure surface RenderFailure and keep the last valid preview. Test tile seams, CPU reference tolerance, cancellation, stale ticket release and simulated allocation failure. Profile with Metal System Trace and GPU capture.\n\n## Resource accounting\n\nEstimate bytes as aligned row bytes times height for staging and bytes per pixel times allocated extent for textures, then add a conservative 25 percent overhead until actual allocation telemetry is available. Include mip levels, halos, decoder memory and encoder buffers. Admission reserves the estimated bytes before allocating. A reservation is released after the final GPU completion and sink acknowledgement. Evict least recently used unpinned resources first. If one tile cannot fit at the minimum supported size, return allocationFailed with an actionable diagnostic.\n\nFor a Gaussian radius r, a tile interior W by H requires at least (W+2r)(H+2r) samples for one pass. For sequential filters add radii along the dependency path. For branches take the maximum dependency radius. Add resampling support and round the expanded rectangle outward to 16-pixel boundaries for 420 JPEG. Clip at image edges and apply the same border extension as full-frame evaluation.\n\n## Submission sequence\n\n1. Resolve the generation and reserve memory on the render executor.\n2. Acquire input and output resources and upload immutable parameters.\n3. Create a command buffer, encode each compute pass and end each encoder before dependent work.\n4. Register addCompletedHandler before commit. Map status and error into the typed result.\n5. On completion, release intermediate leases and deliver or discard the output based on generation.\n6. Return reservations only after downstream consumers acknowledge completion.\n\nUse shared events or explicit fences when untracked resources or multiple queues require synchronization. The initial implementation uses one queue and tracked resources. Test resource reuse with Metal API validation enabled.\n\n## References\n\n[Metal](https://developer.apple.com/documentation/metal), [Metal shading language specification](https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf), [Command buffer errors](https://developer.apple.com/documentation/metal/mtlcommandbuffererror-swift.struct), [Core Video Metal texture cache](https://developer.apple.com/documentation/corevideo/cvmetaltexturecache).\n\n## Core Image interoperability\n\nUse CIContext with a Metal device or command queue for supported decode, color conversion and composition operations. Create custom kernels with CIKernel or CIColorKernel from supported Metal libraries when a Core Image graph is advantageous. Define region of interest callbacks for neighborhood kernels so Core Image can request the necessary source rectangle. Use CIContext.render to a compatible MTLTexture or CVPixelBuffer with an explicit color space. Reuse contexts. Avoid mixing implicit Core Image color management with already-linear Metal values. Validate a known ramp through the bridge.\n\n## Kernel interface\n\nAssign each kernel a fixed binding table. Pointwise color uses input texture 0, output texture 1 and parameter buffer 0. Gaussian uses input 0, output 1 and a buffer containing radius, axis and normalized weights. Bloom extraction uses input 0 and scalar output 1. Bloom combination uses the binding table in the processing specification. Noise receives absolute tile origin, dimensions and two seed words. JPEG uses a separate block transform pass and quantization buffer. Keep shader buffer structs aligned to Metal ABI rules and compare MemoryLayout offsets in host tests.\n\nCompile pipelines before first interaction where possible. Record compile failures with function name and specialization. Use function constants for stable variants such as horizontal versus vertical filtering. Avoid recompiling on every slider change. Set texture usage to the minimum needed. Use a thread bounds guard for every dispatch that can exceed the target extent.\n\n## Presentation and cancellation\n\nThe renderer owns the command queue and completion handlers. The UI owns window and drawable acquisition. Do not retain a drawable while waiting for unrelated work. Acquire it only when a completed preview is ready for presentation. Use generation checks before encoding presentation. Keep the last valid frame visible during recovery. GPU work already committed may finish after cancellation, and its resources remain leased until completion.\n\n## Performance gates\n\nMeasure CPU graph planning, command encoding, GPU duration, presentation latency and peak allocation independently. Record p50, p95 and p99 over a repeatable 30-second interaction trace. The 120 Hz target applies to the bounded viewport path on a named reference machine. If p95 exceeds the frame budget, reduce proxy scale or filter quality for preview and label the pending full-quality result. Export uses full-quality settings. Profile with concurrent export and enforce a preview priority policy without starving export indefinitely.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/macos/04_LIFECYCLE_AND_IDLE_MODE",
+   "path": "apps/picnais/docs/specs/macos/04_LIFECYCLE_AND_IDLE_MODE.md",
+   "title": "Lifecycle and idle mode",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "State machine",
+     "anchor": "state-machine"
+    },
+    {
+     "level": 2,
+     "text": "Resource policy",
+     "anchor": "resource-policy"
+    },
+    {
+     "level": 2,
+     "text": "Memory pressure",
+     "anchor": "memory-pressure"
+    },
+    {
+     "level": 2,
+     "text": "Errors and recovery",
+     "anchor": "errors-and-recovery"
+    },
+    {
+     "level": 2,
+     "text": "Verification",
+     "anchor": "verification"
+    },
+    {
+     "level": 2,
+     "text": "Transition rules",
+     "anchor": "transition-rules"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    }
+   ],
+   "content": "# Lifecycle and idle mode\n\n## State machine\n\nThe lifecycle coordinator owns active, occluded, idle, sleeping and terminating states. Active means a visible canvas with recent interaction. Occluded means no visible document canvas. Idle follows 60 seconds without input while visible. Sleeping takes precedence over all states. Terminating is terminal. Track exports independently, since user-requested exports may continue while the UI is hidden.\n\nObserve NSWindow.didChangeOcclusionStateNotification and occlusionState.contains(.visible). Observe NSWorkspace.willSleepNotification and didWakeNotification using NSWorkspace.shared.notificationCenter. Observe application activation and screen sleep notifications. Track input using local event monitors and monotonic clock deadlines. Remove monitors and observers during shutdown.\n\n## Resource policy\n\nActive permits two preview submissions and a 256 MiB cache. Idle stops continuous presentation and trims unused textures after 10 seconds. Occluded cancels pending previews, releases drawables and evicts all unpinned intermediate textures. Sleeping stops admissions, marks previews obsolete, requests export pause at strip boundaries and releases resources after GPU completion. Persist resumable job metadata before acknowledging pause. Wake recreates device-dependent objects lazily and requests the latest visible generation.\n\nNear-zero CPU means no periodic render loop or polling after quiescence. RAM cannot be guaranteed near zero while the process, AppKit and document state remain resident. Target zero retained intermediate GPU textures and under 32 MiB of optional caches after occlusion. Measure resident memory and GPU allocation separately. Release decoded proxies, pipeline caches where useful and CVMetalTextureCacheFlush when safe. Keep minimal document metadata and source references.\n\n## Memory pressure\n\nUse DispatchSource.makeMemoryPressureSource on a serial queue. On warning evict unpinned cache entries and lower preview resolution. On critical pressure stop preview submissions, reduce export concurrency to one and shrink tile dimensions. Never free in-flight resources. Scope ImageIO and Foundation-heavy loops with autoreleasepool per tile or decode batch. Backpressure producers when the budget is exhausted.\n\n## Errors and recovery\n\nMap decode, validation, storage and GPU errors into typed domain failures. Record operation ID, generation and recoverability without file contents. A corrupt profile is quarantined from the active registry and the document remains editable. A missing asset prompts relinking. Retry transient allocation and device failures once after reclamation. Preserve the last successful output and expose failure to the export queue. Cancellation is a normal terminal result.\n\n## Verification\n\nExercise active-to-occluded-to-active transitions, sleep during GPU execution, wake after device loss, memory warnings during export and termination during atomic save. Assert zero new preview submissions while sleeping, bounded resource counts after completion and no writes to original files. Use signposts and Instruments to verify idle CPU and allocation targets on real hardware.\n\n## Transition rules\n\n| Event | Next state | Action |\n| --- | --- | --- |\n| Visible interaction | Active | Cancel idle deadline and schedule latest preview |\n| Idle deadline reached | Idle | Stop animation and trim unpinned caches |\n| Last canvas occluded | Occluded | Stop preview admission and release proxies |\n| System will sleep | Sleeping | Pause exports at safe boundaries and drain GPU work |\n| System did wake | Recompute visibility | Recreate resources on demand |\n| Termination requested | Terminating | Persist state, stop admission and clean temporary files |\n\nNotifications may arrive in different orders. Recompute the desired state from current facts after each event. Use a generation token for timers so stale deadlines cannot transition a resumed workspace. Do not block sleep notifications on unbounded work. A user-visible export can remain active while the workspace is occluded, subject to the memory governor and system sleep.\n\n## References\n\n[NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace), [NSWindow](https://developer.apple.com/documentation/appkit/nswindow), [Dispatch memory pressure source](https://developer.apple.com/documentation/dispatch/dispatchsourcememorypressure).\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/web/01_WASM_AND_WEBGPU_ENGINE",
+   "path": "apps/picnais/docs/specs/web/01_WASM_AND_WEBGPU_ENGINE.md",
+   "title": "Web rendering engine",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Architecture",
+     "anchor": "architecture"
+    },
+    {
+     "level": 2,
+     "text": "Backend selection",
+     "anchor": "backend-selection"
+    },
+    {
+     "level": 2,
+     "text": "Coordinates and scheduling",
+     "anchor": "coordinates-and-scheduling"
+    },
+    {
+     "level": 2,
+     "text": "Export and loss",
+     "anchor": "export-and-loss"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    }
+   ],
+   "content": "# Web rendering engine\n\n## Architecture\n\nCompile a Rust core to WebAssembly using wasm-bindgen. The core owns profile validation, reference math and graph planning. A dedicated worker owns GPU objects and a transferable OffscreenCanvas. The main thread owns document state, controls and permissions. Exchange versioned messages with request ID, generation and typed error codes. Transfer ArrayBuffer ownership for large payloads and explicitly return or release buffers. Avoid copying pixels through JSON.\n\n## Backend selection\n\nIn a secure context check navigator.gpu, requestAdapter and requestDevice. Query limits for texture dimensions, buffer sizes and workgroup dimensions. Prefer WGSL compute pipelines with storage textures where the format supports the required access. Use separate dispatches for dependent passes. Use bind groups with explicit layouts and immutable per-flight parameter buffers. Write to separate output textures and swap only after the pass. Cache pipelines by shader and specialization key.\n\nFor WebGL2 use framebuffer textures and fullscreen fragment passes. Test EXT_color_buffer_float and framebuffer completeness before selecting float formats. Use texelFetch for integer coordinates and explicit sampling for parity. Render DCT as separable passes or use a CPU WASM reference when GPU capabilities are insufficient. WebGL2 has no compute shaders. Reject unsupported export precision or run the reference path.\n\n## Coordinates and scheduling\n\nUse the shared top-left coordinate system, linear Rec.709 working space and profile operation order. Convert texture orientation at the upload and presentation boundaries. Anchor noise and JPEG blocks to global sensor coordinates. Use integer wraparound hash operations in WGSL and WASM. Compare reference fixtures with a 0.002 absolute tolerance for nonrandom linear values. Compare noise statistics separately.\n\nCoalesce edits to the newest generation. Limit preview submissions to two and export to one tile. Use requestAnimationFrame on the main thread only while presentation is needed. Render at viewport pixel size with a mip proxy. Transfer the canvas once with transferControlToOffscreen when supported. Otherwise present ImageBitmap frames and close each discarded bitmap.\n\n## Export and loss\n\nStart with 512×512 tiles, expand by cumulative halos and align to JPEG and chroma blocks. Limit the working set to 256 MiB initially and adapt to device limits. Stream rows to a WASM encoder or bounded storage sink. Do not rely on canvas.toBlob for bounded high-resolution memory. On GPUDevice.lost discard all device-owned resources and attempt a fresh adapter and device once. WebGL context loss pauses work until restoration and reconstruction. Surface a typed error after repeated loss.\n\n## References\n\n[WebGPU specification](https://www.w3.org/TR/webgpu/), [WGSL specification](https://www.w3.org/TR/WGSL/), [GPUDevice loss](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost), [OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas).\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/web/02_FLOATING_UI_FRAMEWORK",
+   "path": "apps/picnais/docs/specs/web/02_FLOATING_UI_FRAMEWORK.md",
+   "title": "Web floating workspace",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Layout and events",
+     "anchor": "layout-and-events"
+    },
+    {
+     "level": 2,
+     "text": "Materials",
+     "anchor": "materials"
+    },
+    {
+     "level": 2,
+     "text": "Verification",
+     "anchor": "verification"
+    }
+   ],
+   "content": "# Web floating workspace\n\n## Layout and events\n\nUse semantic DOM controls for panels and a canvas for the photograph. A workspace controller stores panel ID, rectangle in CSS pixels, dock edge, collapsed state and stacking order. Publish immutable state changes to subscribed components. Batch visual writes in requestAnimationFrame. Update transforms during dragging and commit geometry on pointerup. No DOM implementation can guarantee zero overhead, so measure interaction latency and layout work.\n\nCapture the pointer with setPointerCapture and release it on completion or cancellation. Snap within 12 CSS pixels of workspace or peer edges and release beyond 20 pixels. Resolve ties by distance and stable panel ID. Clamp handles into the visual viewport. Store normalized positions and restore on resize. Use a 32-pixel collapsed pill and retain the expanded rectangle. Support keyboard movement, docking and Escape cancellation.\n\n## Materials\n\nLiquid Glass uses a clipped translucent surface with a subtle gradient highlight and backdrop-filter where supported. Glassmorphism uses backdrop-filter blur(8px), a translucent tint and a border scaled to one device pixel. Neumorphism uses paired box shadows with 3px offsets and 6px blur, reversed for pressed controls. Apply a solid background when backdrop filtering is unsupported or reduced transparency is requested.\n\nA custom WebGL backdrop may sample only the app-owned image. Do not attempt to read arbitrary page or desktop pixels. Limit dynamic blur to changed regions. Respect prefers-reduced-motion and prefers-contrast. Keep focus outlines visible. Use accessible names, keyboard-operable controls and appropriate dialog semantics when a panel is modal.\n\n## Verification\n\nTest high device pixel ratios, browser zoom, narrow screens, pointer cancellation and keyboard-only operation. Profile layout and paint costs with overlapping panels. Verify that UI effects never enter exported pixels. Test feature fallbacks in supported browsers.\n"
+  },
+  {
+   "id": "apps/picnais/docs/specs/web/03_FILE_SYSTEM_AND_WORKERS",
+   "path": "apps/picnais/docs/specs/web/03_FILE_SYSTEM_AND_WORKERS.md",
+   "title": "Web files and workers",
+   "application": "picnais",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "File access",
+     "anchor": "file-access"
+    },
+    {
+     "level": 2,
+     "text": "Profile cache",
+     "anchor": "profile-cache"
+    },
+    {
+     "level": 2,
+     "text": "Worker protocol",
+     "anchor": "worker-protocol"
+    },
+    {
+     "level": 2,
+     "text": "Recovery",
+     "anchor": "recovery"
+    },
+    {
+     "level": 2,
+     "text": "References",
+     "anchor": "references"
+    }
+   ],
+   "content": "# Web files and workers\n\n## File access\n\nUse file input and drag-and-drop as the baseline. Read File objects as streams or slices and validate size before decoding. Where available, showOpenFilePicker and showSaveFilePicker require a secure context and user activation. Query permissions before reusing handles and request access from a user gesture when needed. Fall back to an object URL download for small exports. Revoke URLs after use.\n\nUse the origin private file system for temporary large exports and staged assets where available. navigator.storage.getDirectory returns the root handle. Dedicated workers can use synchronous access handles for supported OPFS files. Handle quota failures explicitly. Request persistent storage only with a clear user benefit. Browser storage can be evicted, so offer an explicit project download.\n\n## Profile cache\n\nStore validated profile bytes in IndexedDB keyed by SHA-256, with identifier and revision indexes. Verify the digest when reading. Commit metadata and bytes in one transaction. Reject duplicate identifier/revision pairs with different content unless explicitly installed as distinct revisions. A document pins the digest. Preserve unknown versions for inspection and report unsupported evaluation.\n\n## Worker protocol\n\nMessages contain protocolVersion, requestID, generation, kind and payload. Supported kinds are initialize, render, cancel, release, export and shutdown. Respond with ready, progress, result or failure. Reject unknown versions and invalid dimensions. Transfer buffers where possible. A cancellation token is checked between tiles and passes. Discard results from obsolete generations. Terminate and recreate a worker after an unrecoverable fault.\n\nFor shared memory require cross-origin isolation and SharedArrayBuffer capability. Use Atomics for coordination only when needed. Without isolation use transferable buffers. Do not require shared memory for correctness.\n\n## Recovery\n\nRecord export progress and frozen recipe in IndexedDB or OPFS checkpoints. Resume only when the encoder supports restartable boundaries. Otherwise restart the export from the frozen recipe. Delete temporary files after successful completion or cancellation. Test denied permissions, quota exhaustion, tab suspension and worker crashes.\n\n## References\n\n[File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API), [File System Access](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API).\n"
+  }
+ ]
+}

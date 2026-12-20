@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "id": "ownais",
+ "name": "Ownais",
+ "version": "0.1.0",
+ "description": "Suite de herramientas de uso personal. Cada aplicación tiene su propia planificación y comparte las normas de documentación, coordinación y publicación de Ownais.",
+ "repository": "https://github.com/acmisrs/ownais",
+ "admin": {
+  "route": "https://masific.com/admin#ownais/plan",
+  "panelPath": "/admin/ownais/",
+  "masificTarget": "front/public/ownais"
+ },
+ "applications": ["picnais"],
+ "docs": [
+  "README.md",
+  "AGENTS.md",
+  "docs/documentation-standard.md",
+  "docs/new-application.md",
+  "docs/planning-model.md",
+  "docs/progress.md",
+  "docs/builder.md",
+  "docs/coordination.md",
+  "docs/source-code-policy.md",
+  "docs/publication.md"
+ ]
+}

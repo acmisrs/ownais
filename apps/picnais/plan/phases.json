@@ -1,0 +1,77 @@
+{
+ "schemaVersion": 1,
+ "phases": [
+  {
+   "id": "PCN-F0", "order": 0, "name": "Fase 0 · Cimientos", "scope": "current", "platform": "macos", "dependsOn": [],
+   "objective": "Plan publicado y proyecto Xcode corregido: AppKit, solo macOS y Apple Silicon, identificador real, paquete PicnaisKit con módulos y pruebas, comprobación de comentarios y CI.",
+   "completion": [
+    "The Ownais panel shows the validated Picnais plan at masific.com/admin#ownais/plan.",
+    "xcodebuild Release produces an arm64-only Picnais.app with an AppKit entry point and the real bundle identifier.",
+    "swift test passes for every PicnaisKit module skeleton and the source check runs in CI."
+   ]
+  },
+  {
+   "id": "PCN-F1", "order": 1, "name": "Fase 1 · Contratos y dominio", "scope": "current", "platform": "shared", "dependsOn": ["PCN-F0"],
+   "objective": "Congelar los contratos compartidos (dominio, render, documento v1, formato de capas) y el corpus de fixtures antes de implementar en paralelo.",
+   "completion": [
+    "Domain and RenderContracts compile without AppKit, Metal, Core Image or persistence imports and are tagged contract v1.",
+    "Document v1 and layer wire JSON round-trip with golden files.",
+    "The fixture corpus v1 is versioned with its format documented."
+   ]
+  },
+  {
+   "id": "PCN-F2", "order": 2, "name": "Fase 2 · Perfiles y referencia CPU", "scope": "current", "platform": "shared", "dependsOn": ["PCN-F1"],
+   "objective": "Perfiles de cámara validados e instalables, referencia CPU completa del pipeline, importación de imágenes y estado del documento.",
+   "completion": [
+    "Both built-in profiles pass the same validation path as downloaded profiles.",
+    "The CPU reference reproduces every acceptance vector of the processing specification.",
+    "DocumentState passes command, undo and generation tests."
+   ]
+  },
+  {
+   "id": "PCN-F3", "order": 3, "name": "Fase 3 · Motor Metal e interfaz", "scope": "current", "platform": "macos", "dependsOn": ["PCN-F2"],
+   "objective": "Kernels Metal y grafo de render con paridad frente a la referencia CPU; interfaz AppKit completa sobre un renderizador falso.",
+   "completion": [
+    "GPU output matches the CPU reference within 0.002 for every nonrandom fixture, including tiled export.",
+    "The AppKit workspace with floating panels runs against the fake renderer."
+   ]
+  },
+  {
+   "id": "PCN-F4", "order": 4, "name": "Fase 4 · Integración macOS", "scope": "current", "platform": "macos", "dependsOn": ["PCN-F3"],
+   "objective": "Aplicación de escritorio completa: vista previa real, cola de exportación, Finder, Servicios, Quick Look y ciclo de vida.",
+   "completion": [
+    "An imported photo can be edited with both profiles and exported atomically.",
+    "Lifecycle transitions follow the transition table with no preview submissions while sleeping."
+   ]
+  },
+  {
+   "id": "PCN-F5", "order": 5, "name": "Fase 5 · Calidad y lanzamiento", "scope": "current", "platform": "macos", "dependsOn": ["PCN-F4"],
+   "objective": "Medición en un Mac Apple Silicon identificado, accesibilidad, empaquetado firmado y notarizado, y validación de la versión 1.0.",
+   "completion": [
+    "Performance and memory reports are recorded for the named reference Mac.",
+    "A notarized arm64 build passes the release checklist and the owner's acceptance test."
+   ]
+  },
+  {
+   "id": "PCN-F6", "order": 6, "name": "Futuro · Calibración", "scope": "future", "platform": "shared", "dependsOn": ["PCN-F5"],
+   "objective": "Medir cámaras reales y publicar revisiones calibradas de los perfiles. Hasta entonces los coeficientes son aproximaciones creativas.",
+   "completion": [
+    "Calibrated profile revisions carry measurement provenance and reported error with confidence intervals."
+   ]
+  },
+  {
+   "id": "PCN-F7", "order": 7, "name": "Futuro · Android", "scope": "future", "platform": "android", "dependsOn": ["PCN-F5"],
+   "objective": "Puerto Android con el mismo contrato matemático y el mismo corpus de fixtures.",
+   "completion": [
+    "Vulkan and GLES backends pass the shared fixture corpus on representative devices."
+   ]
+  },
+  {
+   "id": "PCN-F8", "order": 8, "name": "Futuro · Web", "scope": "future", "platform": "web", "dependsOn": ["PCN-F5"],
+   "objective": "Puerto web con núcleo WASM, WebGPU y alternativa WebGL2, con la misma paridad numérica.",
+   "completion": [
+    "WebGPU and WebGL2 paths pass the shared fixture corpus or fall back to the WASM reference."
+   ]
+  }
+ ]
+}

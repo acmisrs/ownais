@@ -1,0 +1,15 @@
+{
+ "schemaVersion": 1,
+ "roles": [
+  { "id": "owner", "name": "Propietario", "description": "Decides scope, approves publication and production changes, performs hardware checks on the owner's Mac." },
+  { "id": "integrator", "name": "Integrador", "description": "Owns shared contracts, workspace configuration, integration of parallel work, Git history, the planning sources and publication to Masific." },
+  { "id": "implementer", "name": "Implementador", "description": "Implements one construction prompt inside its owned paths, with tests and a session log." },
+  { "id": "reviewer", "name": "Revisor", "description": "Reviews contracts, numerical semantics, accessibility or design without writing implementation files outside its owned paths." }
+ ],
+ "agents": [
+  { "id": "acmis", "name": "Acmis", "kind": "human", "roles": ["owner"], "log": "logs/acmis.json" },
+  { "id": "claude", "name": "Claude", "kind": "ai", "model": "Claude Opus 5.5", "tools": ["Cursor", "Claude Code"], "roles": ["integrator", "implementer", "reviewer"], "log": "logs/claude.json" },
+  { "id": "grok", "name": "Grok", "kind": "ai", "model": "Grok 4.7", "tools": ["Cursor"], "roles": ["implementer", "reviewer"], "log": "logs/grok.json" },
+  { "id": "gemini", "name": "Gemini", "kind": "ai", "model": "Gemini Neon", "tools": ["Antigravity"], "roles": ["implementer", "reviewer"], "log": "logs/gemini.json" }
+ ]
+}
