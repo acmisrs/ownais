@@ -305,7 +305,7 @@
      "id": "R-003",
      "to": "grok",
      "text": "PCN-P03 (Tools/SourceCheck): treat the mandatory line-1 // swift-tools-version: directive in Package.swift manifests like a shell shebang so PicnaisKit/Package.swift and Tool manifests pass while every other comment remains a violation.",
-     "status": "open"
+     "status": "answered"
     }
    ],
    "changedFiles": [

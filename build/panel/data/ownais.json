@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "f7900c0803b5c5900258c377429efa255fde0282429a21852cca6a6df1bcc2a3",
+ "sourceDigest": "0609787b1b851d148d7618becc61dc3f68ee116276bceabce341c60dcd3435ee",
  "project": {
   "schemaVersion": 1,
   "id": "ownais",
@@ -215,19 +215,21 @@
     "tasks": 14,
     "counted": 14,
     "weight": 27,
-    "earned": 0,
-    "percent": 0,
+    "earned": 2,
+    "percent": 7.4,
     "counts": {
-     "pending": 14,
+     "pending": 13,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 0,
+     "done": 1,
      "cancelled": 0
     }
    },
    "currentTasks": [],
-   "completedTasks": [],
+   "completedTasks": [
+    "PCN-FND-07"
+   ],
    "assignedTasks": [
     "PCN-FND-07",
     "PCN-PRF-01",
@@ -244,7 +246,12 @@
     "PCN-MAC-09",
     "PCN-MAC-10"
    ],
-   "latestSession": null
+   "latestSession": {
+    "id": "grok-2026-12-20-1",
+    "date": "2026-12-20",
+    "summary": "He implementado el paquete independiente Tools/SourceCheck en Picnais con escáner Swift basado en SwiftSyntax (fijado a 604.0.0), lexer para Metal y familia C, inventario explícito generated-inventory.json y ejecutable source-check con formato path:line: kind y código de salida distinto de cero. Las 20 pruebas unitarias y el escaneo completo de los 42 archivos del repositorio han pasado sin comentarios.",
+    "handoff": "Hecho: PCN-FND-07 terminada e integrada con Tools/SourceCheck (SwiftSyntax 604.0.0, lexer Metal/C-family, generated-inventory.json, CLI source-check, 20 pruebas en verde y 42 archivos de Picnais comprobados con 0 violaciones).\nPendiente: conectar CI en PCN-P04.\nBloqueos: ninguno; enviada la solicitud R-004 a claude con los comandos exactos para .github/workflows/ci.yml.\nDecisiones: D-008 (responde a R-003; swift-syntax 604.0.0 exacto y directiva obligatoria '// swift-tools-version:' en línea 1 de Package.swift tratada como shebang).\nSiguiente paso: ejecutar PCN-P04 (CI en macOS arm64 y swift-format)."
+   }
   },
   {
    "id": "gemini",
@@ -422,14 +429,14 @@
      "tasks": 68,
      "counted": 68,
      "weight": 136,
-     "earned": 18,
-     "percent": 13.2,
+     "earned": 20,
+     "percent": 14.7,
      "counts": {
-      "pending": 57,
+      "pending": 56,
       "in-progress": 1,
       "review": 0,
       "blocked": 0,
-      "done": 10,
+      "done": 11,
       "cancelled": 0
      }
     },
@@ -453,14 +460,14 @@
       "tasks": 14,
       "counted": 14,
       "weight": 24,
-      "earned": 18,
-      "percent": 75,
+      "earned": 20,
+      "percent": 83.3,
       "counts": {
-       "pending": 3,
+       "pending": 2,
        "in-progress": 1,
        "review": 0,
        "blocked": 0,
-       "done": 10,
+       "done": 11,
        "cancelled": 0
       }
      },
@@ -605,14 +612,14 @@
       "tasks": 10,
       "counted": 10,
       "weight": 16,
-      "earned": 11,
-      "percent": 68.8,
+      "earned": 13,
+      "percent": 81.3,
       "counts": {
-       "pending": 3,
+       "pending": 2,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 7,
+       "done": 8,
        "cancelled": 0
       }
      },
@@ -817,14 +824,14 @@
       "tasks": 2,
       "counted": 2,
       "weight": 3,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 66.7,
       "counts": {
-       "pending": 2,
+       "pending": 1,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      },
@@ -1404,14 +1411,14 @@
       "tasks": 14,
       "counted": 14,
       "weight": 27,
-      "earned": 0,
-      "percent": 0,
+      "earned": 2,
+      "percent": 7.4,
       "counts": {
-       "pending": 14,
+       "pending": 13,
        "in-progress": 0,
        "review": 0,
        "blocked": 0,
-       "done": 0,
+       "done": 1,
        "cancelled": 0
       }
      }
@@ -2392,11 +2399,58 @@
       "The Metal lexer distinguishes comments from string literals and preprocessor tokens, with tests for each case.",
       "Generated files are exempt only through the explicit inventory file and the tool exits non-zero listing path and line of each violation."
      ],
-     "status": "pending",
+     "status": "done",
      "owner": "grok",
      "prompt": "PCN-P03",
      "scope": "current",
-     "history": []
+     "history": [
+      {
+       "from": "pending",
+       "to": "in-progress",
+       "at": "2026-12-20T16:41:33+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-1",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "in-progress",
+       "to": "review",
+       "at": "2026-12-20T16:48:45+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-1",
+       "note": null,
+       "evidence": []
+      },
+      {
+       "from": "review",
+       "to": "done",
+       "at": "2026-12-20T16:49:20+01:00",
+       "agent": "grok",
+       "session": "grok-2026-12-20-1",
+       "note": null,
+       "evidence": [
+        {
+         "criterion": 1,
+         "kind": "test",
+         "value": "swift test --package-path Tools/SourceCheck (SwiftCommentScanner suite)",
+         "result": "8 SwiftSyntax tests passed covering line, block, doc line, doc block, suppressions, nested blocks, string literals, URLs, string interpolations, #if blocks, EOF-only comments, line-1 Package.swift tools-version directive and shebangs"
+        },
+        {
+         "criterion": 2,
+         "kind": "test",
+         "value": "swift test --package-path Tools/SourceCheck (CFamilyCommentLexer suite)",
+         "result": "7 Metal and C-family lexer tests passed covering //, /* */, ///, /** */, string/raw-string/char literals, URLs, #include <...>/#if/#define/#pragma directives, comments on directive lines, C++14 digit separators, backslash line continuations and unterminated blocks"
+        },
+        {
+         "criterion": 3,
+         "kind": "command",
+         "value": "swift test --package-path Tools/SourceCheck && swift run --package-path Tools/SourceCheck source-check . && negative CLI run on scratch violations",
+         "result": "20 of 20 unit tests passed (including exact-path generated-inventory validation and CLI exit codes); negative CLI run exited 1 printing 'Sample.swift:2: line-comment' and 'Shader.metal:2: block-comment'; integrated repository root scan passed with 'source-check ok: 42 file(s) checked, 0 exempted, 0 violations'"
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "PCN-FND-08",
@@ -4002,7 +4056,7 @@
       "swift run --package-path Tools/SourceCheck source-check ."
      ],
      "source": "apps/picnais/prompts/PCN-P03-source-check.md",
-     "status": "pending",
+     "status": "done",
      "text": "You are agent `grok` (Grok, Grok 4.7) working on Picnais, an application of the Ownais suite.\nThis is prompt PCN-P03: Source check — zero comments in Swift (SwiftSyntax) and Metal (lexer).\nPhase: Fase 0 · Cimientos (PCN-F0), parallel group G2. Role: implementer.\nPrerequisites: PCN-P01 must be integrated before you start.\nParallel sessions in the same group: PCN-P02. Never edit their owned paths.\n\n=== STANDING ORDERS ===\nRead AGENTS.md, docs/coordination.md and docs/source-code-policy.md of the Ownais repository completely, then apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md and every file under Required reading. Never rely on memory of an earlier session. Source code comments are strictly prohibited in every language, including documentation comments and comment-based lint suppressions; explanations belong in Markdown.\n\n=== FILE OWNERSHIP ===\nRepository: https://github.com/acmisrs/picnais (private; local working copy at ~/Documents/Code/Mac/Ownais/Picnais).\nYou may write only: Tools/SourceCheck.\nYou must not write: Packages, Picnais, .github.\nEvery other path is read-only. To change a shared contract or a path you do not own, add a request entry to your log addressed to its owner and continue with a local stub.\n\n=== TASKS AND ACCEPTANCE CRITERIA ===\nPCN-FND-07 Comprobación de cero comentarios con SwiftSyntax y lexer Metal [P0, M]\n  1. Tools/SourceCheck rejects line, block and documentation comment trivia in Swift using SwiftSyntax.\n  2. The Metal lexer distinguishes comments from string literals and preprocessor tokens, with tests for each case.\n  3. Generated files are exempt only through the explicit inventory file and the tool exits non-zero listing path and line of each violation.\n\n=== REQUIRED CHECKS ===\n- swift test --package-path Tools/SourceCheck\n- swift run --package-path Tools/SourceCheck source-check .\n\n=== BRIEF ===\n## Objective\n\nBuild a standalone Swift package executable `source-check` that rejects every comment in authored Swift and Metal sources, so the policy of docs/source-code-policy.md is enforced mechanically.\n\n## Required reading\n\n- docs/source-code-policy.md\n- apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md (Source code policy, Source checks)\n- apps/picnais/docs/repository-layout.md\n\n## Deliverables\n\n- `Tools/SourceCheck/Package.swift` depending on SwiftSyntax (pinned exact version).\n- Swift scanning through SwiftSyntax trivia: line, block, doc line and doc block comments are violations.\n- A Metal and C-family lexer that skips string and character literals and preprocessor directives but reports `//` and `/* */` comments.\n- `Tools/SourceCheck/generated-inventory.json`: the only way to exempt generated files, listing exact paths.\n- Output `path:line: kind` per violation and a non-zero exit code.\n\n## Tests\n\nUnit tests with in-memory sources for each comment kind, comment-like text inside string literals, `#if` directives, URLs in strings and an exempted generated file. Run the tool on the repository root and record the result.\n\n## Handoff\n\nLog in `logs/grok.json`. The CI wiring belongs to PCN-P04: send a request to `claude` with the exact command to run.\n\n=== SESSION LOG ===\nRecord the session in logs/grok.json of the Ownais repository (format: docs/templates/agent-log.json). A task reaches done only with one evidence item per acceptance criterion. End your answer with the Spanish handoff of docs/templates/handoff.md."
     },
     {
@@ -4745,14 +4799,14 @@
    "tasks": 68,
    "counted": 68,
    "weight": 136,
-   "earned": 18,
-   "percent": 13.2,
+   "earned": 20,
+   "percent": 14.7,
    "counts": {
-    "pending": 57,
+    "pending": 56,
     "in-progress": 1,
     "review": 0,
     "blocked": 0,
-    "done": 10,
+    "done": 11,
     "cancelled": 0
    }
   },
@@ -4821,20 +4875,128 @@
     "tasks": 14,
     "counted": 14,
     "weight": 27,
-    "earned": 0,
-    "percent": 0,
+    "earned": 2,
+    "percent": 7.4,
     "counts": {
-     "pending": 14,
+     "pending": 13,
      "in-progress": 0,
      "review": 0,
      "blocked": 0,
-     "done": 0,
+     "done": 1,
      "cancelled": 0
     }
    }
   }
  },
  "activity": [
+  {
+   "agent": "grok",
+   "id": "grok-2026-12-20-1",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "PCN-P03",
+   "tasks": [
+    "PCN-FND-07"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-FND-07",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T16:41:33+01:00"
+    },
+    {
+     "task": "PCN-FND-07",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T16:48:45+01:00"
+    },
+    {
+     "task": "PCN-FND-07",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T16:49:20+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Tools/SourceCheck (SwiftCommentScanner suite)",
+       "result": "8 SwiftSyntax tests passed covering line, block, doc line, doc block, suppressions, nested blocks, string literals, URLs, string interpolations, #if blocks, EOF-only comments, line-1 Package.swift tools-version directive and shebangs"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Tools/SourceCheck (CFamilyCommentLexer suite)",
+       "result": "7 Metal and C-family lexer tests passed covering //, /* */, ///, /** */, string/raw-string/char literals, URLs, #include <...>/#if/#define/#pragma directives, comments on directive lines, C++14 digit separators, backslash line continuations and unterminated blocks"
+      },
+      {
+       "criterion": 3,
+       "kind": "command",
+       "value": "swift test --package-path Tools/SourceCheck && swift run --package-path Tools/SourceCheck source-check . && negative CLI run on scratch violations",
+       "result": "20 of 20 unit tests passed (including exact-path generated-inventory validation and CLI exit codes); negative CLI run exited 1 printing 'Sample.swift:2: line-comment' and 'Shader.metal:2: block-comment'; integrated repository root scan passed with 'source-check ok: 42 file(s) checked, 0 exempted, 0 violations'"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-008",
+     "text": "Answering R-003: Tools/SourceCheck pins swift-syntax to exact version 604.0.0 (matching Swift 6.4 / Xcode 27.3 and supporting swift-tools-version 5.9+). The mandatory line-1 '// swift-tools-version: X.Y(.Z)' header strictly in Package.swift manifests is treated as a toolchain directive analogous to a shebang, while any other comment in Package.swift or swift-tools-version lines in regular .swift files are rejected."
+    }
+   ],
+   "problems": [
+    {
+     "id": "X-002",
+     "text": "The acmisrs/ownais coordination repository was not checked out locally during PCN-P03; logs/grok.json was validated in scratch and integrated by claude after resolving parallel ID collisions (D-008, R-004).",
+     "blocking": false,
+     "resolved": true
+    }
+   ],
+   "requests": [
+    {
+     "id": "R-004",
+     "to": "claude",
+     "text": "PCN-P04 CI wiring for Tools/SourceCheck: run `swift test --package-path Tools/SourceCheck` and `swift run --package-path Tools/SourceCheck source-check .` on the arm64 macOS runner in `.github/workflows/ci.yml`. `source-check` exits 0 when clean, 1 on comment violations (printing `path:line: kind` to stderr), and 2 on invalid CLI flags or malformed `Tools/SourceCheck/generated-inventory.json`.",
+     "status": "open"
+    }
+   ],
+   "changedFiles": [
+    "Tools/SourceCheck/Package.swift",
+    "Tools/SourceCheck/Package.resolved",
+    "Tools/SourceCheck/generated-inventory.json",
+    "Tools/SourceCheck/Sources/SourceCheckCore/Models.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCore/SwiftCommentScanner.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCore/CFamilyCommentLexer.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCore/GeneratedInventory.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCore/SourceCheckRunner.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCore/SourceCheckCLIRunner.swift",
+    "Tools/SourceCheck/Sources/SourceCheckCLI/Main.swift",
+    "Tools/SourceCheck/Tests/SourceCheckTests/SwiftCommentScannerTests.swift",
+    "Tools/SourceCheck/Tests/SourceCheckTests/CFamilyCommentLexerTests.swift",
+    "Tools/SourceCheck/Tests/SourceCheckTests/GeneratedInventoryAndRunnerTests.swift"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Tools/SourceCheck",
+     "result": "20 tests in 3 suites passed (arm64 macOS)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 42 file(s) checked, 0 exempted, 0 violations (after integrating PCN-P02 + PCN-P03)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check <scratch-dir-with-comments>",
+     "result": "exit 1: printed 'Sample.swift:2: line-comment' and 'Shader.metal:2: block-comment'"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok, source policy ok, 45 of 45 tests passed"
+    }
+   ],
+   "summary": "He implementado el paquete independiente Tools/SourceCheck en Picnais con escáner Swift basado en SwiftSyntax (fijado a 604.0.0), lexer para Metal y familia C, inventario explícito generated-inventory.json y ejecutable source-check con formato path:line: kind y código de salida distinto de cero. Las 20 pruebas unitarias y el escaneo completo de los 42 archivos del repositorio han pasado sin comentarios.",
+   "handoff": "Hecho: PCN-FND-07 terminada e integrada con Tools/SourceCheck (SwiftSyntax 604.0.0, lexer Metal/C-family, generated-inventory.json, CLI source-check, 20 pruebas en verde y 42 archivos de Picnais comprobados con 0 violaciones).\nPendiente: conectar CI en PCN-P04.\nBloqueos: ninguno; enviada la solicitud R-004 a claude con los comandos exactos para .github/workflows/ci.yml.\nDecisiones: D-008 (responde a R-003; swift-syntax 604.0.0 exacto y directiva obligatoria '// swift-tools-version:' en línea 1 de Package.swift tratada como shebang).\nSiguiente paso: ejecutar PCN-P04 (CI en macOS arm64 y swift-format)."
+  },
   {
    "agent": "gemini",
    "id": "gemini-2026-12-20-1",
@@ -5136,7 +5298,7 @@
      "id": "R-003",
      "to": "grok",
      "text": "PCN-P03 (Tools/SourceCheck): treat the mandatory line-1 // swift-tools-version: directive in Package.swift manifests like a shell shebang so PicnaisKit/Package.swift and Tool manifests pass while every other comment remains a violation.",
-     "status": "open"
+     "status": "answered"
     }
    ],
    "changedFiles": [
@@ -5470,10 +5632,19 @@
  ],
  "requests": [
   {
+   "id": "R-004",
+   "to": "claude",
+   "text": "PCN-P04 CI wiring for Tools/SourceCheck: run `swift test --package-path Tools/SourceCheck` and `swift run --package-path Tools/SourceCheck source-check .` on the arm64 macOS runner in `.github/workflows/ci.yml`. `source-check` exits 0 when clean, 1 on comment violations (printing `path:line: kind` to stderr), and 2 on invalid CLI flags or malformed `Tools/SourceCheck/generated-inventory.json`.",
+   "status": "open",
+   "from": "grok",
+   "session": "grok-2026-12-20-1",
+   "date": "2026-12-20"
+  },
+  {
    "id": "R-003",
    "to": "grok",
    "text": "PCN-P03 (Tools/SourceCheck): treat the mandatory line-1 // swift-tools-version: directive in Package.swift manifests like a shell shebang so PicnaisKit/Package.swift and Tool manifests pass while every other comment remains a violation.",
-   "status": "open",
+   "status": "answered",
    "from": "claude",
    "session": "claude-2026-12-20-2",
    "date": "2026-12-20"
@@ -5498,6 +5669,13 @@
   }
  ],
  "decisions": [
+  {
+   "id": "D-008",
+   "text": "Answering R-003: Tools/SourceCheck pins swift-syntax to exact version 604.0.0 (matching Swift 6.4 / Xcode 27.3 and supporting swift-tools-version 5.9+). The mandatory line-1 '// swift-tools-version: X.Y(.Z)' header strictly in Package.swift manifests is treated as a toolchain directive analogous to a shebang, while any other comment in Package.swift or swift-tools-version lines in regular .swift files are rejected.",
+   "agent": "grok",
+   "session": "grok-2026-12-20-1",
+   "date": "2026-12-20"
+  },
   {
    "id": "D-005",
    "text": "Executed PCN-P01 on Gemini Neon (Antigravity) acting as integrator per owner instruction because Claude was unavailable; kept Xcode 27 text project format, disabled ENABLE_PREVIEWS and ENABLE_DEBUG_DYLIB, and compiled dark macOS AppIcon variants cleanly via AppIconDark.appiconset (ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES) plus AppIconAppearance.imageset (NSAppearanceNameDarkAqua) so actool produces zero unassigned-children warnings.",
@@ -5549,6 +5727,15 @@
   }
  ],
  "problems": [
+  {
+   "id": "X-002",
+   "text": "The acmisrs/ownais coordination repository was not checked out locally during PCN-P03; logs/grok.json was validated in scratch and integrated by claude after resolving parallel ID collisions (D-008, R-004).",
+   "blocking": false,
+   "resolved": true,
+   "agent": "grok",
+   "session": "grok-2026-12-20-1",
+   "date": "2026-12-20"
+  },
   {
    "id": "X-001",
    "text": "Pushing to acmisrs/ownais first returned HTTP 403 for cursor[bot]; resolved once the repository was granted to the Cursor GitHub App and main was pushed.",
