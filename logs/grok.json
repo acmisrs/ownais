@@ -108,6 +108,208 @@
    ],
    "summary": "He implementado el paquete independiente Tools/SourceCheck en Picnais con escáner Swift basado en SwiftSyntax (fijado a 604.0.0), lexer para Metal y familia C, inventario explícito generated-inventory.json y ejecutable source-check con formato path:line: kind y código de salida distinto de cero. Las 20 pruebas unitarias y el escaneo completo de los 42 archivos del repositorio han pasado sin comentarios.",
    "handoff": "Hecho: PCN-FND-07 terminada e integrada con Tools/SourceCheck (SwiftSyntax 604.0.0, lexer Metal/C-family, generated-inventory.json, CLI source-check, 20 pruebas en verde y 42 archivos de Picnais comprobados con 0 violaciones).\nPendiente: conectar CI en PCN-P04.\nBloqueos: ninguno; enviada la solicitud R-004 a claude con los comandos exactos para .github/workflows/ci.yml.\nDecisiones: D-008 (responde a R-003; swift-syntax 604.0.0 exacto y directiva obligatoria '// swift-tools-version:' en línea 1 de Package.swift tratada como shebang).\nSiguiente paso: ejecutar PCN-P04 (CI en macOS arm64 y swift-format)."
+  },
+  {
+   "id": "grok-2026-12-20-2",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Antigravity",
+   "prompt": "PCN-P07",
+   "tasks": [
+    "PCN-PRF-01",
+    "PCN-PRF-02",
+    "PCN-PRF-03",
+    "PCN-PRF-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-PRF-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:55:00+01:00"
+    },
+    {
+     "task": "PCN-PRF-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:57:00+01:00"
+    },
+    {
+     "task": "PCN-PRF-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:57:10+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter ProfileSchemaTests (StrictProfileJSONTests)",
+       "result": "Passed: dedicated RFC 8259 tokenizer rejects missing fields, extra properties, duplicate keys (including Unicode-escaped duplicates), invalid UTF-8 and BOM, numeric overflow (1e309, -1e309, 1e39, integer overflow) and a 262145-byte (256 KiB + 1) file with exact ProfileErrorCategory and fieldPath"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "StrictProfileJSONTests.parsesNumbersAsFiniteDoublesBeforeFloat32Conversion",
+       "result": "Passed: numbers parse as finite IEEE 754 Double before bounds validation and Float conversion (rejecting 1.0000000001 on [0, 1] bounds even though Float(1.0000000001) == 1.0 and preserving Float(Double(lexeme)))"
+      }
+     ]
+    },
+    {
+     "task": "PCN-PRF-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:57:20+01:00"
+    },
+    {
+     "task": "PCN-PRF-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:58:20+01:00"
+    },
+    {
+     "task": "PCN-PRF-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:58:30+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "ProfileSemanticValidationTests.coversAllTenErrorCategoriesAndNeverLeaksFileContents and sanitizesArbitraryUnknownKeyNamesToPreventContentLeakage",
+       "result": "Passed: all 10 ProfileErrorCategory values (oversized, malformedJSON, duplicateKey, unsupportedVersion, invalidEnvelope, digestMismatch, invalidField, invalidCurve, invalidDimensions, identityConflict) return stable categories and field paths without leaking file contents"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "swift test --package-path Packages/PicnaisKit --filter ProfileSchemaTests (ProfileSemanticValidationTests)",
+       "result": "Passed: covers negative sigma, repeated curve inputs, decreasing curve outputs, bad endpoints, wrong quantization table lengths, zero/oversized quantization entries, 64-bit checked sensor area <= 268435456 and matrix row absolute sum <= 8 after float32 conversion"
+      }
+     ]
+    },
+    {
+     "task": "PCN-PRF-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:58:40+01:00"
+    },
+    {
+     "task": "PCN-PRF-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:59:40+01:00"
+    },
+    {
+     "task": "PCN-PRF-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:59:50+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "ProfileEnvelopeTests (rejectsUnsupportedVersionNonzeroFlagsAndTruncatedHeaders, rejectsLengthMismatchTrailingBytesAndOverflowBeforeAllocation, verifiesDigestBeforeParsingJSON)",
+       "result": "Passed: rejects unsupported versions (0, 2), nonzero flags, truncated headers (0..43 bytes), wrong magic, length mismatch, trailing bytes and SHA-256 digest mismatch verified before JSON parsing"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "ProfileEnvelopeTests.rejectsLengthMismatchTrailingBytesAndOverflowBeforeAllocation",
+       "result": "Passed: declared payload lengths 262145 and UInt32.max (0xFFFFFFFF) are rejected with overflow-safe 64-bit arithmetic before any payload buffer allocation"
+      },
+      {
+       "criterion": 3,
+       "kind": "test",
+       "value": "ProfileEnvelopeTests.unchangedEnvelopeYieldsSameIdentityAsJSONPayload",
+       "result": "Passed: unchanged PNIS binary envelopes yield identical sha256, ProfileReference, rawPayload and CameraProfile to decoding the raw JSON payload directly for both built-in profiles"
+      }
+     ]
+    },
+    {
+     "task": "PCN-PRF-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:00:00+01:00"
+    },
+    {
+     "task": "PCN-PRF-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T19:01:30+01:00"
+    },
+    {
+     "task": "PCN-PRF-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T19:02:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "BuiltInProfilesTests.bundledProfilesMatchSpecificationGoldenDigestsByteForByte (Picnais commit ef9fc44)",
+       "result": "Passed: sony.dsc-f505.json (2392 bytes, SHA-256 ceb62611646f5bba412c1f9e0566099034979afd7645c5220f694bdd60722067) and nikon.coolpix-950.json (2409 bytes, SHA-256 580d77f7a138d14928640fcb55c9dfbeecd2471e714df348fdb8b23c167a3ba8) bundled verbatim from 01_CAMERA_PROFILE_SCHEMA.md"
+      },
+      {
+       "criterion": 2,
+       "kind": "test",
+       "value": "BuiltInProfilesTests.bundledProfilesLoadThroughPublicValidationPathWithAuthoredProvenance",
+       "result": "Passed: both profiles load through ProfileCodec.decodeJSON via Bundle.module resources and provenance states 'Authored approximation v1; hardware references below' (ADR-0005)"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-016",
+     "text": "PCN-P07 ProfileSchema design and resource wiring: implemented a dedicated RFC 8259 UTF-8 JSON tokenizer (StrictProfileJSONParser) without JSONSerialization, enforcing <= 262144 bytes, strict RFC 3629 UTF-8, no BOM, duplicate key detection (including Unicode escapes), leading-zero rejection, finite IEEE 754 Double parsing before Float conversion, and bounded sanitized field paths so ProfileError never leaks file contents. Declared resources: [.copy(\"Resources\")] on the ProfileSchema target in Packages/PicnaisKit/Package.swift (integrator wiring) so sony.dsc-f505.json and nikon.coolpix-950.json load byte-for-byte through Bundle.module."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "Picnais/Packages/PicnaisKit/Package.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/ProfileError.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/CameraProfile.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/StrictProfileJSONParser.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/ProfileValidator.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/ProfileEnvelope.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/ProfileCodec.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/BuiltInProfiles.swift",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/Resources/sony.dsc-f505.json",
+    "Picnais/Packages/PicnaisKit/Sources/ProfileSchema/Resources/nikon.coolpix-950.json",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileSchemaTests/StrictProfileJSONTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileSchemaTests/ProfileSemanticValidationTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileSchemaTests/ProfileEnvelopeTests.swift",
+    "Picnais/Packages/PicnaisKit/Tests/ProfileSchemaTests/BuiltInProfilesTests.swift",
+    "logs/grok.json"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter ProfileSchemaTests -Xswiftc -warnings-as-errors",
+     "result": "25 of 25 tests in 5 suites passed in 0.012s (zero warnings)"
+    },
+    {
+     "command": "swift test --package-path Packages/PicnaisKit -Xswiftc -warnings-as-errors",
+     "result": "All PicnaisKit suites passed including IntegrationTests (5/5), DomainTests (20/20), RenderContractsTests (11/11), FixtureKitTests (11/11) and ProfileSchemaTests (25/25)"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check .",
+     "result": "exit 0: source-check ok: 92 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Picnais Packages Tools",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "swift run --package-path Tools/Fixtures generate-fixtures --verify",
+     "result": "exit 0: generate-fixtures verify ok: version=v1 fixtures=17 manifestSHA256=baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "ownais build & verify ok, source policy ok, 45 of 45 tests green"
+    }
+   ],
+   "summary": "He completado PCN-P07 (PCN-PRF-01..04) implementando el módulo ProfileSchema en Picnais (commit ef9fc44): lector JSON estricto propio en UTF-8 sin JSONSerialization, validación semántica completa con las 10 categorías tipadas sin exponer contenido de archivos, sobre binario .picnais con magia PNIS y verificación SHA-256 previa al análisis JSON, y los perfiles Sony DSC-F505 y Nikon Coolpix 950 empaquetados byte a byte como recursos con sus resúmenes dorados. Las 25 pruebas de ProfileSchemaTests, la suite completa de PicnaisKit, source-check (92 archivos, 0 comentarios) y swift-format estricto han pasado en verde.",
+   "handoff": "Hecho: PCN-PRF-01, PCN-PRF-02, PCN-PRF-03 y PCN-PRF-04 terminadas y verificadas en Picnais commit ef9fc44 (ProfileSchemaTests 25/25 en verde, IntegrationTests 5/5, source-check 92 archivos con 0 violaciones, swift-format --strict limpio); Sony DSC-F505 (SHA-256 ceb62611646f5bba412c1f9e0566099034979afd7645c5220f694bdd60722067) y Nikon Coolpix 950 (SHA-256 580d77f7a138d14928640fcb55c9dfbeecd2471e714df348fdb8b23c167a3ba8) empaquetados byte a byte vía Bundle.module y validados por el camino público.\nPendiente: ninguna tarea de PCN-P07.\nBloqueos: ninguno.\nDecisiones: D-016 (tokenizador JSON estricto sin JSONSerialization, saneado de fieldPath para evitar fugas de contenido en errores y declaración de resources en ProfileSchema dentro de Package.swift).\nSiguiente paso: ejecutar el resto del grupo G1 de Fase 2 en paralelo (PCN-P08, PCN-P09 y PCN-P10) y desbloquear PCN-P11 (ProfileStore)."
   }
  ]
 }
