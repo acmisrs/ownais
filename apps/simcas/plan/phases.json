@@ -1,0 +1,132 @@
+{
+ "schemaVersion": 1,
+ "phases": [
+  {
+   "id": "SCS-F0",
+   "order": 0,
+   "name": "Fase 0 · Cimientos Simcas",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [],
+   "objective": "Unificar documentación, heredar Picnais tras P10, unificar el programa como Simcas y congelar contratos de presentación.",
+   "completion": [
+    "Ownais lists Simcas with a validated plan.",
+    "The macOS product is named Simcas and hosts isolated look and session modules.",
+    "Presentation contracts isolate AppKitUI from engines."
+   ]
+  },
+  {
+   "id": "SCS-F1",
+   "order": 1,
+   "name": "Fase 1 · Motor de look",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F0"
+   ],
+   "objective": "Terminar perfiles, estado de look, Metal y presentación de una o dos imágenes.",
+   "completion": [
+    "Look GPU output matches the CPU reference within Picnais tolerances."
+   ]
+  },
+  {
+   "id": "SCS-F2",
+   "order": 2,
+   "name": "Fase 2 · Sesión y transiciones",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F0"
+   ],
+   "objective": "Importar audio, reproducir la línea de tiempo y mezclar con transiciones seleccionables.",
+   "completion": [
+    "RT and offline transition renders match within -110 dBFS."
+   ]
+  },
+  {
+   "id": "SCS-F3",
+   "order": 3,
+   "name": "Fase 3 · Looks en la sesión",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F1",
+    "SCS-F2"
+   ],
+   "objective": "Ligar cada imagen de la sesión a una receta de look sin hornear píxeles.",
+   "completion": [
+    "Selecting a clip opens and stores a look recipe."
+   ]
+  },
+  {
+   "id": "SCS-F4",
+   "order": 4,
+   "name": "Fase 4 · Interfaz aislada",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F3"
+   ],
+   "objective": "Construir timeline e inspector de look solo contra contratos de presentación.",
+   "completion": [
+    "AppKitUI imports no engine modules and drives a fake presentation store."
+   ]
+  },
+  {
+   "id": "SCS-F5",
+   "order": 5,
+   "name": "Fase 5 · Exportación",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F4"
+   ],
+   "objective": "Exportar audio sin pérdida y vídeo HEVC de la sesión.",
+   "completion": [
+    "A frozen snapshot exports audio and HEVC matching playback and looks."
+   ]
+  },
+  {
+   "id": "SCS-F6",
+   "order": 6,
+   "name": "Fase 6 · Calidad y lanzamiento",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F5"
+   ],
+   "objective": "Medir, firmar y aceptar Simcas 1.0.",
+   "completion": [
+    "A notarized arm64 build passes the owner acceptance test."
+   ]
+  },
+  {
+   "id": "SCS-F7",
+   "order": 7,
+   "name": "Futuro · Editor de vídeo",
+   "scope": "future",
+   "platform": "macos",
+   "dependsOn": [
+    "SCS-F6"
+   ],
+   "objective": "Añadir edición de vídeo no lineal como módulo aislado.",
+   "completion": [
+    "A video clip type registers without rewriting look or DSP modules."
+   ]
+  },
+  {
+   "id": "SCS-F8",
+   "order": 8,
+   "name": "Futuro · Más capacidades",
+   "scope": "future",
+   "platform": "shared",
+   "dependsOn": [
+    "SCS-F6"
+   ],
+   "objective": "Registrar otra capacidad con manifiesto.",
+   "completion": [
+    "A third capability joins through a manifest."
+   ]
+  }
+ ]
+}

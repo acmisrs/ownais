@@ -15,7 +15,7 @@ checks: [swift test --package-path Packages/PicnaisKit --filter ProfileStoreTest
 ---
 ## Objective
 
-Install profiles safely and publish an immutable registry index so that running render jobs keep their pinned profiles.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue look-engine work in SCS-P04. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

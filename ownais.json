@@ -10,7 +10,7 @@
   "panelPath": "/admin/ownais/",
   "masificTarget": "front/public/ownais"
  },
- "applications": ["picnais"],
+ "applications": ["picnais", "simcas", "simuca"],
  "docs": [
   "README.md",
   "AGENTS.md",

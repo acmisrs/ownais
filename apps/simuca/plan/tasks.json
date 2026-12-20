@@ -1,0 +1,745 @@
+{
+ "schemaVersion": 1,
+ "tasks": [
+  {
+   "id": "SMC-PLN-01",
+   "module": "PLN",
+   "group": "Contexto maestro, esquema de IDs y auditoría del brief",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Contexto maestro, esquema de IDs y auditoría del brief",
+   "description": "Establish Simuca identity, stable IDs and a critical audit of the product brief.",
+   "dependsOn": [],
+   "acceptance": [
+    "Master context, ID scheme and brief audit deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P00 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-FND-01",
+   "module": "FND",
+   "group": "Verificar APIs de audio, códecs y HEVC en macOS 13",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Verificar APIs de audio, códecs y HEVC en macOS 13",
+   "description": "Record verified Apple audio, codec and HEVC facts for macOS 13+.",
+   "dependsOn": [
+    "SMC-PLN-01"
+   ],
+   "acceptance": [
+    "Verify macOS 13 audio, codec and HEVC APIs deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P01 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-FND-02",
+   "module": "FND",
+   "group": "Alojamiento de Audio Units, dictamen VST3 y registro de riesgos",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Alojamiento de Audio Units, dictamen VST3 y registro de riesgos",
+   "description": "Verify AUv2/AUv3 isolation, evaluate VST3 cost and publish DEP/RISK rows.",
+   "dependsOn": [
+    "SMC-PLN-01"
+   ],
+   "acceptance": [
+    "Audio Unit hosting, VST3 verdict and risk register deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P02 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLN-02",
+   "module": "PLN",
+   "group": "Requisitos de producto REQ-001 a REQ-083",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Requisitos de producto REQ-001 a REQ-083",
+   "description": "Write measurable product requirements and freeze v1.0 scope decisions.",
+   "dependsOn": [
+    "SMC-FND-01",
+    "SMC-FND-02"
+   ],
+   "acceptance": [
+    "Product requirements REQ-001 to REQ-083 deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P03 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-FND-03",
+   "module": "FND",
+   "group": "Arquitectura de siete capas, hilos y persistencia",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Arquitectura de siete capas, hilos y persistencia",
+   "description": "Specify the seven-layer architecture, session time base and .simuca persistence.",
+   "dependsOn": [
+    "SMC-PLN-02"
+   ],
+   "acceptance": [
+    "Seven-layer architecture, threading and persistence deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P04 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-01",
+   "module": "DSP",
+   "group": "Especificación de DSP, transiciones, mixer y plugins",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Especificación de DSP, transiciones, mixer y plugins",
+   "description": "Freeze DSP math, transition vectors and mixer/plugin contracts.",
+   "dependsOn": [
+    "SMC-PLN-02"
+   ],
+   "acceptance": [
+    "DSP, transition, mixer and plugin specification deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P05 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-UI-01",
+   "module": "UI",
+   "group": "Especificación de interfaz AppKit, temas, exportación y metadatos",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Especificación de interfaz AppKit, temas, exportación y metadatos",
+   "description": "Specify the AppKit workspace, dual themes, HEVC export and metadata.",
+   "dependsOn": [
+    "SMC-PLN-02"
+   ],
+   "acceptance": [
+    "AppKit UI, themes, export and metadata specification deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P06 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLN-03",
+   "module": "PLN",
+   "group": "Hoja de ruta, registro de prompts y plan de calidad",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Hoja de ruta, registro de prompts y plan de calidad",
+   "description": "Publish milestones, the P00-P37 DAG and the QA plan.",
+   "dependsOn": [
+    "SMC-FND-03",
+    "SMC-DSP-01",
+    "SMC-UI-01"
+   ],
+   "acceptance": [
+    "Roadmap, prompt registry and QA plan deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P07 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLN-04",
+   "module": "PLN",
+   "group": "Revisión de congelación de arquitectura R1",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Revisión de congelación de arquitectura R1",
+   "description": "Audit all 28 brief sections and issue the architecture freeze GO.",
+   "dependsOn": [
+    "SMC-PLN-03"
+   ],
+   "acceptance": [
+    "Architecture freeze review R1 deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P08 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-FND-04",
+   "module": "FND",
+   "group": "Workspace, puerta de comentarios, CI y límites de módulos",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Workspace, puerta de comentarios, CI y límites de módulos",
+   "description": "Create the Universal 2 workspace, zero-comment gate, CI and boundary checks.",
+   "dependsOn": [
+    "SMC-PLN-04"
+   ],
+   "acceptance": [
+    "Workspace, comment gate, CI and module boundaries deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P09 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-02",
+   "module": "DSP",
+   "group": "Spike del motor de audio R2",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Spike del motor de audio R2",
+   "description": "Prove AVAudioSourceNode pull rendering, RT safety and reject AVAudioUnitEQ for swept transitions.",
+   "dependsOn": [
+    "SMC-FND-04"
+   ],
+   "acceptance": [
+    "Audio engine spike R2 deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P10 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-EXP-01",
+   "module": "EXP",
+   "group": "Spike de códecs y HEVC R3",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Spike de códecs y HEVC R3",
+   "description": "Prove Xiph codecs, FLAC/OGG seek and HEVC still-cover export constraints.",
+   "dependsOn": [
+    "SMC-FND-04"
+   ],
+   "acceptance": [
+    "Codec and HEVC spike R3 deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P11 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-FND-05",
+   "module": "FND",
+   "group": "Modelos de dominio y persistencia .simuca",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Modelos de dominio y persistencia .simuca",
+   "description": "Implement AppKit-free domain models and atomic .simuca persistence.",
+   "dependsOn": [
+    "SMC-FND-04"
+   ],
+   "acceptance": [
+    "Domain models and .simuca persistence deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P12 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-UI-02",
+   "module": "UI",
+   "group": "Cascarón AppKit, biblioteca y ThemeManager",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Cascarón AppKit, biblioteca y ThemeManager",
+   "description": "Deliver the AppKit 7-zone shell, basic library, Spanish catalog and M1 exit review.",
+   "dependsOn": [
+    "SMC-DSP-02",
+    "SMC-EXP-01",
+    "SMC-FND-05"
+   ],
+   "acceptance": [
+    "AppKit shell, library and ThemeManager deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P13 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-LIB-01",
+   "module": "LIB",
+   "group": "Decodificador unificado en streaming",
+   "phase": "SMC-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Decodificador unificado en streaming",
+   "description": "Decode MP3, WAV, OGG and FLAC to Float32 with bounded memory and format rejection.",
+   "dependsOn": [
+    "SMC-UI-02"
+   ],
+   "acceptance": [
+    "Unified streaming decoder deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P14 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-LIB-02",
+   "module": "LIB",
+   "group": "Importación desde Finder y gestión de pistas",
+   "phase": "SMC-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Importación desde Finder y gestión de pistas",
+   "description": "Import Finder drops, keep order and UUIDs, detect missing files and support undo.",
+   "dependsOn": [
+    "SMC-UI-02"
+   ],
+   "acceptance": [
+    "Finder import and track management deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P15 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-TML-01",
+   "module": "TML",
+   "group": "Pirámide de formas de onda y caché",
+   "phase": "SMC-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Pirámide de formas de onda y caché",
+   "description": "Build background waveform pyramids and a disposable disk cache.",
+   "dependsOn": [
+    "SMC-LIB-01"
+   ],
+   "acceptance": [
+    "Waveform pyramid and cache deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P16 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-TML-02",
+   "module": "TML",
+   "group": "Motor de reproducción en streaming",
+   "phase": "SMC-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Motor de reproducción en streaming",
+   "description": "Play a long session with at most four open decoders and no RT allocations.",
+   "dependsOn": [
+    "SMC-LIB-01"
+   ],
+   "acceptance": [
+    "Streaming playback engine deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P17 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-TML-03",
+   "module": "TML",
+   "group": "Lienzo de timeline virtualizado",
+   "phase": "SMC-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Lienzo de timeline virtualizado",
+   "description": "Render a 100-track timeline with zoom, scroll and VoiceOver reorder.",
+   "dependsOn": [
+    "SMC-LIB-02",
+    "SMC-TML-01",
+    "SMC-TML-02"
+   ],
+   "acceptance": [
+    "Virtualized timeline canvas deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P18 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-03",
+   "module": "DSP",
+   "group": "Primitivas DSP en tiempo real y curvas de volumen",
+   "phase": "SMC-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Primitivas DSP en tiempo real y curvas de volumen",
+   "description": "Implement RT-safe DSP primitives and the five volume curves against golden vectors.",
+   "dependsOn": [
+    "SMC-TML-03"
+   ],
+   "acceptance": [
+    "RT DSP primitives and volume curves deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P19 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-04",
+   "module": "DSP",
+   "group": "Transiciones de estantería e influencia",
+   "phase": "SMC-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Transiciones de estantería e influencia",
+   "description": "Implement bass/treble shelves and parameter-space influence without comb filtering.",
+   "dependsOn": [
+    "SMC-DSP-03"
+   ],
+   "acceptance": [
+    "Shelf transitions and influence deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P20 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-05",
+   "module": "DSP",
+   "group": "Pila ordenada de transiciones y preajustes",
+   "phase": "SMC-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Pila ordenada de transiciones y preajustes",
+   "description": "Evaluate the ordered layer stack and ship six immutable factory presets.",
+   "dependsOn": [
+    "SMC-DSP-03"
+   ],
+   "acceptance": [
+    "Ordered transition stack and presets deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P21 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-DSP-06",
+   "module": "DSP",
+   "group": "Editor de transiciones y paridad tiempo real/offline",
+   "phase": "SMC-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Editor de transiciones y paridad tiempo real/offline",
+   "description": "Ship the transition editor and record the -110 dBFS RT/offline gate.",
+   "dependsOn": [
+    "SMC-DSP-04",
+    "SMC-DSP-05"
+   ],
+   "acceptance": [
+    "Transition editor and RT/offline parity deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P22 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-MIX-01",
+   "module": "MIX",
+   "group": "Canales, EQ máster y limitador",
+   "phase": "SMC-F3",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Canales, EQ máster y limitador",
+   "description": "Implement stage-separated strips, master EQ and the 4x true-peak limiter.",
+   "dependsOn": [
+    "SMC-DSP-06"
+   ],
+   "acceptance": [
+    "Channel strips, master EQ and limiter deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P23 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-MIX-02",
+   "module": "MIX",
+   "group": "Sonoridad BS.1770 y nivelado automático",
+   "phase": "SMC-F3",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Sonoridad BS.1770 y nivelado automático",
+   "description": "Measure LUFS, LRA and true peak and apply clamped non-destructive auto-level.",
+   "dependsOn": [
+    "SMC-DSP-06"
+   ],
+   "acceptance": [
+    "BS.1770 loudness and auto-level deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P24 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-MIX-03",
+   "module": "MIX",
+   "group": "Panel de mixer AppKit",
+   "phase": "SMC-F3",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Panel de mixer AppKit",
+   "description": "Ship the mixer panel, meters and one-click auto-level UI.",
+   "dependsOn": [
+    "SMC-MIX-01",
+    "SMC-MIX-02"
+   ],
+   "acceptance": [
+    "AppKit mixer panel deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P25 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLG-01",
+   "module": "PLG",
+   "group": "Catálogo de Audio Units y cadenas de inserción",
+   "phase": "SMC-F4",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Catálogo de Audio Units y cadenas de inserción",
+   "description": "Discover AUv2/AUv3 without instantiating and host reorderable insert chains.",
+   "dependsOn": [
+    "SMC-MIX-03"
+   ],
+   "acceptance": [
+    "Audio Unit catalog and insert chains deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P26 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLG-02",
+   "module": "PLG",
+   "group": "Interfaz, estado y recuperación ante caída de plugins",
+   "phase": "SMC-F4",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Interfaz, estado y recuperación ante caída de plugins",
+   "description": "Open plugin UIs, persist fullState and survive out-of-process crashes.",
+   "dependsOn": [
+    "SMC-PLG-01"
+   ],
+   "acceptance": [
+    "Plugin UI, state and crash recovery deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P27 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLG-03",
+   "module": "PLG",
+   "group": "Matriz de estrés AU y dictamen VST3",
+   "phase": "SMC-F4",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Matriz de estrés AU y dictamen VST3",
+   "description": "Run the AU compatibility matrix and record the v1.1 VST3 verdict.",
+   "dependsOn": [
+    "SMC-PLG-02"
+   ],
+   "acceptance": [
+    "AU stress matrix and VST3 verdict deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P28 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-EXP-02",
+   "module": "EXP",
+   "group": "Exportación offline WAV y FLAC",
+   "phase": "SMC-F5",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Exportación offline WAV y FLAC",
+   "description": "Export WAV and FLAC offline with SRC, dither and cancel safety.",
+   "dependsOn": [
+    "SMC-PLG-03"
+   ],
+   "acceptance": [
+    "WAV and FLAC offline export deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P29 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-EXP-03",
+   "module": "EXP",
+   "group": "Escritores de metadatos de exportación",
+   "phase": "SMC-F5",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Escritores de metadatos de exportación",
+   "description": "Write the eight editorial metadata fields without modifying sources.",
+   "dependsOn": [
+    "SMC-PLG-03"
+   ],
+   "acceptance": [
+    "Export metadata writers deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P30 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-EXP-04",
+   "module": "EXP",
+   "group": "Progreso de exportación, cancelación y puerta M6",
+   "phase": "SMC-F5",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Progreso de exportación, cancelación y puerta M6",
+   "description": "Show accessible export progress, cancel cleanly and close the M6 gate.",
+   "dependsOn": [
+    "SMC-EXP-02",
+    "SMC-EXP-03"
+   ],
+   "acceptance": [
+    "Export progress, cancel and M6 gate deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P31 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-VID-01",
+   "module": "VID",
+   "group": "Procesador de carátula y exportación HEVC",
+   "phase": "SMC-F6",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Procesador de carátula y exportación HEVC",
+   "description": "Export still-cover HEVC MP4/MOV with presets, 8K gate and A/V sync.",
+   "dependsOn": [
+    "SMC-EXP-04"
+   ],
+   "acceptance": [
+    "Cover processor and HEVC export deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P32 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-UI-03",
+   "module": "UI",
+   "group": "Temas glassmorphism y neumorphism",
+   "phase": "SMC-F6",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Temas glassmorphism y neumorphism",
+   "description": "Complete both themes in light and dark with WCAG AA tokens.",
+   "dependsOn": [
+    "SMC-MIX-03"
+   ],
+   "acceptance": [
+    "Glassmorphism and neumorphism themes deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P33 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-QLT-01",
+   "module": "QLT",
+   "group": "Puerta conjunta audiovisual y de accesibilidad",
+   "phase": "SMC-F6",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Puerta conjunta audiovisual y de accesibilidad",
+   "description": "Verify accessibility, shortcuts and the joint M7-M8 gate.",
+   "dependsOn": [
+    "SMC-VID-01",
+    "SMC-UI-03"
+   ],
+   "acceptance": [
+    "Joint audiovisual and accessibility gate deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P34 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-QLT-02",
+   "module": "QLT",
+   "group": "Estrés, inyección de fallos y DSP de referencia",
+   "phase": "SMC-F7",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Estrés, inyección de fallos y DSP de referencia",
+   "description": "Run golden DSP, 4-hour stress and the fault-injection matrix.",
+   "dependsOn": [
+    "SMC-QLT-01"
+   ],
+   "acceptance": [
+    "Stress, fault injection and golden DSP deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P35 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-QLT-03",
+   "module": "QLT",
+   "group": "Firma, notarización y migración",
+   "phase": "SMC-F7",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Firma, notarización y migración",
+   "description": "Produce a signed notarized build and prove schema migration and bookmarks.",
+   "dependsOn": [
+    "SMC-QLT-01"
+   ],
+   "acceptance": [
+    "Signing, notarization and migration deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P36 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-QLT-04",
+   "module": "QLT",
+   "group": "Validación de lanzamiento de Simuca 1.0",
+   "phase": "SMC-F7",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Validación de lanzamiento de Simuca 1.0",
+   "description": "Close Simuca 1.0 with manuals, licenses and owner acceptance evidence.",
+   "dependsOn": [
+    "SMC-QLT-02",
+    "SMC-QLT-03"
+   ],
+   "acceptance": [
+    "Simuca 1.0 release validation deliverables exist in the Simuca repository or in Ownais planning sources.",
+    "The checks of SMC-P37 pass or the historical evidence recorded for that prompt remains valid."
+   ]
+  },
+  {
+   "id": "SMC-PLN-05",
+   "module": "PLN",
+   "group": "Planificación Ownais",
+   "phase": "SMC-F0",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Importar la planificación de Simuca al formato Ownais",
+   "description": "Adaptar visión, requisitos, arquitectura, fases, tareas, prompts e informes de Simuca al modelo de Ownais para el panel de masific.com/admin.",
+   "dependsOn": [
+    "SMC-UI-02"
+   ],
+   "acceptance": [
+    "apps/simuca contains app.json, phases, tasks, prompts and the required Ownais documents.",
+    "npm run verify succeeds with Simuca listed as the second Ownais application."
+   ]
+  },
+  {
+   "id": "SMC-OWN-01",
+   "module": "OWN",
+   "group": "Decisiones",
+   "phase": "SMC-F8",
+   "priority": "P0",
+   "complexity": "S",
+   "owner": "acmis",
+   "title": "Decidir el alcance y el nombre del programa unificado",
+   "description": "Antes de fusionar código, el propietario decide si Picnais 1.0 y Simuca 1.0 se cierran por separado, qué nombre usa el programa y qué plataforma mínima comparte.",
+   "dependsOn": [],
+   "acceptance": [
+    "The owner records the program name, the 1.0 ship policy and the shared macOS baseline.",
+    "The decision is written as an accepted ADR or an owner log decision."
+   ]
+  },
+  {
+   "id": "SMC-INT-01",
+   "module": "INT",
+   "group": "Arquitectura",
+   "phase": "SMC-F8",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Congelar el contrato del anfitrión modular",
+   "description": "Definir el host AppKit, el registro de capacidades y los límites entre el núcleo compartido y cada módulo creativo.",
+   "dependsOn": [
+    "SMC-OWN-01"
+   ],
+   "acceptance": [
+    "A host architecture document names shared services and capability modules with acyclic dependencies.",
+    "Photo and session documents remain separate formats behind a common document host protocol."
+   ]
+  },
+  {
+   "id": "SMC-INT-02",
+   "module": "INT",
+   "group": "Integración",
+   "phase": "SMC-F8",
+   "priority": "P0",
+   "complexity": "XL",
+   "title": "Integrar Picnais y Simuca como capacidades del mismo programa",
+   "description": "Montar un único programa macOS que cargue la capacidad de foto y la capacidad de sesión sin mezclar sus motores.",
+   "dependsOn": [
+    "SMC-INT-01"
+   ],
+   "acceptance": [
+    "One signed macOS app opens a photo document and a session document through the host.",
+    "Disabling one capability leaves the other capability usable."
+   ]
+  },
+  {
+   "id": "SMC-INT-03",
+   "module": "INT",
+   "group": "Extensión",
+   "phase": "SMC-F9",
+   "priority": "P1",
+   "complexity": "M",
+   "title": "Dejar el registro de capacidades listo para más módulos",
+   "description": "Documentar cómo añadir una tercera capacidad sin reescribir el host ni los módulos existentes.",
+   "dependsOn": [
+    "SMC-INT-01"
+   ],
+   "acceptance": [
+    "A capability manifest schema lists id, document types, menus and engine entry points.",
+    "A dry-run third capability can be registered without changing photo or session engines."
+   ]
+  }
+ ]
+}

@@ -484,6 +484,694 @@
    ],
    "summary": "He integrado el grupo G1 de Fase 2: he registrado PCN-P08, PCN-P09 y PCN-P10, he conectado las etapas reales de bloom, ruido y JPEG como evaluador CPU por defecto, he añadido el adaptador de CameraProfile a CPUProfileParameters y el resolutor de perfiles integrados, y he cerrado R-006 y R-007 declarando los recursos PNG de AssetIOTests. Las pruebas de PicnaisKit, xcodebuild test, source-check y swift-format estricto han pasado en verde.",
    "handoff": "Hecho: G1 de PCN-F2 integrado en Picnais (commits 65057e9 P08, ab19d04 P09, 6c620f6 P10 y f6e4de6 integración); CPUPipelineEvaluator usa BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator por defecto; CameraProfileCPUAdapter y BuiltInProfileResolver conectan ProfileSchema; AssetIOTests empaqueta los 13 PNG; R-006 y R-007 answered; CPUReferenceTests 45/45, AssetIOTests 14/14, source-check 134 archivos, xcodebuild test succeeded.\nPendiente: ninguna tarea de PCN-P08, PCN-P09 ni PCN-P10; PCN-P11 y PCN-P12 pueden arrancar en paralelo.\nBloqueos: ninguno para iniciar G2. El push a origin/main y la publicación del panel en masific.com/admin quedan pendientes de petición explícita.\nDecisiones: D-022 (registro de etapas reales por defecto, adaptador de perfil y recursos AssetIOTests).\nSiguiente paso: iniciar PCN-P11 (ProfileStore, grok) y PCN-P12 (DocumentState, claude) en paralelo."
+  },
+  {
+   "id": "grok-2026-12-20-4",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "SMC-P38",
+   "tasks": [
+    "SMC-PLN-05"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-PLN-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T19:58:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T20:20:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-05",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T20:22:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "apps/simuca/app.json, plan, prompts, docs and reports",
+       "result": "Simuca planning sources exist in the Ownais application layout"
+      },
+      {
+       "criterion": 2,
+       "kind": "command",
+       "value": "npm run verify",
+       "result": "ownais verify ok: 2 application(s), 122 tasks, 65 prompts, 51 docs; 45 tests passed"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-021",
+     "text": "Simuca entra en Ownais como segunda aplicación con prefijo SMC. La integración con Picnais queda en alcance futuro y en Informes."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-008",
+     "to": "acmis",
+     "status": "open",
+     "text": "Aprobar la publicación del panel y la pestaña Ownais › Simuca en Plasmia para que aparezca en masific.com/admin#ownais/simuca."
+    }
+   ],
+   "changedFiles": [
+    "ownais.json",
+    "README.md",
+    "docs/publication.md",
+    "apps/simuca/**",
+    "logs/gemini.json",
+    "logs/claude.json",
+    "logs/grok.json",
+    "tests/build.test.mjs",
+    "build/panel/**"
+   ],
+   "verification": [
+    {
+     "command": "npm run build && npm run verify",
+     "result": "2 applications, 45 tests passed"
+    }
+   ],
+   "summary": "He importado la planificación de Simuca al formato Ownais, he registrado el trabajo ya cerrado de P00 a P13 y he dejado en Informes el plan de integración con Picnais y el modelo de programa escalable.",
+   "handoff": "Hecho: Simuca queda como segunda aplicación de Ownais con plan, prompts, estado histórico y dos informes de integración.\nPendiente: publicar el panel y añadir la pestaña en Plasmia; decidir SMC-OWN-01; continuar Simuca en SMC-P14 y SMC-P15; continuar Picnais 1.0.\nBloqueos: la publicación en masific.com/admin espera aprobación del propietario.\nDecisiones: D-021; ADR-0001 y ADR-0002 quedan Proposed.\nSiguiente paso: con tu aprobación, publicar Ownais y añadir ['simuca', 'Simuca'] en SITES.ownais.tabs de Plasmia."
+  },
+  {
+   "id": "grok-2026-12-20-6",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "SCS-P01",
+   "tasks": [
+    "SCS-PLN-01",
+    "SCS-PLN-02",
+    "SCS-PLN-03"
+   ],
+   "statusChanges": [
+    {
+     "task": "SCS-PLN-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T22:30:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T22:31:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T22:32:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Simcas/docs and apps/simcas/docs",
+       "result": "Unified vision, requirements and architecture exist in both trees"
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "apps/simcas/app.json",
+       "result": "Application name is Simcas"
+      }
+     ]
+    },
+    {
+     "task": "SCS-PLN-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T22:33:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T22:34:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T22:35:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "command",
+       "value": "npm run build",
+       "result": "ownais build ok: 3 applications, 153 tasks, 86 prompts, 69 docs"
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "apps/simcas/plan/tasks.json",
+       "result": "Every current-scope Simcas task has measurable acceptance criteria"
+      }
+     ]
+    },
+    {
+     "task": "SCS-PLN-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T22:36:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T22:37:00+01:00"
+    },
+    {
+     "task": "SCS-PLN-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T22:38:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "apps/picnais/docs/reports/2026-12-20-archivo-picnais.md",
+       "result": "Picnais archive and merge reports are indexed"
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "apps/picnais/prompts/PCN-P11-profile-store.md",
+       "result": "PCN-P11 objective states the prompt is superseded by SCS-P04"
+      }
+     ]
+    },
+    {
+     "task": "PCN-PRF-05",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:39:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-PRF-06",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:40:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:41:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:42:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:43:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:44:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:45:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-05",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:46:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-06",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:47:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-07",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:48:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-08",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:49:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-09",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:50:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-10",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:51:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-11",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:52:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-GPU-12",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:53:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:54:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:55:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:56:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-05",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:57:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-06",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:58:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-07",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T22:59:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-08",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:00:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-09",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:01:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-10",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:02:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-11",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:03:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-12",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:04:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-MAC-13",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:05:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:06:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:07:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:08:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:09:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-05",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:10:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-06",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:11:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-07",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:12:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "PCN-QLT-08",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:13:00+01:00",
+     "note": "Superseded by the Simcas plan after Picnais P10."
+    },
+    {
+     "task": "SMC-LIB-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:14:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-LIB-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:15:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-TML-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:16:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-TML-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:17:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-TML-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:18:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-DSP-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:19:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-DSP-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:20:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-DSP-05",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:21:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-DSP-06",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:22:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-MIX-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:23:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-MIX-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:24:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-MIX-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:25:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-PLG-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:26:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-PLG-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:27:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-PLG-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:28:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-EXP-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:29:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-EXP-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:30:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-EXP-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:31:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-VID-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:32:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-UI-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:33:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-QLT-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:34:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-QLT-02",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:35:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-QLT-03",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:36:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-QLT-04",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:37:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    },
+    {
+     "task": "SMC-OWN-01",
+     "from": "pending",
+     "to": "cancelled",
+     "at": "2026-12-20T23:38:00+01:00",
+     "note": "Simuca current work continues in Simcas."
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-023",
+     "text": "Simcas unifies Picnais and Simuca from Picnais P10. Remaining photo-only Picnais tasks and remaining Simuca current tasks are cancelled. The interface stays isolated behind presentation contracts."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-009",
+     "to": "acmis",
+     "status": "open",
+     "text": "Aprobar la publicación del panel y las pestañas Ownais › Simcas y Ownais › Simuca en Plasmia. Confirmar SCS-OWN-01 y si Audio Units entra en Simcas 1.0."
+    }
+   ],
+   "changedFiles": [
+    "Simcas/docs/**",
+    "apps/simcas/**",
+    "apps/picnais/prompts/**",
+    "apps/picnais/docs/reports/**",
+    "apps/picnais/app.json",
+    "apps/picnais/docs/construction-plan.md",
+    "apps/simuca/docs/**",
+    "apps/simuca/app.json",
+    "ownais.json",
+    "README.md",
+    "docs/publication.md",
+    "logs/grok.json",
+    "build/panel/**"
+   ],
+   "verification": [
+    {
+     "command": "npm run build",
+     "result": "3 applications, 153 tasks, 86 prompts, 69 docs"
+    }
+   ],
+   "summary": "He unificado la documentación de Simcas, he creado su plan desde Picnais P10, he pasado la información de Picnais a Informes y he dejado la interfaz aislada detrás de contratos de presentación.",
+   "handoff": "Hecho: Simcas queda planificado como programa unificado; Picnais se detiene como anfitrión fotográfico tras P10; Simuca continúa dentro de Simcas.\nPendiente: publicar el panel; decidir SCS-OWN-01 y Audio Units; empezar SCS-P02.\nBloqueos: la publicación en masific.com/admin espera aprobación y el cambio de pestañas en Plasmia.\nDecisiones: D-023; ADR-0001, ADR-0002 y ADR-0003 de Simcas aceptados por la petición del propietario.\nSiguiente paso: con tu aprobación, publicar Ownais y añadir las pestañas en Plasmia; después SCS-P02."
+  },
+  {
+   "id": "grok-2026-12-20-7",
+   "date": "2026-12-20",
+   "model": "Grok 4.7",
+   "tool": "Cursor",
+   "prompt": "SCS-P01",
+   "tasks": [
+    "SCS-PLN-03"
+   ],
+   "statusChanges": [],
+   "decisions": [
+    {
+     "id": "D-024",
+     "text": "The owner authorized publishing the Ownais panel and asked for an intermediate unification step SCS-P21, assigned to Gemini, before the former Picnais P11 work."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-010",
+     "to": "acmis",
+     "status": "open",
+     "text": "Tras publicar el panel, confirmar SCS-OWN-01 y si Audio Units entra en Simcas 1.0. El siguiente envío de construcción es SCS-P21 para Gemini Neon."
+    }
+   ],
+   "changedFiles": [
+    "apps/simcas/**",
+    "apps/picnais/prompts/**",
+    "apps/picnais/docs/reports/**",
+    "Simcas/docs/**",
+    "logs/grok.json",
+    "build/panel/**"
+   ],
+   "verification": [
+    {
+     "command": "npm run build",
+     "result": "3 applications, 154 tasks, 87 prompts, 70 docs"
+    }
+   ],
+   "summary": "He añadido el paso intermedio SCS-P21 para que Gemini unifique Picnais y Simuca y cambie el nombre del programa a Simcas antes de seguir el desarrollo que empezaba en P11.",
+   "handoff": "Hecho: SCS-P21 queda como siguiente envío, asignado a Gemini Neon, con la unificación y el cambio de nombre.\nPendiente: publicar el panel y las pestañas; ejecutar SCS-P21.\nBloqueos: ninguno para enviar SCS-P21 cuando el panel esté publicado.\nDecisiones: D-024.\nSiguiente paso: publicar Ownais en Masific y enviar SCS-P21 a Gemini Neon."
   }
  ]
 }

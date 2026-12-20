@@ -15,7 +15,7 @@ checks: [swift test --package-path Packages/PicnaisKit --filter MetalRendererTes
 ---
 ## Objective
 
-Assemble the kernels into the renderer that implements `ImageRendering`: graph compilation, preview with mips and generations, and bounded-memory tiled export with atomic finalization.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P07 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

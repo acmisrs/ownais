@@ -1,0 +1,541 @@
+{
+ "schemaVersion": 1,
+ "tasks": [
+  {
+   "id": "SCS-PLN-01",
+   "module": "PLN",
+   "group": "Documentación",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Unificar la documentación de Simcas",
+   "description": "Reunir Picnais y Simuca en la documentación de Simcas.",
+   "acceptance": [
+    "Simcas/docs and apps/simcas/docs contain the unified vision, requirements and architecture.",
+    "The product name Simcas is used in the application record."
+   ]
+  },
+  {
+   "id": "SCS-PLN-02",
+   "module": "PLN",
+   "group": "Plan",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Plan Simcas validado desde Picnais P10",
+   "description": "Fases, tareas y prompts de Simcas validados por el builder.",
+   "acceptance": [
+    "npm run verify passes with Simcas listed as an application.",
+    "Every current-scope Simcas task has measurable acceptance criteria."
+   ],
+   "dependsOn": [
+    "SCS-PLN-01"
+   ]
+  },
+  {
+   "id": "SCS-PLN-03",
+   "module": "PLN",
+   "group": "Plan",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Herencia de Picnais registrada",
+   "description": "Dejar constancia de PCN-P10 como punto de partida y de los prompts sustituidos.",
+   "acceptance": [
+    "Picnais reports record the archive and the merge decision.",
+    "Remaining current Picnais prompts from PCN-P11 are marked superseded."
+   ],
+   "dependsOn": [
+    "SCS-PLN-02"
+   ]
+  },
+  {
+   "id": "SCS-OWN-01",
+   "module": "OWN",
+   "group": "Decisiones",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "S",
+   "title": "Identificadores de Simcas",
+   "description": "El propietario confirma paquete y tipo de documento.",
+   "acceptance": [
+    "The owner accepts or replaces com.masific.simcas and the .simcas UTType."
+   ],
+   "dependsOn": [
+    "SCS-PLN-03"
+   ],
+   "owner": "acmis"
+  },
+  {
+   "id": "SCS-FND-03",
+   "module": "FND",
+   "group": "Unificación",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "XL",
+   "title": "Unificar Picnais y Simuca y renombrar a Simcas",
+   "description": "Paso intermedio antes del antiguo P11: un solo programa Simcas con el motor de look de Picnais y los módulos de sesión de Simuca aislados.",
+   "dependsOn": [
+    "SCS-PLN-03"
+   ],
+   "acceptance": [
+    "The macOS product, scheme and visible name are Simcas, not Picnais.",
+    "PicnaisKit look modules built through PCN-P10 still compile and their tests pass.",
+    "SimcasKit contains isolated session targets adapted from Simuca packages and does not merge them into PicnaisKit.",
+    "Look modules do not import DSP and audio modules do not import Metal look kernels."
+   ]
+  },
+  {
+   "id": "SCS-FND-01",
+   "module": "FND",
+   "group": "Contratos",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Contratos de presentación aislados",
+   "description": "Snapshots y comandos que la interfaz puede usar sin importar motores.",
+   "acceptance": [
+    "PresentationContracts compiles without AppKit, Metal or DSP imports.",
+    "A test fails if AppKitUI imports an engine module."
+   ],
+   "dependsOn": [
+    "SCS-FND-03"
+   ]
+  },
+  {
+   "id": "SCS-FND-02",
+   "module": "FND",
+   "group": "Layout",
+   "phase": "SCS-F0",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Layout modular del repositorio",
+   "description": "Añadir SimcasKit y las reglas de dependencia en Package.swift.",
+   "acceptance": [
+    "Package.swift declares SimcasKit targets with the documented dependency graph.",
+    "Source check still reports zero comments."
+   ],
+   "dependsOn": [
+    "SCS-FND-01"
+   ]
+  },
+  {
+   "id": "SCS-LOK-01",
+   "module": "LOK",
+   "group": "Perfiles",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Almacén de perfiles",
+   "description": "Instalar y fijar perfiles .picnais para trabajos de look.",
+   "acceptance": [
+    "A failed profile install leaves the registry unchanged.",
+    "A running look job keeps its pinned profile revision."
+   ],
+   "dependsOn": [
+    "SCS-FND-02"
+   ]
+  },
+  {
+   "id": "SCS-LOK-02",
+   "module": "LOK",
+   "group": "Estado",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Estado de la receta de look",
+   "description": "Comandos, deshacer y generaciones de una receta Picnais.",
+   "acceptance": [
+    "Every look command has admission, rejection and undo tests.",
+    "Undo restores content with a new generation."
+   ],
+   "dependsOn": [
+    "SCS-FND-02"
+   ]
+  },
+  {
+   "id": "SCS-LOK-03",
+   "module": "LOK",
+   "group": "Composición",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Presentación de dos imágenes",
+   "description": "Mezclar dos orígenes en una sola presentación de look.",
+   "acceptance": [
+    "A two-image recipe round-trips in the look document.",
+    "Blend modes normal, multiply, screen and overlay match fixtures."
+   ],
+   "dependsOn": [
+    "SCS-LOK-02"
+   ]
+  },
+  {
+   "id": "SCS-LOK-04",
+   "module": "LOK",
+   "group": "Estado",
+   "phase": "SCS-F1",
+   "priority": "P1",
+   "complexity": "M",
+   "title": "Cuarentena y UTType de perfiles",
+   "description": "Apartar perfiles corruptos y declarar el tipo .picnais.",
+   "acceptance": [
+    "A corrupt profile is quarantined and the look stays editable.",
+    "The .picnais UTType is declared for the app target."
+   ],
+   "dependsOn": [
+    "SCS-LOK-01"
+   ]
+  },
+  {
+   "id": "SCS-LOK-05",
+   "module": "LOK",
+   "group": "Metal",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "XL",
+   "title": "Base Metal y kernels de look",
+   "description": "Dispositivo, recursos y kernels de color, óptica, bloom, ruido, JPEG y mezcla.",
+   "acceptance": [
+    "Each kernel matches the CPU reference within documented tolerances."
+   ],
+   "dependsOn": [
+    "SCS-LOK-02"
+   ]
+  },
+  {
+   "id": "SCS-LOK-06",
+   "module": "LOK",
+   "group": "Metal",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Grafo, vista previa y exportación de look",
+   "description": "Compilar el grafo, previsualizar y exportar stills por teselas.",
+   "acceptance": [
+    "Tiled look export matches the CPU reference within 0.002 for nonrandom fixtures."
+   ],
+   "dependsOn": [
+    "SCS-LOK-05",
+    "SCS-LOK-03"
+   ]
+  },
+  {
+   "id": "SCS-LOK-07",
+   "module": "LOK",
+   "group": "Paridad",
+   "phase": "SCS-F1",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Suite de paridad del look",
+   "description": "Comparar GPU y CPU en el corpus de fixtures.",
+   "acceptance": [
+    "The parity suite passes for every nonrandom fixture."
+   ],
+   "dependsOn": [
+    "SCS-LOK-06"
+   ]
+  },
+  {
+   "id": "SCS-AUD-01",
+   "module": "AUD",
+   "group": "Importación",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Importación de audio",
+   "description": "Decodificar MP3, WAV, OGG y FLAC sin modificar originales.",
+   "acceptance": [
+    "Each supported codec imports to a digest and bookmark.",
+    "Original audio bytes stay unchanged."
+   ],
+   "dependsOn": [
+    "SCS-FND-02"
+   ]
+  },
+  {
+   "id": "SCS-TML-01",
+   "module": "TML",
+   "group": "Modelo",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Modelo de línea de tiempo",
+   "description": "Clips, solapes y tiempo en frames Int64.",
+   "acceptance": [
+    "A session with overlapping clips round-trips in the package.",
+    "Clip times persist as Int64 frames."
+   ],
+   "dependsOn": [
+    "SCS-AUD-01"
+   ]
+  },
+  {
+   "id": "SCS-TML-02",
+   "module": "TML",
+   "group": "Reproducción",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Reproducción en streaming",
+   "description": "Reproducir sin cargar toda la sesión en RAM.",
+   "acceptance": [
+    "Playback keeps at most four decoders open.",
+    "The RT callback performs no allocation in tests."
+   ],
+   "dependsOn": [
+    "SCS-TML-01"
+   ]
+  },
+  {
+   "id": "SCS-DSP-01",
+   "module": "DSP",
+   "group": "Curvas",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Formas de transición",
+   "description": "Curvas de volumen, intercambio de estanterías y pila ordenada.",
+   "acceptance": [
+    "Equal-power curves keep gOut^2 + gIn^2 = 1 within 1e-6.",
+    "A stacked transition applies layers in stored order."
+   ],
+   "dependsOn": [
+    "SCS-TML-01"
+   ]
+  },
+  {
+   "id": "SCS-DSP-02",
+   "module": "DSP",
+   "group": "Paridad",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Paridad RT y offline de transiciones",
+   "description": "La misma definición DSP en reproducción y exportación.",
+   "acceptance": [
+    "RT and offline renders match within -110 dBFS with inserts bypassed."
+   ],
+   "dependsOn": [
+    "SCS-DSP-01",
+    "SCS-TML-02"
+   ]
+  },
+  {
+   "id": "SCS-MIX-01",
+   "module": "MIX",
+   "group": "Sonoridad",
+   "phase": "SCS-F2",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Mixer y sonoridad",
+   "description": "Ganancia por clip y nivelado BS.1770.",
+   "acceptance": [
+    "Integrated loudness error stays within 0.1 LU on the documented fixture."
+   ],
+   "dependsOn": [
+    "SCS-DSP-02"
+   ]
+  },
+  {
+   "id": "SCS-LOK-08",
+   "module": "LOK",
+   "group": "Sesión",
+   "phase": "SCS-F3",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Clips de imagen con receta de look",
+   "description": "Cada imagen de la sesión guarda un identificador de look.",
+   "acceptance": [
+    "Selecting a clip loads its look recipe.",
+    "The session package stores no baked look raster as authority."
+   ],
+   "dependsOn": [
+    "SCS-LOK-07",
+    "SCS-TML-01"
+   ]
+  },
+  {
+   "id": "SCS-UI-01",
+   "module": "UI",
+   "group": "Contratos",
+   "phase": "SCS-F4",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Cascarón de línea de tiempo",
+   "description": "Ventana de sesión contra un almacén de presentación falso.",
+   "acceptance": [
+    "The timeline UI runs against a fake presentation store.",
+    "AppKitUI sources import PresentationContracts and no engine modules."
+   ],
+   "dependsOn": [
+    "SCS-LOK-08",
+    "SCS-FND-01"
+   ]
+  },
+  {
+   "id": "SCS-UI-02",
+   "module": "UI",
+   "group": "Look",
+   "phase": "SCS-F4",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Inspector de look",
+   "description": "Abrir el look de la imagen seleccionada y editar capas o mezcla de dos imágenes.",
+   "acceptance": [
+    "Look commands travel only through presentation commands.",
+    "A two-image presentation can be edited from the inspector."
+   ],
+   "dependsOn": [
+    "SCS-UI-01"
+   ]
+  },
+  {
+   "id": "SCS-UI-03",
+   "module": "UI",
+   "group": "Materiales",
+   "phase": "SCS-F4",
+   "priority": "P1",
+   "complexity": "M",
+   "title": "Materiales Liquid Glass",
+   "description": "Materiales de macOS 26 con alternativas de accesibilidad.",
+   "acceptance": [
+    "Liquid Glass materials fall back under reduced transparency.",
+    "Exported frames contain no UI material pixels."
+   ],
+   "dependsOn": [
+    "SCS-UI-01"
+   ]
+  },
+  {
+   "id": "SCS-EXP-01",
+   "module": "EXP",
+   "group": "Audio",
+   "phase": "SCS-F5",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Exportación WAV y FLAC",
+   "description": "Exportar el snapshot congelado de la sesión.",
+   "acceptance": [
+    "Exported audio matches offline playback.",
+    "Cancel leaves no temporary files."
+   ],
+   "dependsOn": [
+    "SCS-MIX-01",
+    "SCS-UI-01"
+   ]
+  },
+  {
+   "id": "SCS-VID-01",
+   "module": "VID",
+   "group": "HEVC",
+   "phase": "SCS-F5",
+   "priority": "P0",
+   "complexity": "XL",
+   "title": "Exportación HEVC de la sesión",
+   "description": "Vídeo con looks evaluados y la mezcla de audio.",
+   "acceptance": [
+    "Video frames match look evaluation within Picnais tolerances.",
+    "The soundtrack matches the exported mix."
+   ],
+   "dependsOn": [
+    "SCS-EXP-01",
+    "SCS-LOK-08"
+   ]
+  },
+  {
+   "id": "SCS-QLT-01",
+   "module": "QLT",
+   "group": "Rendimiento",
+   "phase": "SCS-F6",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Rendimiento y memoria",
+   "description": "Medir en el Mac de referencia del propietario.",
+   "acceptance": [
+    "A performance and memory report names the reference Mac."
+   ],
+   "dependsOn": [
+    "SCS-VID-01"
+   ]
+  },
+  {
+   "id": "SCS-QLT-02",
+   "module": "QLT",
+   "group": "Accesibilidad",
+   "phase": "SCS-F6",
+   "priority": "P0",
+   "complexity": "M",
+   "title": "Revisión de accesibilidad",
+   "description": "VoiceOver, teclado y alternativas de contraste.",
+   "acceptance": [
+    "Timeline and look inspector expose accessibility labels."
+   ],
+   "dependsOn": [
+    "SCS-UI-03"
+   ]
+  },
+  {
+   "id": "SCS-QLT-03",
+   "module": "QLT",
+   "group": "Lanzamiento",
+   "phase": "SCS-F6",
+   "priority": "P0",
+   "complexity": "L",
+   "title": "Firma y notarización",
+   "description": "Paquete arm64 firmado y notarizado.",
+   "acceptance": [
+    "codesign, stapler and spctl succeed on the exported app."
+   ],
+   "dependsOn": [
+    "SCS-QLT-01",
+    "SCS-QLT-02"
+   ]
+  },
+  {
+   "id": "SCS-QLT-04",
+   "module": "QLT",
+   "group": "Lanzamiento",
+   "phase": "SCS-F6",
+   "priority": "P0",
+   "complexity": "S",
+   "title": "Aceptación de Simcas 1.0",
+   "description": "Prueba de aceptación del propietario.",
+   "acceptance": [
+    "The owner accepts or rejects the Simcas 1.0 build."
+   ],
+   "dependsOn": [
+    "SCS-QLT-03"
+   ],
+   "owner": "acmis"
+  },
+  {
+   "id": "SCS-EDT-01",
+   "module": "EDT",
+   "group": "Futuro",
+   "phase": "SCS-F7",
+   "priority": "P1",
+   "complexity": "L",
+   "title": "Editor de vídeo futuro",
+   "description": "Añadir clips de vídeo en movimiento como módulo.",
+   "acceptance": [
+    "A moving-picture clip type can be specified without changing DSP contracts."
+   ],
+   "owner": "claude"
+  },
+  {
+   "id": "SCS-EDT-02",
+   "module": "EDT",
+   "group": "Futuro",
+   "phase": "SCS-F8",
+   "priority": "P2",
+   "complexity": "M",
+   "title": "Manifiesto de capacidad",
+   "description": "Registrar otra capacidad aislada.",
+   "acceptance": [
+    "A capability manifest lists document types, engine and menus."
+   ],
+   "owner": "claude"
+  }
+ ]
+}

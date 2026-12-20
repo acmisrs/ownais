@@ -6,7 +6,9 @@ Applications:
 
 | ID | Name | Current scope | Code repository |
 | --- | --- | --- | --- |
-| `picnais` | Picnais | macOS desktop, Apple Silicon only | See `apps/picnais/app.json` (`codeRepository`) |
+| `picnais` | Picnais | Look engine inherited by Simcas; remaining photo-only host work superseded after P10 | See `apps/picnais/app.json` (`codeRepository`) |
+| `simcas` | Simcas | Unified session and look program, macOS 26 Apple Silicon | Continues in the Picnais working copy |
+| `simuca` | Simuca | Historical session plan; current work continues in Simcas | See `apps/simuca/app.json` (`codeRepository`) |
 
 ## Layout
 

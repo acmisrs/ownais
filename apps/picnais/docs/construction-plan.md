@@ -2,6 +2,8 @@
 
 Structured source: `apps/picnais/plan/phases.json`, `apps/picnais/plan/tasks.json` and `apps/picnais/prompts/`. This document explains the order; the panel shows live status.
 
+Picnais stopped as a photo-only 1.0 host after PCN-P10. Remaining current work continues in [Simcas](../../simcas/docs/construction-plan.md). The archive and the merge decision are in [Informes](reports/2026-12-20-archivo-picnais.md) and [the fusion report](reports/2026-12-20-fusion-simcas.md).
+
 ## Current state (2026-12-20)
 
 The code repository is a local Git repository without remote, created from the Xcode 27 multiplatform SwiftUI template:

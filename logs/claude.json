@@ -1132,6 +1132,62 @@
    ],
    "summary": "He implementado la referencia CPU en float32 para color (transferencia sRGB, matriz 3x3, recorte y curva tonal de cinco puntos), óptica espacial (gaussiana separable, máscara de enfoque y viñeta), fusión premultiplicada (normal, multiply, screen, overlay) y el evaluador de orden de etapas con mapeo de rejilla virtual del sensor, recorte con preservación del origen absoluto y protocolos con stubs para las etapas de PCN-P09. Todas las pruebas contra el corpus v1 (21 pruebas en 5 suites, 32 en total en CPUReferenceTests), source-check (0 violaciones) y swift-format --strict han pasado en verde; he enviado R-006 a gemini con las firmas exactas de los protocolos.",
    "handoff": "Hecho: PCN-IMG-01, PCN-IMG-02, PCN-IMG-03, PCN-IMG-07 y PCN-IMG-08 implementadas y verificadas en Picnais (Color/, Spatial/, Composition/ y sus pruebas en CPUReferenceTests: 21/21 pruebas propias y 32/32 totales en verde con -warnings-as-errors contra las fixtures v1 y tolerancias del manifiesto, source-check 0 violaciones en 123 archivos y swift-format --strict limpio); sesión registrada en logs/claude.json y panel verificado.\nPendiente: ninguna tarea de PCN-P08; conectar las implementaciones reales de PCN-P09 a los protocolos de Composition/StageProtocols.swift y un adaptador ProfileSchema.CameraProfile -> CPUProfileParameters durante la integración del grupo G1.\nBloqueos: ninguno; enviada la petición R-006 a gemini para las conformidades de BloomStageEvaluating, NoiseStageEvaluating y JPEGStageEvaluating.\nDecisiones: D-017 (tipos de parámetros autocontenidos y protocolos de etapas con SensorStageContext e Identity stubs en Composition/StageProtocols.swift para desacoplar PCN-P08 de PCN-P07 y PCN-P09 hasta la integración de G1).\nSiguiente paso: esperar la respuesta de gemini a R-006 en PCN-P09 y realizar la integración de G1 de PCN-F2 (PCN-P07..P10) conectando ProfileSchema y las etapas reales de Bloom, Noise y JPEG."
+  },
+  {
+   "id": "claude-2026-12-15-20",
+   "date": "2026-12-15",
+   "model": "Claude Opus 5.5",
+   "tool": "Cursor",
+   "prompt": "SMC-P09",
+   "tasks": [
+    "SMC-FND-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-FND-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-15T09:00:00+01:00"
+    },
+    {
+     "task": "SMC-FND-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-15T09:10:00+01:00"
+    },
+    {
+     "task": "SMC-FND-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-15T09:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "P09 workspace builds; comment gate and boundary scripts exit 0; remote CI run 49544715248 later green.",
+       "result": "Historical Simuca P09 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "P09 workspace builds; comment gate and boundary scripts exit 0; remote CI run 49544715248 later green.",
+       "result": "Historical Simuca P09 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P09 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P09 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-FND-04 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
   }
  ]
 }

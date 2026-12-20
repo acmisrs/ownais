@@ -15,7 +15,7 @@ checks: [swift test --package-path Packages/PicnaisKit --filter AppKitUITests, s
 ---
 ## Objective
 
-Build the complete AppKit workspace against `FakeRenderer`, so UI work never waits for the GPU engine.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P14 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

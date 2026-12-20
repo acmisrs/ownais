@@ -48,6 +48,8 @@
   "apps/picnais/docs/specs/android/03_MEMORY_AND_LIFECYCLE.md",
   "apps/picnais/docs/specs/web/01_WASM_AND_WEBGPU_ENGINE.md",
   "apps/picnais/docs/specs/web/02_FLOATING_UI_FRAMEWORK.md",
-  "apps/picnais/docs/specs/web/03_FILE_SYSTEM_AND_WORKERS.md"
+  "apps/picnais/docs/specs/web/03_FILE_SYSTEM_AND_WORKERS.md",
+  "apps/picnais/docs/reports/2026-12-20-archivo-picnais.md",
+  "apps/picnais/docs/reports/2026-12-20-fusion-simcas.md"
  ]
 }

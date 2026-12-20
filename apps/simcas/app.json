@@ -1,0 +1,49 @@
+{
+ "schemaVersion": 1,
+ "id": "simcas",
+ "name": "Simcas",
+ "prefix": "SCS",
+ "description": "Programa macOS que unifica Picnais y Simuca: sesiones de vídeo con línea de tiempo, transiciones de audio seleccionables y looks de Picnais sobre las imágenes. Continúa desde Picnais tras P10. macOS 26, solo Apple Silicon.",
+ "codeRepository": "Continues in the Picnais working copy at ~/Documents/Code/Mac/Ownais/Picnais until the owner approves a Simcas remote",
+ "architecture": "apps/simcas/docs/specs/00_MASTER_ARCHITECTURE.md",
+ "platforms": [
+  {
+   "id": "macos",
+   "name": "macOS 26 Apple Silicon",
+   "scope": "current"
+  }
+ ],
+ "modules": [
+  { "id": "PLN", "name": "Planificación", "summary": "Documentación unificada y plan Simcas.", "platform": "shared" },
+  { "id": "FND", "name": "Cimientos", "summary": "Contratos de presentación y layout modular.", "platform": "macos" },
+  { "id": "OWN", "name": "Decisiones", "summary": "Identificadores y alcance que decide el propietario.", "platform": "shared" },
+  { "id": "LOK", "name": "Look", "summary": "Motor Picnais: perfiles, recetas, Metal y presentación de una o dos imágenes.", "platform": "macos" },
+  { "id": "AUD", "name": "Audio", "summary": "Importación y decodificación de audio.", "platform": "macos" },
+  { "id": "TML", "name": "Timeline", "summary": "Clips, reproducción en streaming y transporte.", "platform": "macos" },
+  { "id": "DSP", "name": "Transiciones", "summary": "Curvas, estanterías y pila de transiciones.", "platform": "macos" },
+  { "id": "MIX", "name": "Mixer", "summary": "Ganancia y sonoridad BS.1770.", "platform": "macos" },
+  { "id": "UI", "name": "Interfaz", "summary": "AppKit aislado detrás de contratos de presentación.", "platform": "macos" },
+  { "id": "EXP", "name": "Exportación", "summary": "WAV y FLAC.", "platform": "macos" },
+  { "id": "VID", "name": "Vídeo", "summary": "Exportación HEVC de la sesión.", "platform": "macos" },
+  { "id": "QLT", "name": "Calidad", "summary": "Rendimiento, accesibilidad, firma y aceptación.", "platform": "macos" },
+  { "id": "EDT", "name": "Editor", "summary": "Editor de vídeo futuro.", "platform": "macos" }
+ ],
+ "docs": [
+  "apps/simcas/docs/product-vision.md",
+  "apps/simcas/docs/requirements.md",
+  "apps/simcas/docs/construction-plan.md",
+  "apps/simcas/docs/repository-layout.md",
+  "apps/simcas/docs/contract-gaps.md",
+  "apps/simcas/docs/adr/ADR-0001-unify-picnais-and-simuca.md",
+  "apps/simcas/docs/adr/ADR-0002-isolated-presentation.md",
+  "apps/simcas/docs/adr/ADR-0003-macos-26-apple-silicon.md",
+  "apps/simcas/docs/specs/00_MASTER_ARCHITECTURE.md",
+  "apps/simcas/docs/specs/01_LOOK_ENGINE.md",
+  "apps/simcas/docs/specs/02_SESSION_TRANSITIONS.md",
+  "apps/simcas/docs/specs/03_PRESENTATION_AND_UI.md",
+  "apps/simcas/docs/specs/04_EXPORT_VIDEO.md",
+  "apps/simcas/docs/reports/2026-12-20-fusion-simcas.md",
+  "apps/simcas/docs/reports/2026-12-20-interfaz-modular.md",
+  "apps/simcas/docs/reports/2026-12-20-unificacion-previa-p11.md"
+ ]
+}

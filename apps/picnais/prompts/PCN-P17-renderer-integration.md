@@ -15,7 +15,7 @@ checks: [xcodebuild -project Picnais.xcodeproj -scheme Picnais -destination plat
 ---
 ## Objective
 
-Replace the fake renderer with MetalRenderer in the composition root and connect presentation and the export queue.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P13 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

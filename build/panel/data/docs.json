@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "schemaVersion": 1
  },
- "sourceDigest": "0cf4537c52f3c4bc1a77219e842fbe66578f7dbeef0b00fefe75925570108cc3",
+ "sourceDigest": "447b34d38d30bcd4e7a58d48f542e072e7a41d3ee278e4e81b31f1a1977e25ff",
  "docs": [
   {
    "id": "README",
@@ -24,7 +24,7 @@
      "anchor": "commands"
     }
    ],
-   "content": "# Ownais\n\nOwnais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/picnais`.\n\nApplications:\n\n| ID | Name | Current scope | Code repository |\n| --- | --- | --- | --- |\n| `picnais` | Picnais | macOS desktop, Apple Silicon only | See `apps/picnais/app.json` (`codeRepository`) |\n\n## Layout\n\n| Path | Content | Owner |\n| --- | --- | --- |\n| `AGENTS.md` | Standing orders every agent reads first | integrator |\n| `ownais.json` | Project record | integrator |\n| `agents/agents.json` | Agent and role registry | integrator |\n| `logs/<agent>.json` | One append-only session log per agent | that agent |\n| `apps/<id>/app.json` | Application record: platforms, modules, documents | integrator |\n| `apps/<id>/plan/phases.json`, `tasks.json` | Phases and tasks with acceptance criteria | integrator |\n| `apps/<id>/prompts/*.md` | Construction prompts with front matter | integrator |\n| `apps/<id>/docs/` | Vision, requirements, plan narrative, ADRs, specifications | integrator, reviewed by owner |\n| `docs/` | Shared Ownais standards | integrator |\n| `schema/planning-v1.schema.json` | Machine-readable planning schema | integrator |\n| `panel/` | Source of the private panel (HTML, CSS, JavaScript) | integrator |\n| `tools/` | Builder, source check, publish script | integrator |\n| `tests/` | Builder, progress and policy tests | integrator |\n| `build/panel/` | Generated panel; never edit by hand | builder |\n\n## Commands\n\nNode 22.13 or newer, no dependencies.\n\n| Command | Effect |\n| --- | --- |\n| `npm run build` | Validate sources and regenerate `build/panel` |\n| `npm run verify` | Fail if `build/panel` is stale, any comment exists in source, or a test fails |\n| `npm test` | Unit tests only |\n| `npm run publish:masific` | Open a Masific pull request with the panel (never pushes `main`) |\n\nRead [the documentation standard](docs/documentation-standard.md), [the planning model](docs/planning-model.md), [the builder guide](docs/builder.md), [coordination](docs/coordination.md) and [publication](docs/publication.md).\n"
+   "content": "# Ownais\n\nOwnais is a suite of personal tools. This repository holds everything that is not application source code: product and technical documentation, the versioned construction plan of every application, agent coordination rules, agent logs, the deterministic planning builder and the private construction panel published at `https://masific.com/admin#ownais/picnais`.\n\nApplications:\n\n| ID | Name | Current scope | Code repository |\n| --- | --- | --- | --- |\n| `picnais` | Picnais | Look engine inherited by Simcas; remaining photo-only host work superseded after P10 | See `apps/picnais/app.json` (`codeRepository`) |\n| `simcas` | Simcas | Unified session and look program, macOS 26 Apple Silicon | Continues in the Picnais working copy |\n| `simuca` | Simuca | Historical session plan; current work continues in Simcas | See `apps/simuca/app.json` (`codeRepository`) |\n\n## Layout\n\n| Path | Content | Owner |\n| --- | --- | --- |\n| `AGENTS.md` | Standing orders every agent reads first | integrator |\n| `ownais.json` | Project record | integrator |\n| `agents/agents.json` | Agent and role registry | integrator |\n| `logs/<agent>.json` | One append-only session log per agent | that agent |\n| `apps/<id>/app.json` | Application record: platforms, modules, documents | integrator |\n| `apps/<id>/plan/phases.json`, `tasks.json` | Phases and tasks with acceptance criteria | integrator |\n| `apps/<id>/prompts/*.md` | Construction prompts with front matter | integrator |\n| `apps/<id>/docs/` | Vision, requirements, plan narrative, ADRs, specifications | integrator, reviewed by owner |\n| `docs/` | Shared Ownais standards | integrator |\n| `schema/planning-v1.schema.json` | Machine-readable planning schema | integrator |\n| `panel/` | Source of the private panel (HTML, CSS, JavaScript) | integrator |\n| `tools/` | Builder, source check, publish script | integrator |\n| `tests/` | Builder, progress and policy tests | integrator |\n| `build/panel/` | Generated panel; never edit by hand | builder |\n\n## Commands\n\nNode 22.13 or newer, no dependencies.\n\n| Command | Effect |\n| --- | --- |\n| `npm run build` | Validate sources and regenerate `build/panel` |\n| `npm run verify` | Fail if `build/panel` is stale, any comment exists in source, or a test fails |\n| `npm test` | Unit tests only |\n| `npm run publish:masific` | Open a Masific pull request with the panel (never pushes `main`) |\n\nRead [the documentation standard](docs/documentation-standard.md), [the planning model](docs/planning-model.md), [the builder guide](docs/builder.md), [coordination](docs/coordination.md) and [publication](docs/publication.md).\n"
   },
   {
    "id": "AGENTS",
@@ -338,7 +338,7 @@
      "anchor": "5-rollback"
     }
    ],
-   "content": "# Publication\n\nThe panel is static files generated by the builder and served privately by the Masific Worker. No new Worker, Pages project, domain, binding or other Cloudflare resource is involved.\n\n## 1. Where it lives\n\n| Item | Location |\n| --- | --- |\n| Generated panel | `build/panel/` in this repository |\n| Published copy | `front/public/ownais/` in `acmisrs/masific` |\n| Embedded source | `https://masific.com/admin/ownais/#<application>` (acmis session only, loaded only inside the admin iframe) |\n| Admin entry | `https://masific.com/admin#ownais/<application>`, for example `#ownais/picnais` (navigation in `acmisrs/plasmia`, `public/admin/admin.js`) |\n\nThe admin sidebar shows Ownais as one project whose tabs are its applications (Ownais › Picnais, later Ownais › Dai Mach). Each tab embeds the panel with the application in the fragment; the panel then shows only that application, with its own sections: plan by phase (prompt cards grouped by send group, with copy button, files and checks), send order, checklist, progress and development statistics, reports, architecture (product documents, specifications, ADRs and recorded decisions), agents, requests, log, environment and the shared Ownais standards. «Informes» only lists update plans from `apps/<app>/docs/reports/`; it is empty until the owner plans the next update. A new application needs a new tab in `SITES.ownais.tabs` in Plasmia.\n\n## 2. Protection\n\nThe Masific Worker runs first for `/ownais*` and `/admin/ownais*` (`assets.run_worker_first` in `wrangler.jsonc`):\n\n- `/ownais` and `/ownais/...` always redirect to `/admin#ownais/picnais`; the static files are never served at their public path.\n- `/admin/ownais/...` is served by `privatePanel` only when the Plasmia Worker confirms the acmis session (`/api/v1/admin/status`, `authenticated: true`). Without a session, pages redirect to `/admin#ownais/picnais` and every other file (including `data/*.json`) answers 401.\n- A top-level browser navigation to `/admin/ownais/...` (`Sec-Fetch-Dest: document`) is redirected to `/admin#ownais/picnais`, with or without a session, so the panel only opens inside `masific.com/admin`. The panel script performs the same redirect when it detects that it is not framed.\n- Responses are `private, no-store`, `noindex`, with the site CSP (`script-src 'self'`, `connect-src 'self'`), so the panel uses no inline scripts.\n\nNavigation visibility (Plasmia) and direct file protection (Masific Worker) are independent and tested separately.\n\n## 3. Publishing\n\n```text\nnpm run publish:masific\n```\n\n`tools/publish.sh`:\n\n1. Runs `npm run verify` and builds into a temporary directory.\n2. Clones `acmisrs/masific`, creates the branch `ownais/publish-<ownais-commit>` from `main`.\n3. Replaces `front/public/ownais/` with the build, runs the Masific comment-free check on it, commits and pushes the branch.\n4. Opens a pull request with `gh pr create` (or prints the compare URL when `gh` cannot).\n\nIt never pushes `main`. Requires a clean working tree in this repository and Git credentials that can push branches to `acmisrs/masific`.\n\n## 4. Deployment\n\nCloudflare Workers Builds deploys the `masific` Worker automatically on every push to Masific `main`, so merging the pull request deploys it. GitHub Actions (`.github/workflows/validate.yml`) runs `npm ci`, `npm run cloudflare:check` and `npm test` on the pull request; merge only when they pass and the owner approves. After the deployment, `npm run cloudflare:verify` in Masific checks the live site.\n\n## 5. Rollback\n\n- Fast: in Masific, `npx wrangler deployments list` then `npx wrangler rollback <version-id>` (see Masific `docs/CLOUDFLARE_DEPLOYMENT.md`). The next push to `main` deploys again.\n- Durable: revert the merge commit in Masific with a pull request.\n- Panel content only: publish an earlier commit of this repository (`git checkout <commit> && npm run publish:masific`).\n"
+   "content": "# Publication\n\nThe panel is static files generated by the builder and served privately by the Masific Worker. No new Worker, Pages project, domain, binding or other Cloudflare resource is involved.\n\n## 1. Where it lives\n\n| Item | Location |\n| --- | --- |\n| Generated panel | `build/panel/` in this repository |\n| Published copy | `front/public/ownais/` in `acmisrs/masific` |\n| Embedded source | `https://masific.com/admin/ownais/#<application>` (acmis session only, loaded only inside the admin iframe) |\n| Admin entry | `https://masific.com/admin#ownais/<application>`, for example `#ownais/picnais` (navigation in `acmisrs/plasmia`, `public/admin/admin.js`) |\n\nThe admin sidebar shows Ownais as one project whose tabs are its applications (Ownais › Picnais, Ownais › Simcas, Ownais › Simuca). Each tab embeds the panel with the application in the fragment; the panel then shows only that application, with its own sections: plan by phase (prompt cards grouped by send group, with copy button, files and checks), send order, checklist, progress and development statistics, reports, architecture (product documents, specifications, ADRs and recorded decisions), agents, requests, log, environment and the shared Ownais standards. «Informes» only lists update plans from `apps/<app>/docs/reports/`; it is empty until the owner plans the next update. A new application needs a new tab in `SITES.ownais.tabs` in Plasmia.\n\n## 2. Protection\n\nThe Masific Worker runs first for `/ownais*` and `/admin/ownais*` (`assets.run_worker_first` in `wrangler.jsonc`):\n\n- `/ownais` and `/ownais/...` always redirect to `/admin#ownais/picnais`; the static files are never served at their public path.\n- `/admin/ownais/...` is served by `privatePanel` only when the Plasmia Worker confirms the acmis session (`/api/v1/admin/status`, `authenticated: true`). Without a session, pages redirect to `/admin#ownais/picnais` and every other file (including `data/*.json`) answers 401.\n- A top-level browser navigation to `/admin/ownais/...` (`Sec-Fetch-Dest: document`) is redirected to `/admin#ownais/picnais`, with or without a session, so the panel only opens inside `masific.com/admin`. The panel script performs the same redirect when it detects that it is not framed.\n- Responses are `private, no-store`, `noindex`, with the site CSP (`script-src 'self'`, `connect-src 'self'`), so the panel uses no inline scripts.\n\nNavigation visibility (Plasmia) and direct file protection (Masific Worker) are independent and tested separately.\n\n## 3. Publishing\n\n```text\nnpm run publish:masific\n```\n\n`tools/publish.sh`:\n\n1. Runs `npm run verify` and builds into a temporary directory.\n2. Clones `acmisrs/masific`, creates the branch `ownais/publish-<ownais-commit>` from `main`.\n3. Replaces `front/public/ownais/` with the build, runs the Masific comment-free check on it, commits and pushes the branch.\n4. Opens a pull request with `gh pr create` (or prints the compare URL when `gh` cannot).\n\nIt never pushes `main`. Requires a clean working tree in this repository and Git credentials that can push branches to `acmisrs/masific`.\n\n## 4. Deployment\n\nCloudflare Workers Builds deploys the `masific` Worker automatically on every push to Masific `main`, so merging the pull request deploys it. GitHub Actions (`.github/workflows/validate.yml`) runs `npm ci`, `npm run cloudflare:check` and `npm test` on the pull request; merge only when they pass and the owner approves. After the deployment, `npm run cloudflare:verify` in Masific checks the live site.\n\n## 5. Rollback\n\n- Fast: in Masific, `npx wrangler deployments list` then `npx wrangler rollback <version-id>` (see Masific `docs/CLOUDFLARE_DEPLOYMENT.md`). The next push to `main` deploys again.\n- Durable: revert the merge commit in Masific with a pull request.\n- Panel content only: publish an earlier commit of this repository (`git checkout <commit> && npm run publish:masific`).\n"
   },
   {
    "id": "docs/source-code-policy",
@@ -593,7 +593,7 @@
      "anchor": "risks"
     }
    ],
-   "content": "# Picnais construction plan\n\nStructured source: `apps/picnais/plan/phases.json`, `apps/picnais/plan/tasks.json` and `apps/picnais/prompts/`. This document explains the order; the panel shows live status.\n\n## Current state (2026-12-20)\n\nThe code repository is a local Git repository without remote, created from the Xcode 27 multiplatform SwiftUI template:\n\n- SwiftUI entry point and multiplatform settings, while the architecture requires an AppKit host for macOS.\n- Release builds `arm64` and `x86_64`, while the scope is Apple Silicon only.\n- Deployment target macOS 26.6.2; placeholder bundle identifier.\n- No packages, modules, tests, Metal files, Quick Look extension, document types or AppIcon; no `.gitignore` and `xcuserdata` tracked.\n\nPhase PCN-F0 fixes all of these before any feature work.\n\n## Phases\n\n| Phase | Goal | Gate |\n| --- | --- | --- |\n| PCN-F0 Cimientos | Owner decisions (PCN-FND-01), AppKit host, arm64 only, signing, PicnaisKit modules, tests, comment check, hygiene, CI, formatting | CI green on a clean clone with the source check |\n| PCN-F1 Contratos y dominio | Domain types, render contracts, document format, layer wire format, fixture corpus, reference vectors | Tag `contract-v1` |\n| PCN-F2 Perfiles y referencia CPU | Profile reader, validation, envelope, store; CPU reference of every operation; AssetIO; DocumentState | CPU reference passes all v1 vectors |\n| PCN-F3 Motor Metal e interfaz | Metal kernels, graph, preview, tiled export, parity; windows, panels and materials | GPU parity suite green |\n| PCN-F4 Integración macOS | Renderer to presentation, export queue, Finder, Services, Quick Look, lifecycle, recovery | End-to-end import, edit, save, export |\n| PCN-F5 Calidad y lanzamiento | Performance, memory, accessibility, signing, notarization, owner acceptance | Version 1.0 accepted by the owner |\n| PCN-F6 Calibración (future) | Measure the real cameras and replace authored coefficients | Not counted in current progress |\n| PCN-F7 Android (future) | Kotlin, NDK, Vulkan/GLES port | Not counted |\n| PCN-F8 Web (future) | WASM, WebGPU/WebGL2 port | Not counted |\n\n## Parallel groups\n\nWithin a phase, prompts of the same group run in parallel with disjoint owned paths; groups run in order. Example: in PCN-F2 group G1, profiles (Grok), CPU reference color and optics (Claude), CPU reference noise and JPEG (Gemini) and AssetIO (Grok) run together because each owns its own module folder and depends only on `contract-v1`.\n\n## Agents\n\nClaude is the integrator and owns shared contracts, project files and integration prompts; Grok and Gemini implement modules and review. acmis owns decisions (PCN-FND-01, PCN-QLT-08, PCN-CAL-01). See [coordination](../../../docs/coordination.md).\n\n## Risks\n\n- Liquid Glass APIs and the macOS deployment target must agree (decided in PCN-FND-01).\n- JPEG simulation parity between CPU and GPU is the largest numerical risk (PCN-IMG-06, PCN-GPU-07).\n- Fidelity claims depend on calibration, which is future scope ([ADR-0005](adr/ADR-0005-authored-coefficients-and-calibration.md)).\n"
+   "content": "# Picnais construction plan\n\nStructured source: `apps/picnais/plan/phases.json`, `apps/picnais/plan/tasks.json` and `apps/picnais/prompts/`. This document explains the order; the panel shows live status.\n\nPicnais stopped as a photo-only 1.0 host after PCN-P10. Remaining current work continues in [Simcas](../../simcas/docs/construction-plan.md). The archive and the merge decision are in [Informes](reports/2026-12-20-archivo-picnais.md) and [the fusion report](reports/2026-12-20-fusion-simcas.md).\n\n## Current state (2026-12-20)\n\nThe code repository is a local Git repository without remote, created from the Xcode 27 multiplatform SwiftUI template:\n\n- SwiftUI entry point and multiplatform settings, while the architecture requires an AppKit host for macOS.\n- Release builds `arm64` and `x86_64`, while the scope is Apple Silicon only.\n- Deployment target macOS 26.6.2; placeholder bundle identifier.\n- No packages, modules, tests, Metal files, Quick Look extension, document types or AppIcon; no `.gitignore` and `xcuserdata` tracked.\n\nPhase PCN-F0 fixes all of these before any feature work.\n\n## Phases\n\n| Phase | Goal | Gate |\n| --- | --- | --- |\n| PCN-F0 Cimientos | Owner decisions (PCN-FND-01), AppKit host, arm64 only, signing, PicnaisKit modules, tests, comment check, hygiene, CI, formatting | CI green on a clean clone with the source check |\n| PCN-F1 Contratos y dominio | Domain types, render contracts, document format, layer wire format, fixture corpus, reference vectors | Tag `contract-v1` |\n| PCN-F2 Perfiles y referencia CPU | Profile reader, validation, envelope, store; CPU reference of every operation; AssetIO; DocumentState | CPU reference passes all v1 vectors |\n| PCN-F3 Motor Metal e interfaz | Metal kernels, graph, preview, tiled export, parity; windows, panels and materials | GPU parity suite green |\n| PCN-F4 Integración macOS | Renderer to presentation, export queue, Finder, Services, Quick Look, lifecycle, recovery | End-to-end import, edit, save, export |\n| PCN-F5 Calidad y lanzamiento | Performance, memory, accessibility, signing, notarization, owner acceptance | Version 1.0 accepted by the owner |\n| PCN-F6 Calibración (future) | Measure the real cameras and replace authored coefficients | Not counted in current progress |\n| PCN-F7 Android (future) | Kotlin, NDK, Vulkan/GLES port | Not counted |\n| PCN-F8 Web (future) | WASM, WebGPU/WebGL2 port | Not counted |\n\n## Parallel groups\n\nWithin a phase, prompts of the same group run in parallel with disjoint owned paths; groups run in order. Example: in PCN-F2 group G1, profiles (Grok), CPU reference color and optics (Claude), CPU reference noise and JPEG (Gemini) and AssetIO (Grok) run together because each owns its own module folder and depends only on `contract-v1`.\n\n## Agents\n\nClaude is the integrator and owns shared contracts, project files and integration prompts; Grok and Gemini implement modules and review. acmis owns decisions (PCN-FND-01, PCN-QLT-08, PCN-CAL-01). See [coordination](../../../docs/coordination.md).\n\n## Risks\n\n- Liquid Glass APIs and the macOS deployment target must agree (decided in PCN-FND-01).\n- JPEG simulation parity between CPU and GPU is the largest numerical risk (PCN-IMG-06, PCN-GPU-07).\n- Fidelity claims depend on calibration, which is future scope ([ADR-0005](adr/ADR-0005-authored-coefficients-and-calibration.md)).\n"
   },
   {
    "id": "apps/picnais/docs/contract-gaps",
@@ -643,6 +643,76 @@
     }
    ],
    "content": "# Picnais product vision\n\n## Purpose\n\nPicnais makes imported photographs look as if they had been taken with specific early digital cameras (first profiles: Sony DSC-F505 and Nikon Coolpix 950) and applies optical effects such as bloom, softness, vignetting, sensor noise and JPEG artifacts. Every change is reversible: the original file is never modified; a Picnais document stores a recipe of layers that renders the result on demand.\n\n## Users\n\nA single photographer-owner today (acmis), working on a recent Apple Silicon Mac, who wants a fast, native, fully offline tool. Later, the same recipes on Android and in the browser.\n\n## Principles\n\n- Non-destructive: originals are read-only, identified by SHA-256; exports are new files.\n- Honest emulation: values derived from published hardware facts are labelled; authored (aesthetic) coefficients are labelled as authored until a calibration program measures them ([ADR-0005](adr/ADR-0005-authored-coefficients-and-calibration.md)).\n- Deterministic: the same document, profile and settings produce the same pixels within documented tolerances, on CPU and GPU.\n- Native: AppKit host and Metal rendering on macOS ([ADR-0001](adr/ADR-0001-appkit-application-host.md)); no web views for the core interface.\n- Private: no network access, no telemetry, sandboxed with user-selected file access.\n\n## Scope now\n\nmacOS desktop application for Apple Silicon only ([ADR-0002](adr/ADR-0002-apple-silicon-only.md)): import, layer stack, camera profiles, live preview, tiled export, Finder and Quick Look integration, release build signed and notarized.\n\n## Future scope\n\n- Calibration program with the real cameras (phase PCN-F6).\n- Android port (phase PCN-F7) and Web port (phase PCN-F8), sharing profiles, document format and reference vectors.\n\nThese phases are planned but excluded from current progress.\n\n## Non-goals\n\nRAW development, general photo management, cloud sync, AI generation, Intel Macs, iOS and visionOS.\n"
+  },
+  {
+   "id": "apps/picnais/docs/reports/2026-12-20-archivo-picnais",
+   "path": "apps/picnais/docs/reports/2026-12-20-archivo-picnais.md",
+   "title": "Archivo de planificación de Picnais",
+   "application": "picnais",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Archivo de planificación de Picnais\n\nInforme de planificación. Recoge la información de Picnais 1.0 para que el desarrollo continúe como Simcas. El estado vivo de lo ya cerrado sigue en el plan de Picnais; el trabajo restante vive en Simcas.\n\n## Objetivo\n\nConservar en Informes la visión, el alcance y el punto de parada de Picnais después de PCN-P10, y dejar claro qué se hereda en Simcas.\n\n## Alcance\n\nEntra:\n\n- Qué era Picnais 1.0 y qué hay ya construido.\n- Qué contratos y módulos se heredan.\n- Qué prompts de Picnais quedan sustituidos.\n\nQueda fuera reescribir las especificaciones matemáticas de cámara: siguen en `apps/picnais/docs/specs/` y Simcas las consume como motor de look.\n\n## Fases y tareas propuestas\n\nPicnais 1.0 preveía un anfitrión fotográfico: importar, receta de capas, Metal, AppKit, Finder y lanzamiento. Tras PCN-P10 están cerrados cimientos, contratos, esquema de perfiles, referencia CPU e importación.\n\nLo ya hecho y heredado:\n\n| Hecho | Evidencia |\n| --- | --- |\n| F0 y F1 cerradas | Plan Ownais de Picnais |\n| PCN-P07 a PCN-P10 integrados | Grupo G1 de Fase 2 |\n| Contratos `contract-v1` | Dominio, render, documento v1, fixtures |\n\nLo que Picnais 1.0 aún no había empezado y ahora continúa en Simcas:\n\n| Trabajo Picnais | Continuación Simcas |\n| --- | --- |\n| PCN-P11 almacén de perfiles | SCS-P04 |\n| PCN-P12 estado del documento | SCS-P05 |\n| PCN-P13 y PCN-P14 Metal | SCS-P06 y SCS-P07 |\n| PCN-P16 grafo y exportación de imagen | SCS-P08 |\n| PCN-P15 y siguientes de interfaz y lanzamiento | SCS-F4 a SCS-F6, ya como anfitrión de sesión |\n\nLas tareas pendientes de Picnais de alcance actual desde PCN-PRF-05 hasta PCN-QLT-08 quedan canceladas. Calibración, Android y Web siguen en alcance futuro de Picnais hasta que el propietario las mueva.\n\n## Decisiones que necesita el propietario\n\n1. Confirmar `com.masific.simcas` y el documento `.simcas` en SCS-OWN-01.\n2. Decidir si Calibración, Android y Web siguen ligadas al motor de look de Picnais dentro de Simcas.\n\n## Riesgos\n\n- Si un agente ejecuta un prompt antiguo de Picnais 1.0, reabriría el anfitrión fotográfico.\n- Si las especificaciones de Picnais se copian y divergen, el motor de look perdería su oráculo.\n- Cancelar tareas no borra el historial: el panel de Picnais debe leerse como cimiento cerrado, no como producto abandonado a medias.\n"
+  },
+  {
+   "id": "apps/picnais/docs/reports/2026-12-20-fusion-simcas",
+   "path": "apps/picnais/docs/reports/2026-12-20-fusion-simcas.md",
+   "title": "Fusión de Picnais y Simuca en Simcas",
+   "application": "picnais",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Fusión de Picnais y Simuca en Simcas\n\nInforme de planificación. Describe la actualización que unifica los dos proyectos en Simcas a partir del estado actual de Picnais.\n\n## Objetivo\n\nSeguir el desarrollo desde PCN-P10 como un solo programa, Simcas, que crea sesiones de vídeo: música en línea de tiempo, transiciones seleccionables entre temas, e imagen presentada con el motor de look de Picnais.\n\n## Alcance\n\nEntra:\n\n- Nombre definitivo Simcas.\n- Continuación sobre el repositorio de Picnais.\n- Sesión, transiciones, mixer y exportación HEVC de Simuca.\n- Looks de Picnais sobre una imagen o una presentación de dos imágenes.\n- Aislamiento de la interfaz para poder cambiarla después.\n\nQueda fuera:\n\n- Terminar Picnais 1.0 y Simuca 1.0 como apps separadas.\n- El editor de vídeo no lineal, que pasa a alcance futuro.\n- Dai Mach.\n- Publicar el panel o tocar Plasmia sin el paso de publicación.\n\n## Fases y tareas propuestas\n\n1. SCS-P21, antes del antiguo P11, unifica los dos programas y cambia el nombre de Picnais a Simcas.\n2. SCS-F0 congela contratos de presentación y el layout modular.\n3. SCS-F1 termina el motor de look heredado de Picnais.\n4. SCS-F2 construye sesión, reproducción y transiciones.\n5. SCS-F3 liga cada imagen de la sesión a una receta de look.\n6. SCS-F4 construye la interfaz solo contra contratos de presentación.\n7. SCS-F5 exporta audio y vídeo HEVC.\n8. SCS-F6 cierra calidad y lanzamiento.\n9. SCS-F7 deja el editor de vídeo para más adelante.\n\nOrden de producto:\n\n```text\nPicnais hasta P10 ----+\n                      +--> Simcas 1.0 --> editor de vídeo futuro\nSimuca especificación +\n```\n\n## Decisiones que necesita el propietario\n\n1. Identificador `com.masific.simcas` y extensión `.simcas`.\n2. Confirmar que Audio Units de Simuca entran en Simcas 1.0 o quedan para después. Esta planificación deja las transiciones y el mixer en alcance actual; el alojamiento de Audio Units puede añadirse como módulo aislado si lo pides.\n3. Publicar el panel y añadir la pestaña Ownais › Simcas.\n\n## Riesgos\n\n- Un documento híbrido mal cortado mezclaría undo de sesión y de look.\n- Si la interfaz importa motores, el cambio gráfico futuro romperá funciones.\n- El spike HEVC de Simuca no cerró el objetivo de 10× tiempo real a 1080p; hay que medirlo en Simcas.\n- La galería canónica de la DJ sigue vacía y no bloquea el motor.\n"
   },
   {
    "id": "apps/picnais/docs/repository-layout",
@@ -1448,6 +1518,998 @@
     }
    ],
    "content": "# Web files and workers\n\n## File access\n\nUse file input and drag-and-drop as the baseline. Read File objects as streams or slices and validate size before decoding. Where available, showOpenFilePicker and showSaveFilePicker require a secure context and user activation. Query permissions before reusing handles and request access from a user gesture when needed. Fall back to an object URL download for small exports. Revoke URLs after use.\n\nUse the origin private file system for temporary large exports and staged assets where available. navigator.storage.getDirectory returns the root handle. Dedicated workers can use synchronous access handles for supported OPFS files. Handle quota failures explicitly. Request persistent storage only with a clear user benefit. Browser storage can be evicted, so offer an explicit project download.\n\n## Profile cache\n\nStore validated profile bytes in IndexedDB keyed by SHA-256, with identifier and revision indexes. Verify the digest when reading. Commit metadata and bytes in one transaction. Reject duplicate identifier/revision pairs with different content unless explicitly installed as distinct revisions. A document pins the digest. Preserve unknown versions for inspection and report unsupported evaluation.\n\n## Worker protocol\n\nMessages contain protocolVersion, requestID, generation, kind and payload. Supported kinds are initialize, render, cancel, release, export and shutdown. Respond with ready, progress, result or failure. Reject unknown versions and invalid dimensions. Transfer buffers where possible. A cancellation token is checked between tiles and passes. Discard results from obsolete generations. Terminate and recreate a worker after an unrecoverable fault.\n\nFor shared memory require cross-origin isolation and SharedArrayBuffer capability. Use Atomics for coordination only when needed. Without isolation use transferable buffers. Do not require shared memory for correctness.\n\n## Recovery\n\nRecord export progress and frozen recipe in IndexedDB or OPFS checkpoints. Resume only when the encoder supports restartable boundaries. Otherwise restart the export from the frozen recipe. Delete temporary files after successful completion or cancellation. Test denied permissions, quota exhaustion, tab suspension and worker crashes.\n\n## References\n\n[File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API), [File System Access](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API), [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API).\n"
+  },
+  {
+   "id": "apps/simcas/docs/adr/ADR-0001-unify-picnais-and-simuca",
+   "path": "apps/simcas/docs/adr/ADR-0001-unify-picnais-and-simuca.md",
+   "title": "ADR-0001: Unify Picnais and Simuca as Simcas from Picnais P10",
+   "application": "simcas",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0001: Unify Picnais and Simuca as Simcas from Picnais P10\n\nStatus: Accepted (2026-12-20)\n\nTasks: SCS-PLN-01, SCS-PLN-02, SCS-PLN-03\n\n## Context\n\nPicnais has finished PCN-P10. The owner works on Apple Silicon and macOS 26 with Liquid Glass. Simuca remains a video-session platform with selectable audio transitions. Waiting to finish two separate 1.0 hosts would force a later merge of two interfaces and two document models.\n\n## Decision\n\n- The program name is Simcas.\n- Construction continues from the Picnais repository after PCN-P10.\n- Picnais remains the look engine. Simuca session, transition and video-export behaviour become Simcas modules.\n- Photo-only Picnais 1.0 host prompts from PCN-P11 onward are superseded.\n- Platform baseline is macOS 26 arm64 with Liquid Glass.\n- Dai Mach stays outside the program.\n\n## Consequences\n\nOwnais shows Simcas as an application. Picnais history moves to Informes. Agents execute Simcas prompts. Look contracts already frozen stay valid.\n\n## Alternatives\n\n- Finish Picnais 1.0 and Simuca 1.0, then merge: rejected because both hosts are still unbuilt.\n- Make Simuca the host and call Picnais as a helper: rejected because the working code and frozen contracts live in Picnais.\n"
+  },
+  {
+   "id": "apps/simcas/docs/adr/ADR-0002-isolated-presentation",
+   "path": "apps/simcas/docs/adr/ADR-0002-isolated-presentation.md",
+   "title": "ADR-0002: Isolate the interface behind presentation contracts",
+   "application": "simcas",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0002: Isolate the interface behind presentation contracts\n\nStatus: Accepted (2026-12-20)\n\nTasks: SCS-FND-01, SCS-UI-01, SCS-UI-02, SCS-UI-03\n\n## Context\n\nThe owner wants to change the graphical interface later without losing functionality or rewriting engines.\n\n## Decision\n\n- AppKitUI depends only on PresentationContracts.\n- PresentationContracts publishes snapshots and accepts commands.\n- LookEngine, AudioEngine, DSP, VideoExport and persistence never import AppKitUI.\n- AppHost is the only composition root.\n- A UI replacement rewrites AppKitUI and AppHost wiring.\n\n## Consequences\n\nInterface prompts own AppKitUI paths only. Engine tests run without windows. A contract test fails if AppKitUI imports an engine module.\n\n## Alternatives\n\n- Let panels call DocumentState and DSP directly: rejected because a restyle would touch engines.\n- SwiftUI-first interface: rejected by the AppKit host decision.\n"
+  },
+  {
+   "id": "apps/simcas/docs/adr/ADR-0003-macos-26-apple-silicon",
+   "path": "apps/simcas/docs/adr/ADR-0003-macos-26-apple-silicon.md",
+   "title": "ADR-0003: Simcas targets macOS 26 on Apple Silicon",
+   "application": "simcas",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0003: Simcas targets macOS 26 on Apple Silicon\n\nStatus: Accepted (2026-12-20)\n\nTasks: SCS-OWN-01\n\n## Context\n\nPicnais already targets macOS 26 and arm64. The owner uses that machine with Liquid Glass. Simuca previously targeted macOS 13 Universal 2.\n\n## Decision\n\n- Simcas builds arm64 only.\n- Minimum macOS version is 26.0.\n- Liquid Glass uses NSGlassEffectView as specified by the Picnais material system.\n- Bundle identifier proposal: `com.masific.simcas`.\n- Document UTType proposal: `com.masific.simcas.document` for `.simcas`.\n\n## Consequences\n\nSession code drops Intel and macOS 13 paths. Audio Units and HEVC are validated on Apple Silicon only.\n\n## Alternatives\n\n- Keep Simuca Universal 2: rejected for this personal program.\n- Keep two deployment targets: rejected because one host cannot honestly claim both baselines.\n"
+  },
+  {
+   "id": "apps/simcas/docs/construction-plan",
+   "path": "apps/simcas/docs/construction-plan.md",
+   "title": "Simcas construction plan",
+   "application": "simcas",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Current state (2026-12-20)",
+     "anchor": "current-state-2026-12-20"
+    },
+    {
+     "level": 2,
+     "text": "Phases",
+     "anchor": "phases"
+    },
+    {
+     "level": 2,
+     "text": "Parallel groups",
+     "anchor": "parallel-groups"
+    },
+    {
+     "level": 2,
+     "text": "Agents",
+     "anchor": "agents"
+    },
+    {
+     "level": 2,
+     "text": "Risks",
+     "anchor": "risks"
+    }
+   ],
+   "content": "# Simcas construction plan\n\nStructured source: `apps/simcas/plan/phases.json`, `apps/simcas/plan/tasks.json` and `apps/simcas/prompts/`. The panel shows live status.\n\n## Current state (2026-12-20)\n\nPicnais has finished PCN-P10. Foundations, frozen look contracts, profile schema, CPU reference and image import exist in the Picnais working copy. Simuca has a frozen session specification and an M1 shell in its own repository. Simcas continues from the Picnais copy and imports the session mathematics as new isolated modules.\n\nThe photo-only Picnais 1.0 host is no longer the current goal. Remaining Picnais prompts from PCN-P11 onward are superseded; their tasks are cancelled so progress stays interpretable. The live work is the Simcas plan. The next send is SCS-P21: Gemini unifies Picnais and Simuca and renames the program to Simcas before look-engine work that used to start at PCN-P11.\n\n## Phases\n\n| Phase | Goal | Gate |\n| --- | --- | --- |\n| SCS-F0 Cimientos Simcas | Unified docs, inherited Picnais evidence, unification and rename to Simcas, presentation contracts, modular layout | The product is Simcas; presentation contracts compile; UI isolation rule recorded |\n| SCS-F1 Motor de look | Profile store, look state, Metal, two-image presentation | Look parity suite green |\n| SCS-F2 Sesión y transiciones | Import, timeline, playback, selectable transitions, mixer | RT/offline residual within gate |\n| SCS-F3 Looks en la sesión | Image clips bound to look recipes | Selected clip opens and stores a look without baking pixels |\n| SCS-F4 Interfaz aislada | Timeline and look UI on presentation contracts | AppKitUI imports no engine modules |\n| SCS-F5 Exportación | Lossless audio and HEVC session video | Frozen snapshot export matches playback and looks |\n| SCS-F6 Calidad y lanzamiento | Performance, accessibility, signing, owner acceptance | Simcas 1.0 accepted |\n| SCS-F7 Editor de vídeo (future) | Non-linear video editing | Not counted |\n| SCS-F8 Más capacidades (future) | Later isolated modules | Not counted |\n\n## Parallel groups\n\nPrompts in the same phase and group own disjoint paths. Look engine work never shares folders with DSP. Interface prompts own only AppKitUI and presentation tests.\n\n## Agents\n\nClaude is the integrator. Grok and Gemini implement isolated modules. acmis owns SCS-OWN-01 and SCS-QLT-04.\n\n## Risks\n\n- Mixing session and look documents would couple undo and UTTypes.\n- Letting AppKitUI import engines would make a later interface rewrite expensive.\n- HEVC still-cover throughput from the Simuca spike remains a measurement, not a closed gate.\n"
+  },
+  {
+   "id": "apps/simcas/docs/contract-gaps",
+   "path": "apps/simcas/docs/contract-gaps.md",
+   "title": "Simcas contract gaps",
+   "application": "simcas",
+   "section": "general",
+   "headings": [],
+   "content": "# Simcas contract gaps\n\n| Specification | Gap | Closed by |\n| --- | --- | --- |\n| [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | Unified Simcas workspace and product rename | SCS-FND-03 |\n| Master architecture | PresentationContracts types and version | SCS-FND-01 |\n| Master architecture | `.simcas` package layout and UTType | SCS-FND-02, SCS-OWN-01 |\n| [Look engine](specs/01_LOOK_ENGINE.md) | Two-image presentation layer wire format | SCS-LOK-03 |\n| Look engine | ProfileStore layout inherited from Picnais PCN-PRF-05 | SCS-LOK-01 |\n| [Session and transitions](specs/02_SESSION_TRANSITIONS.md) | Exact transition preset table for current scope | SCS-DSP-01 |\n| [Presentation and interface](specs/03_PRESENTATION_AND_UI.md) | Snapshot schema and command list | SCS-FND-01 |\n| [Export and video](specs/04_EXPORT_VIDEO.md) | Frame cadence for still looks over a mixed soundtrack | SCS-VID-01 |\n| Picnais [contract gaps](../../picnais/docs/contract-gaps.md) | Remaining look gaps move to Simcas look tasks | SCS-F1 |\n"
+  },
+  {
+   "id": "apps/simcas/docs/product-vision",
+   "path": "apps/simcas/docs/product-vision.md",
+   "title": "Simcas product vision",
+   "application": "simcas",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Purpose",
+     "anchor": "purpose"
+    },
+    {
+     "level": 2,
+     "text": "Users",
+     "anchor": "users"
+    },
+    {
+     "level": 2,
+     "text": "Principles",
+     "anchor": "principles"
+    },
+    {
+     "level": 2,
+     "text": "Scope now",
+     "anchor": "scope-now"
+    },
+    {
+     "level": 2,
+     "text": "Future scope",
+     "anchor": "future-scope"
+    },
+    {
+     "level": 2,
+     "text": "Non-goals",
+     "anchor": "non-goals"
+    }
+   ],
+   "content": "# Simcas product vision\n\n## Purpose\n\nSimcas is the personal macOS program that unifies Picnais and Simuca. It builds non-destructive video sessions: imported instrumentals or songs sit on a timeline, transitions mix them with selectable curves and stacked treatments, and each still or cover is presented through the Picnais look engine. The original files stay untouched. A Simcas document stores the session recipe, look recipes, bookmarks and disposable caches.\n\n## Users\n\nA single owner today (acmis), working on an Apple Silicon Mac with macOS 26 and Liquid Glass, who wants to assemble long music sessions as video without a full DAW or a non-linear video editor.\n\n## Principles\n\n- Non-destructive: originals are read-only and identified by bookmark and digest.\n- Deterministic: real-time playback and offline export share one audio definition and one look evaluation.\n- Modular: each engine owns its contracts. The interface talks only to presentation contracts, so the graphical interface can be replaced without rewriting audio, looks or export.\n- Native: AppKit host and Liquid Glass materials on macOS 26; no SwiftUI-first architecture.\n- Private: no network access, no telemetry, sandboxed with user-selected file access.\n- Isolated look engine: Picnais camera profiles, CPU reference and Metal rendering stay a look module. Session audio never imports look internals.\n\n## Scope now\n\nmacOS 26 on Apple Silicon. Import audio and images, timeline, selectable audio transitions, mixer and loudness, Picnais looks on stills including a two-image presentation, HEVC video export with the mixed session, Spanish UI, Developer ID signing.\n\nConstruction starts from the Picnais repository after PCN-P10: foundations, contracts, profiles schema, CPU reference and AssetIO are already done. Remaining photo-only Picnais 1.0 host work continues as Simcas look-engine and host work.\n\n## Future scope\n\n- A non-linear video editor inside Simcas.\n- Additional look or session capabilities registered as isolated modules.\n- Calibration of Picnais camera profiles.\n\nThese phases are planned and excluded from current progress.\n\n## Non-goals\n\nFull DAW recording, MIDI sequencing, live DJ controllers, platform upload, stem separation, AI generation, Intel Macs, iOS, cloud accounts, Dai Mach. A full video editor is future scope, not current work.\n"
+  },
+  {
+   "id": "apps/simcas/docs/reports/2026-12-20-fusion-simcas",
+   "path": "apps/simcas/docs/reports/2026-12-20-fusion-simcas.md",
+   "title": "Fusión de Picnais y Simuca en Simcas",
+   "application": "simcas",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Fusión de Picnais y Simuca en Simcas\n\nInforme de planificación. Define cómo Simcas unifica los dos proyectos y desde qué punto continúa el desarrollo.\n\n## Objetivo\n\nConstruir Simcas como programa único de sesiones en vídeo, partiendo de Picnais tras PCN-P10 e incorporando la sesión, las transiciones y la exportación de Simuca.\n\n## Alcance\n\nIncluye el motor de look, la línea de tiempo, las transiciones seleccionables, el mixer, la presentación de imagen y la exportación HEVC.\n\nNo incluye el editor de vídeo no lineal ni Dai Mach.\n\n## Fases y tareas propuestas\n\nLas fases actuales son SCS-F0 a SCS-F6. El editor de vídeo queda en SCS-F7. Cada motor vive en su módulo. La interfaz solo consume contratos de presentación.\n\nEl siguiente envío es SCS-P21, a cargo de Gemini Neon: unificar Picnais y Simuca, renombrar el programa a Simcas y dejar los módulos aislados. Después siguen SCS-P02, SCS-P03 y el motor de look SCS-P04, que sustituye al antiguo PCN-P11.\n\n## Decisiones que necesita el propietario\n\n- SCS-OWN-01: identificador de paquete y tipo de documento.\n- Si el alojamiento de Audio Units entra en Simcas 1.0.\n- Publicación del panel y pestaña en Plasmia.\n\n## Riesgos\n\n- Reabrir prompts de Picnais 1.0.\n- Acoplar la interfaz a Metal o al DSP.\n- Medir tarde el rendimiento HEVC.\n"
+  },
+  {
+   "id": "apps/simcas/docs/reports/2026-12-20-interfaz-modular",
+   "path": "apps/simcas/docs/reports/2026-12-20-interfaz-modular.md",
+   "title": "Interfaz modular y aislada",
+   "application": "simcas",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Interfaz modular y aislada\n\nInforme de planificación. Define cómo cambiar la interfaz de Simcas más adelante sin perder funciones.\n\n## Objetivo\n\nDejar la interfaz como un cliente sustituible de contratos de presentación.\n\n## Alcance\n\nIncluye la regla de dependencias, las pruebas de aislamiento y el orden para un rediseño futuro.\n\nNo incluye rediseñar ahora la interfaz ni introducir SwiftUI como anfitrión.\n\n## Fases y tareas propuestas\n\n1. SCS-FND-01 congela PresentationContracts.\n2. SCS-UI-01 a SCS-UI-03 construyen AppKitUI solo contra esos contratos.\n3. Una prueba de aislamiento falla si AppKitUI importa un motor.\n4. Un rediseño futuro sustituye AppKitUI y el cableado de AppHost.\n\nLos motores se prueban sin ventanas. Los looks y el audio no conocen paneles ni materiales.\n\n## Decisiones que necesita el propietario\n\nSi un rediseño futuro puede cambiar de AppKit a otro toolkit, o solo de disposición visual dentro de AppKit.\n\n## Riesgos\n\n- Un atajo que lea el mixer desde una vista acoplaría el rediseño al DSP.\n- Guardar layout dentro del documento mezclaría preferencias e historial de undo.\n"
+  },
+  {
+   "id": "apps/simcas/docs/reports/2026-12-20-unificacion-previa-p11",
+   "path": "apps/simcas/docs/reports/2026-12-20-unificacion-previa-p11.md",
+   "title": "Unificación previa al antiguo P11",
+   "application": "simcas",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Unificación previa al antiguo P11\n\nInforme de planificación. Define el paso intermedio que Gemini Neon debe ejecutar antes de seguir el desarrollo que Picnais tenía previsto en P11.\n\n## Objetivo\n\nDejar un solo programa llamado Simcas, con el motor de look de Picnais ya construido hasta P10 y los módulos de sesión de Simuca incorporados de forma aislada.\n\n## Alcance\n\nIncluye el cambio de nombre, el workspace unificado y las fronteras entre módulos.\n\nNo incluye implementar transiciones, Metal de look, interfaz de línea de tiempo ni exportación HEVC. Eso sigue en prompts posteriores.\n\n## Fases y tareas propuestas\n\n1. SCS-P21 / SCS-FND-03: Gemini unifica y renombra.\n2. SCS-P02 y SCS-P03 cierran contratos de presentación y el layout.\n3. SCS-P04 continúa el almacén de perfiles, equivalente al antiguo PCN-P11.\n\n## Decisiones que necesita el propietario\n\nSi el identificador provisional `com.masific.simcas` se acepta durante SCS-P21 o se confirma antes en SCS-OWN-01.\n\n## Riesgos\n\n- Renombrar sin conservar las pruebas de PicnaisKit perdería el cimiento de P10.\n- Copiar Simuca dentro de PicnaisKit mezclaría motores y dificultaría cambiar la interfaz después.\n"
+  },
+  {
+   "id": "apps/simcas/docs/repository-layout",
+   "path": "apps/simcas/docs/repository-layout.md",
+   "title": "Simcas code repository layout",
+   "application": "simcas",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Dependency rules",
+     "anchor": "dependency-rules"
+    },
+    {
+     "level": 2,
+     "text": "Interface replacement",
+     "anchor": "interface-replacement"
+    }
+   ],
+   "content": "# Simcas code repository layout\n\nConstruction continues in the Picnais working copy. Prompts own paths in this tree. The Xcode project belongs to the integrator.\n\n```text\nPicnais.xcodeproj                      integrator\nPicnais/App                            AppHost composition root\nPackages/PicnaisKit/                   look engine, already started\n  Sources/Domain\n  Sources/RenderContracts\n  Sources/ProfileSchema\n  Sources/ProfileStore\n  Sources/CPUReference\n  Sources/AssetIO\n  Sources/DocumentState\n  Sources/MetalRenderer\n  Sources/MetalKernels\nPackages/SimcasKit/\n  Sources/SessionDomain\n  Sources/SessionState\n  Sources/AudioIO\n  Sources/DSP\n  Sources/AudioEngine\n  Sources/VideoExport\n  Sources/PresentationContracts\n  Sources/AppKitUI/{Workspace,Timeline,LookInspector,Materials}\n  Tests/<Module>Tests\nTools/SourceCheck\n```\n\n## Dependency rules\n\nLook modules never import SimcasKit session modules. Session modules never import Metal look kernels. AppKitUI imports PresentationContracts only. AppHost wires concrete implementations. Package.swift target dependencies enforce the graph.\n\n## Interface replacement\n\nA future interface rewrite replaces `Sources/AppKitUI` and the AppHost wiring. PresentationContracts, SessionState, LookState, AudioEngine, LookEngine and VideoExport stay in place.\n"
+  },
+  {
+   "id": "apps/simcas/docs/requirements",
+   "path": "apps/simcas/docs/requirements.md",
+   "title": "Simcas requirements",
+   "application": "simcas",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Functional",
+     "anchor": "functional"
+    },
+    {
+     "level": 2,
+     "text": "Non-functional",
+     "anchor": "non-functional"
+    },
+    {
+     "level": 2,
+     "text": "Constraints",
+     "anchor": "constraints"
+    },
+    {
+     "level": 2,
+     "text": "Traceability",
+     "anchor": "traceability"
+    }
+   ],
+   "content": "# Simcas requirements\n\nRequirement IDs are stable. Detailed contracts live in the specifications. Acceptance criteria per task live in `apps/simcas/plan/tasks.json`.\n\n## Functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-PLN-01 | Ownais lists Simcas as an application whose plan starts from Picnais after PCN-P10. | SCS-PLN-01, SCS-PLN-02, SCS-PLN-03 |\n| REQ-FND-01 | Presentation contracts isolate the interface from audio, look and export engines. | SCS-FND-01, SCS-FND-02 |\n| REQ-LOK-01 | Install and pin Picnais camera profiles; evaluate a look recipe on one or two source images. | SCS-LOK-01, SCS-LOK-02, SCS-LOK-03, SCS-LOK-04 |\n| REQ-LOK-02 | Metal look rendering matches the Picnais CPU reference within documented tolerances. | SCS-LOK-05, SCS-LOK-06, SCS-LOK-07 |\n| REQ-SES-01 | Import MP3, WAV, OGG Vorbis and FLAC without modifying originals. | SCS-AUD-01 |\n| REQ-SES-02 | Place clips on a timeline and play a session by streaming. | SCS-TML-01, SCS-TML-02 |\n| REQ-TRN-01 | Mix adjacent clips with selectable transition forms: volume curves, shelf exchange and an ordered stack. | SCS-DSP-01, SCS-DSP-02 |\n| REQ-MIX-01 | Per-track gain and BS.1770 / EBU R128 loudness levelling. | SCS-MIX-01 |\n| REQ-UI-01 | The interface edits the session and opens a look for the selected image through presentation contracts only. | SCS-UI-01, SCS-UI-02, SCS-UI-03 |\n| REQ-EXP-01 | Export lossless audio and an HEVC video whose soundtrack is the mixed session and whose pictures are the evaluated looks. | SCS-EXP-01, SCS-VID-01 |\n| REQ-QLT-01 | Signed arm64 build accepted by the owner. | SCS-QLT-01, SCS-QLT-02, SCS-QLT-03 |\n\n## Non-functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-MOD-01 | Replacing AppKitUI does not require changes in Domain, DSP, LookEngine or Export modules. | SCS-FND-01, SCS-UI-01 |\n| REQ-PER-01 | Playback and look preview stay off the main thread; the RT audio callback allocates nothing. | SCS-TML-02, SCS-DSP-02 |\n| REQ-ACC-01 | VoiceOver labels, keyboard access, Reduce Transparency and Increase Contrast fallbacks. | SCS-QLT-02 |\n| REQ-SEC-01 | App Sandbox with user-selected files; no network entitlement. | SCS-QLT-03 |\n| REQ-SRC-01 | Zero comments in authored source. | SCS-FND-02 |\n\n## Constraints\n\n- macOS 26 and Apple Silicon only, matching Picnais ADR-0002 and the owner's machine.\n- AppKit host with Liquid Glass materials.\n- Look mathematics remain those of Picnais specifications.\n- Audio transition mathematics remain those of Simuca Doc 04, retargeted to macOS 26 arm64.\n- Document and look engines stay separately versioned.\n\n## Traceability\n\nEvery current-scope requirement maps to at least one task in `apps/simcas/plan/tasks.json`. Future video-editor requirements stay in phase SCS-F7.\n"
+  },
+  {
+   "id": "apps/simcas/docs/specs/00_MASTER_ARCHITECTURE",
+   "path": "apps/simcas/docs/specs/00_MASTER_ARCHITECTURE.md",
+   "title": "Simcas architecture",
+   "application": "simcas",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Scope and decisions",
+     "anchor": "scope-and-decisions"
+    },
+    {
+     "level": 2,
+     "text": "Dependency graph",
+     "anchor": "dependency-graph"
+    },
+    {
+     "level": 2,
+     "text": "Values and boundaries",
+     "anchor": "values-and-boundaries"
+    },
+    {
+     "level": 2,
+     "text": "Data flow",
+     "anchor": "data-flow"
+    },
+    {
+     "level": 2,
+     "text": "Persistence and concurrency",
+     "anchor": "persistence-and-concurrency"
+    },
+    {
+     "level": 2,
+     "text": "Interface isolation",
+     "anchor": "interface-isolation"
+    },
+    {
+     "level": 2,
+     "text": "Delivery gates",
+     "anchor": "delivery-gates"
+    }
+   ],
+   "content": "# Simcas architecture\n\n## Scope and decisions\n\nSimcas is one AppKit program. Picnais supplies the look engine. Simuca supplies the session, transition and video-export engine. The host owns lifecycle, documents and composition. The interface is a replaceable client of presentation contracts.\n\nConstruction continues in the Picnais working copy after PCN-P10. New session modules live beside PicnaisKit. Shared look contracts already frozen as `contract-v1` stay in force.\n\n## Dependency graph\n\nArrows point from consumer to dependency.\n\n```text\nAppHost -> AppKitUI, SessionState, LookState, AudioEngine, LookEngine, VideoExport\nAppKitUI -> PresentationContracts\nPresentationContracts -> SessionDomain, LookDomain\nSessionState -> SessionDomain\nLookState -> LookDomain\nAudioEngine -> SessionDomain, DSP, AudioIO\nLookEngine -> LookDomain, RenderContracts, MetalRenderer, CPUReference, ProfileStore, AssetIO\nVideoExport -> SessionDomain, LookDomain\nDSP -> C++17, Accelerate\nSessionDomain -> Foundation\nLookDomain -> Foundation\n```\n\nAppKitUI never imports Metal, DSP, AudioIO, ProfileStore or persistence implementations. LookEngine never imports DSP. AudioEngine never imports Metal look kernels. AppHost is the only composition root.\n\n## Values and boundaries\n\nSession time is `Int64` frames at the session sample rate. Look recipes keep Picnais document values: UUID identity, SHA-256 content identity, ordered layers. A timeline image clip stores a look document identifier, not a baked raster. Cross-actor payloads are Sendable snapshots. The RT callback allocates nothing, takes no locks and performs no I/O.\n\n## Data flow\n\n```text\nFinder drop -> AudioIO or AssetIO -> bookmark + digest\n  -> SessionState timeline / transitions / mixer\n  -> selected image clip -> LookState recipe\n  -> LookEngine preview\n  -> AudioEngine RT or offline render\n  -> VideoExport evaluates looks at clip times and muxes HEVC\n```\n\n## Persistence and concurrency\n\nA `.simcas` package stores `manifest.json`, the session recipe, look recipes, bookmarks and disposable caches. Picnais `.picnais` profiles remain profile files. Saves are atomic. Playback keeps a bounded decoder pool. Look preview, analysis and export run off the main thread.\n\n## Interface isolation\n\nPresentationContracts publishes immutable session snapshots, look snapshots, transport commands and export commands. AppKitUI binds those values to windows and panels. A later interface rewrite replaces AppKitUI and AppHost wiring only.\n\n## Delivery gates\n\n1. Freeze presentation contracts and the Simcas package layout.\n2. Finish the look engine on the Picnais CPU and Metal path, including two-image presentation.\n3. Finish streaming playback and selectable transitions with RT/offline parity.\n4. Bind looks to image clips without baking pixels into the session.\n5. Export audio and HEVC from frozen snapshots.\n6. Replace or restyle AppKitUI against the same presentation contracts as the isolation proof.\n"
+  },
+  {
+   "id": "apps/simcas/docs/specs/01_LOOK_ENGINE",
+   "path": "apps/simcas/docs/specs/01_LOOK_ENGINE.md",
+   "title": "Look engine",
+   "application": "simcas",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Dependencies",
+     "anchor": "dependencies"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# Look engine\n\n## Responsibility\n\nOwn camera profiles, look recipes, CPU reference evaluation, Metal rendering and still export. The numerical authority remains the Picnais specifications under `apps/picnais/docs/specs/`.\n\n## Dependencies\n\nLookDomain, RenderContracts, ProfileSchema, ProfileStore, AssetIO, CPUReference, MetalRenderer, MetalKernels. Forbidden: SessionDomain, DSP, AppKitUI.\n\n## Public API\n\n- Evaluate a look recipe against one source digest.\n- Evaluate a two-image presentation: two source digests, blend mode, opacity and optional camera or effect layers.\n- Pin profile revisions for a running job.\n- Return a renderer-owned lease; never leak GPU handles.\n\n## Errors\n\nMissing profile, unresolved asset, invalid layer, GPU failure. Diagnostics never include image bytes or file paths.\n\n## Resources\n\nPreview uses bounded proxies. Export tiles with halos. Original files stay read-only.\n\n## Tests\n\nPicnais fixture corpus and parity tolerances remain the oracle. Two-image fixtures cover normal, multiply, screen and overlay.\n\n## How to change\n\nLook contract changes go through the integrator and a contract version bump. Session code consumes only the public look API.\n"
+  },
+  {
+   "id": "apps/simcas/docs/specs/02_SESSION_TRANSITIONS",
+   "path": "apps/simcas/docs/specs/02_SESSION_TRANSITIONS.md",
+   "title": "Session and transitions",
+   "application": "simcas",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Dependencies",
+     "anchor": "dependencies"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# Session and transitions\n\n## Responsibility\n\nOwn audio import, timeline, streaming playback, selectable transitions, mixer and loudness. The numerical authority remains Simuca Doc 04, retargeted to macOS 26 arm64.\n\n## Dependencies\n\nSessionDomain, AudioIO, DSP, AudioEngine. Forbidden: Metal look kernels, AppKitUI, ProfileStore.\n\n## Public API\n\n- `Session`, `Clip`, `TransitionJunction`, `TransitionLayer`, `MixerState`.\n- Time base: `Int64` frames.\n- Transition forms in current scope: equal-power and linear volume curves, bass and treble shelf exchange, ordered stack of those layers with influence.\n- DSP C ABI renders one block from an immutable snapshot.\n\n## Errors\n\nUnsupported codec, channel count above 2, missing source, decode failure, RT underrun. Diagnostics never include file contents.\n\n## Resources\n\nAt most four open decoders. Waveform caches are disposable. No full-session PCM resident set.\n\n## Tests\n\nGolden transition vectors, equal-power identity, RT allocation trap, RT versus offline residual at most -110 dBFS with inserts bypassed.\n\n## How to change\n\nA curve, shelf or time-base change needs an ADR. The interface never evaluates DSP.\n"
+  },
+  {
+   "id": "apps/simcas/docs/specs/03_PRESENTATION_AND_UI",
+   "path": "apps/simcas/docs/specs/03_PRESENTATION_AND_UI.md",
+   "title": "Presentation and interface",
+   "application": "simcas",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Dependencies",
+     "anchor": "dependencies"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# Presentation and interface\n\n## Responsibility\n\nPresentationContracts is the only surface the interface may use. AppKitUI owns windows, timeline drawing, look inspector chrome and Liquid Glass materials. It never owns engines.\n\n## Dependencies\n\nAppKitUI depends on PresentationContracts and AppKit. PresentationContracts depends on SessionDomain and LookDomain values. Forbidden for AppKitUI: Metal, DSP, AudioIO, ProfileStore, Document codecs.\n\n## Public API\n\n- Session snapshot: clips, junctions, mixer, transport position.\n- Look snapshot: selected clip, recipe summary, preview lease identifier.\n- Commands: import, move clip, set transition form, set mixer, select clip, apply look command, export.\n- Layout preferences stay outside the document.\n\n## Errors\n\nRejected commands return typed presentation errors. The interface displays them and does not retry engine calls.\n\n## Resources\n\nAll AppKit mutation on MainActor. Preview leases released after presentation. Materials never enter exported pixels.\n\n## Tests\n\nUI tests run against fake presentation stores. A contract test proves AppKitUI sources import no engine modules. Replacing a panel must not change snapshot schemas.\n\n## How to change\n\nA snapshot field change is a presentation contract version bump by the integrator. Visual restyles stay inside AppKitUI.\n"
+  },
+  {
+   "id": "apps/simcas/docs/specs/04_EXPORT_VIDEO",
+   "path": "apps/simcas/docs/specs/04_EXPORT_VIDEO.md",
+   "title": "Export and video",
+   "application": "simcas",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Dependencies",
+     "anchor": "dependencies"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# Export and video\n\n## Responsibility\n\nOwn offline audio export and HEVC video export. Video pictures come from look evaluation at clip times. Audio comes from the offline session renderer. Current scope uses stills and look presentations, not a video editor timeline of moving pictures.\n\n## Dependencies\n\nVideoExport depends on SessionDomain and LookDomain public APIs. Forbidden: AppKitUI, direct Metal kernel calls, DSP internals.\n\n## Public API\n\n- WAV and FLAC export from a frozen session snapshot.\n- HEVC MP4 or MOV whose frames are the evaluated look of the active image clip, including two-image presentations.\n- Cancel leaves no temporary files.\n\n## Errors\n\nMissing look asset blocks video export only. HEVC hardware failure offers a lower preset. Audio export can still succeed.\n\n## Resources\n\nEncode never runs on the main thread or the audio RT thread.\n\n## Tests\n\nA two-clip session with one transition and one look exports audio that matches offline playback, and video frames that match look evaluation within Picnais tolerances.\n\n## How to change\n\nContainer or codec changes need an ADR. A future video editor adds clip types without rewriting look or DSP modules.\n"
+  },
+  {
+   "id": "apps/simuca/docs/adr/ADR-0001-keep-simuca-1-0-scope",
+   "path": "apps/simuca/docs/adr/ADR-0001-keep-simuca-1-0-scope.md",
+   "title": "ADR-0001: Keep Simuca 1.0 scope while planning integration",
+   "application": "simuca",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0001: Keep Simuca 1.0 scope while planning integration\n\nStatus: Superseded by Simcas ADR-0001\n\n## Context\n\nSimuca already has a frozen 1.0 architecture and a working M1 foundation. Picnais 1.0 is in progress as a photo application. The owner wants both products to become one more complete program, and wants later integrations to stay possible.\n\n## Decision\n\n- Simuca 1.0 continues on its current scope, repository and document format.\n- Picnais 1.0 continues on its current scope, repository and document format.\n- Integration into one program is planned now and executed only after both 1.0 lines and the owner decisions in SMC-OWN-01.\n- Dai Mach is not part of this application.\n\n## Consequences\n\nThe Masific admin shows Simuca as the second Ownais application. Informes hold the integration plan. No engine merge happens in current-scope prompts.\n\n## Alternatives\n\nMerging code immediately, or renaming Picnais 2.0 to Simuca, was rejected because the products, platforms and engines differ.\n"
+  },
+  {
+   "id": "apps/simuca/docs/adr/ADR-0002-modular-program-host",
+   "path": "apps/simuca/docs/adr/ADR-0002-modular-program-host.md",
+   "title": "ADR-0002: Modular program host for later integrations",
+   "application": "simuca",
+   "section": "adr",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Context",
+     "anchor": "context"
+    },
+    {
+     "level": 2,
+     "text": "Decision",
+     "anchor": "decision"
+    },
+    {
+     "level": 2,
+     "text": "Consequences",
+     "anchor": "consequences"
+    },
+    {
+     "level": 2,
+     "text": "Alternatives",
+     "anchor": "alternatives"
+    }
+   ],
+   "content": "# ADR-0002: Modular program host for later integrations\n\nStatus: Proposed\n\n## Context\n\nThe owner expects more integrations after Picnais and Simuca. A one-off merge of two apps would not scale.\n\n## Decision\n\n- The unified program is an AppKit host plus a capability registry.\n- Each capability owns its document types, engine and menus.\n- Shared services are limited to files, bookmarks, undo routing, export queue, materials, lifecycle and logging.\n- Photo and session engines stay separate packages.\n- A later capability joins by manifest, without rewriting existing engines.\n\n## Consequences\n\nIntegration work starts with SMC-INT-01 after SMC-OWN-01. The host must open a photo document and a session document independently.\n\n## Alternatives\n\nA single document model for photos and sessions was rejected: the time bases, media types and engines do not match.\n"
+  },
+  {
+   "id": "apps/simuca/docs/construction-plan",
+   "path": "apps/simuca/docs/construction-plan.md",
+   "title": "Simuca construction plan",
+   "application": "simuca",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Current state (2026-12-20)",
+     "anchor": "current-state-2026-12-20"
+    },
+    {
+     "level": 2,
+     "text": "Phases",
+     "anchor": "phases"
+    },
+    {
+     "level": 2,
+     "text": "Parallel groups",
+     "anchor": "parallel-groups"
+    },
+    {
+     "level": 2,
+     "text": "Agents",
+     "anchor": "agents"
+    },
+    {
+     "level": 2,
+     "text": "Risks",
+     "anchor": "risks"
+    }
+   ],
+   "content": "# Simuca construction plan\n\nStructured source: `apps/simuca/plan/phases.json`, `apps/simuca/plan/tasks.json` and `apps/simuca/prompts/`. This document explains the order; the panel shows live status.\n\n## Current state (2026-12-20)\n\nThe Simuca code repository is `acmisrs/simuca`, local copy `~/Documents/Code/Mac/Ownais/Simuca/Simuca`.\n\n- Architecture Docs 00–10 are frozen at v1.0.0 (`DEC-025`, R1 GO).\n- Prompts P00–P13 are DONE. Milestone M1 is READY WITH CONDITIONS.\n- Present in code: Universal 2 workspace, seven SessionForge packages, domain models, `.simuca` persistence, audio and codec/HEVC spikes, AppKit 7-zone shell, ThemeManager, Spanish catalog, CI.\n- Not started: streaming decoder, Finder import, timeline, production DSP, mixer, Audio Unit host, lossless export, HEVC product export, full themes.\n- Open M1 conditions: x86_64 runtime pass, two manual player matrices, HEVC speed gap moved to P32 (`9.8×` / `7.9×` at 1080p versus the `10×` gate).\n- `DEC-003` distribution remains provisional. The DJ canon gallery was empty at the last documented check (`RISK-016`).\n- Lakshana remains the historical board. Ownais is now the planning source for the Masific admin panel.\n\nPicnais, the first Ownais application, is in phase PCN-F2 at 44.9 % of current scope: foundations and contracts done, CPU reference and import in progress, Metal and UI not started.\n\n## Phases\n\n| Phase | Goal | Gate |\n| --- | --- | --- |\n| SMC-F0 Cimientos y especificación | Import the plan to Ownais; keep P00–P13 evidence | Plan validates; M1 record preserved |\n| SMC-F1 Importación, streaming y timeline | Decode, import, play, draw a long session | 100-track session imports and plays |\n| SMC-F2 DSP y transiciones | Curves, shelves, stack, editor | RT/offline match within −110 dBFS |\n| SMC-F3 Mixer y sonoridad | Strips, BS.1770, limiter, mixer UI | Loudness tolerances met |\n| SMC-F4 Audio Units | AUv2/AUv3 host, state, crash recovery | AU round-trip and kill-bypass |\n| SMC-F5 Exportación de audio | WAV/FLAC, metadata, cancel | Lossless export matches playback |\n| SMC-F6 Vídeo, temas y accesibilidad | HEVC still-cover, themes, a11y | Joint R5 gate |\n| SMC-F7 Calidad y lanzamiento 1.0 | Stress, signing, owner acceptance | Notarized Simuca 1.0 |\n| SMC-F8 Integración en un programa | Host Picnais and Simuca as capabilities | Future; owner decisions first |\n| SMC-F9 Extensión del programa | Capability registry for later modules | Future |\n\n## Parallel groups\n\nInside a phase, prompts of the same group own disjoint paths. Example: SMC-P14 and SMC-P15 both follow SMC-P13 and do not share folders.\n\n## Agents\n\nClaude remains the Ownais integrator. Gemini historically implemented Simuca. Grok imported this plan. acmis owns SMC-OWN-01.\n\n## Risks\n\n- Mixing Simuca 1.0 with Picnais 1.0 before either ships would slip both dates.\n- Platform baselines differ: Simuca macOS 13 Universal 2; Picnais macOS 26 Apple Silicon.\n- HEVC still-cover export missed the 10× real-time spike gate.\n- Publication of this plan to masific.com/admin needs a Plasmia tab and owner approval.\n"
+  },
+  {
+   "id": "apps/simuca/docs/contract-gaps",
+   "path": "apps/simuca/docs/contract-gaps.md",
+   "title": "Simuca contract gaps",
+   "application": "simuca",
+   "section": "general",
+   "headings": [],
+   "content": "# Simuca contract gaps\n\nOpen points after importing Simuca into Ownais (2026-12-20). Gaps close by updating a specification or writing an ADR.\n\n| Specification | Gap | Closed by |\n| --- | --- | --- |\n| [Master architecture](specs/00_MASTER_ARCHITECTURE.md) | Ownais architecture is a condensed import; the frozen source remains Simuca Docs 00–10 | SMC-PLN-05 |\n| Master architecture | Shared program host protocol is not specified | SMC-INT-01, [ADR-0002](adr/ADR-0002-modular-program-host.md) |\n| [Session and DSP](specs/01_SESSION_AND_DSP.md) | Production decoder, timeline and DSP are specified but not implemented | SMC-P14 to SMC-P22 |\n| Session and DSP | HEVC 10× real-time gate failed in the M1 spike | SMC-P32 |\n| [UI, export and video](specs/02_UI_EXPORT_VIDEO.md) | DJ canon gallery was empty at last documented check | Owner publication in Lakshana; SMC-P32 |\n| UI, export and video | `DEC-003` distribution still provisional | Owner sign-off before SMC-P26 / SMC-P36 |\n| Picnais architecture | Photo document format and session package are incompatible by design | SMC-INT-01 keeps both formats |\n| Platform baseline | Simuca macOS 13 Universal 2 versus Picnais macOS 26 arm64 | SMC-OWN-01 |\n"
+  },
+  {
+   "id": "apps/simuca/docs/product-vision",
+   "path": "apps/simuca/docs/product-vision.md",
+   "title": "Simuca product vision",
+   "application": "simuca",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Purpose",
+     "anchor": "purpose"
+    },
+    {
+     "level": 2,
+     "text": "Users",
+     "anchor": "users"
+    },
+    {
+     "level": 2,
+     "text": "Principles",
+     "anchor": "principles"
+    },
+    {
+     "level": 2,
+     "text": "Scope now",
+     "anchor": "scope-now"
+    },
+    {
+     "level": 2,
+     "text": "Future scope",
+     "anchor": "future-scope"
+    },
+    {
+     "level": 2,
+     "text": "Non-goals",
+     "anchor": "non-goals"
+    }
+   ],
+   "content": "# Simuca product vision\n\n## Purpose\n\nSimuca builds non-destructive continuous music sessions of one to four hours from independent MP3, WAV, OGG Vorbis and FLAC files. It applies stackable volume and EQ transitions, BS.1770 / EBU R128 loudness levelling and AUv2/AUv3 inserts, then exports lossless WAV/FLAC and a still-cover HEVC video. Original files are never modified. A `.simuca` package stores the session recipe, bookmarks and disposable caches.\n\n## Users\n\nA single owner-producer today (acmis), working on a Mac, who wants to assemble long sessions and export a YouTube-ready video without a full DAW or NLE. A short-form editor reuses the same session for vertical or square cuts.\n\n## Principles\n\n- Non-destructive: sources stay on disk and are identified by bookmark and fingerprint.\n- Deterministic: real-time playback and offline export share one DSP definition.\n- Bounded streaming: long sessions never load every decoded track into RAM.\n- Native: AppKit host; no Mac Catalyst and no SwiftUI-first architecture.\n- Private: no runtime network, no paid services, no telemetry.\n\n## Scope now\n\nmacOS 13 or later, Universal 2 (`arm64` and `x86_64`). Import, timeline, transitions, mixer, Audio Units, lossless audio export, still-cover HEVC video, Spanish UI, Developer ID signing. Current construction state: specification frozen and milestone M1 complete with conditions; next work is P14 and P15.\n\n## Future scope\n\n- Simuca v1.1: VST3 if the P28 verdict is go, beat grid, English UI, MP3 export, extra transition filters.\n- Program integration with Picnais and later capabilities, planned in [the integration report](reports/2026-12-20-integracion-programa.md) and [the scalable program report](reports/2026-12-20-programa-escalable.md). That work is future scope until the owner accepts the program decisions.\n\n## Non-goals\n\nFull non-linear video editing, recording, MIDI sequencing, live DJ controllers, platform upload, stem separation, AI audio, destructive editing, iOS, cloud accounts. Dai Mach is outside this application.\n"
+  },
+  {
+   "id": "apps/simuca/docs/reports/2026-12-20-continuacion-simcas",
+   "path": "apps/simuca/docs/reports/2026-12-20-continuacion-simcas.md",
+   "title": "Continuación de Simuca en Simcas",
+   "application": "simuca",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Continuación de Simuca en Simcas\n\nInforme de planificación. La sesión, las transiciones y la exportación de Simuca continúan dentro de Simcas.\n\n## Objetivo\n\nDejar Simuca como especificación histórica y dirigir el trabajo actual al plan de Simcas.\n\n## Alcance\n\nIncluye qué se hereda de Simuca: línea de tiempo, transiciones seleccionables, mixer, sonoridad y vídeo HEVC.\n\nNo incluye seguir construyendo Simuca como aplicación macOS 13 Universal 2.\n\n## Fases y tareas propuestas\n\nEl trabajo vivo está en `apps/simcas`. Las transiciones de Simuca se implementan en SCS-F2. El editor de vídeo sigue siendo futuro.\n\n## Decisiones que necesita el propietario\n\nSi el alojamiento de Audio Units de Simuca entra en Simcas 1.0.\n\n## Riesgos\n\nEjecutar prompts antiguos de Simuca reabriría un anfitrión separado.\n"
+  },
+  {
+   "id": "apps/simuca/docs/reports/2026-12-20-integracion-programa",
+   "path": "apps/simuca/docs/reports/2026-12-20-integracion-programa.md",
+   "title": "Integración de Picnais y Simuca en un solo programa",
+   "application": "simuca",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 3,
+     "text": "Punto de partida",
+     "anchor": "punto-de-partida"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Integración de Picnais y Simuca en un solo programa\n\nInforme de planificación para el propietario. No es un parte de estado: describe la actualización que uniría las dos aplicaciones. El estado vivo sigue en el plan de cada aplicación.\n\n## Objetivo\n\nPreparar un único programa macOS más completo, en el que Picnais aporte la capacidad de foto y Simuca la capacidad de sesión musical, sin mezclar motores ni documentos. El programa debe poder recibir más capacidades después.\n\n## Alcance\n\nEntra en este informe:\n\n- El punto de partida real de ambos proyectos a 20 de diciembre de 2026.\n- La forma de integración recomendada.\n- Las fases futuras `SMC-F8` y `SMC-F9`.\n- Las decisiones que el propietario tiene que tomar antes de fusionar código.\n\nQueda fuera:\n\n- Cambiar el alcance de Picnais 1.0 o de Simuca 1.0.\n- Publicar el panel o tocar Plasmia sin aprobación.\n- Dai Mach.\n- Elegir ya el nombre comercial definitivo.\n\n### Punto de partida\n\n| Proyecto | Qué es | Estado de construcción | Siguiente trabajo |\n| --- | --- | --- | --- |\n| Picnais | Emulación reversible de cámaras y efectos ópticos sobre fotos | 44,9 % del alcance actual. F0 y F1 cerradas. F2 al 77,4 %. Metal e interfaz aún no empezados. | Terminar referencia CPU, importación y estado del documento; después Metal y AppKit. |\n| Simuca | Sesiones musicales, transiciones, LUFS, Audio Units, WAV/FLAC y vídeo HEVC | Especificación congelada. P00–P13 hechos. M1 listo con condiciones. | SMC-P14 y SMC-P15: decodificador e importación. |\n\nHechos que condicionan la integración:\n\n- Picnais exige macOS 26 y solo Apple Silicon. Simuca apunta a macOS 13 y binario Universal 2.\n- Picnais usa documento de receta y perfiles `.picnais`. Simuca usa paquete `.simuca`.\n- Picnais renderiza imagen con Metal y referencia CPU. Simuca renderiza audio con DSP C/C++17 en tiempo real.\n- Ambos son AppKit, no destructivos, locales y sin comentarios en el código.\n- El único solape útil de imagen es ImageIO, bookmarks y la carátula de Simuca. No es el pipeline de cámara.\n\n## Fases y tareas propuestas\n\nLa integración no entra en el alcance actual. Queda en fases futuras de Simuca, visibles en este panel.\n\n1. **SMC-OWN-01** — El propietario decide nombre del programa, si las dos 1.0 se cierran por separado y la plataforma mínima común.\n2. **SMC-F8 / SMC-P39 / SMC-INT-01** — Congelar el contrato del anfitrión modular: servicios compartidos, registro de capacidades y protocolo de documento.\n3. **SMC-F8 / SMC-P40 / SMC-INT-02** — Un solo `.app` abre un documento de foto y un documento de sesión. Apagar una capacidad deja la otra usable.\n4. **SMC-F9 / SMC-P41 / SMC-INT-03** — El registro de capacidades admite un tercer módulo sin reescribir los motores actuales.\n\nOrden recomendado de producto:\n\n```text\nPicnais 1.0  ----+\n                 +--> decisiones del propietario --> anfitrión --> programa unificado --> más capacidades\nSimuca 1.0   ----+\n```\n\nNo se propone llamar a esta unión «Picnais 2.0». Picnais 2.0, si existe, debería seguir siendo la evolución de la app de foto: calibración, Android o Web. La unión es un programa nuevo o una suite ejecutable, no una versión menor de Picnais.\n\n## Decisiones que necesita el propietario\n\n1. **Cierre de las 1.0.** ¿Se publican Picnais 1.0 y Simuca 1.0 como apps separadas antes de integrar? Recomendación: sí.\n2. **Nombre del programa.** ¿Ownais, Simnais u otro nombre? Recomendación: no decidirlo a mitad de Picnais 1.0. Ownais ya nombra la suite de planificación.\n3. **Plataforma común.** ¿macOS 13 Universal 2, o macOS 26 solo Apple Silicon? Recomendación: el programa unificado adopta el mínimo más estricto que el propietario acepte; hoy Picnais ya es Apple Silicon y macOS 26.\n4. **Qué se comparte.** ¿Solo el anfitrión, menús y archivos, o también temas y cola de exportación? Recomendación: compartir anfitrión, archivos, bookmarks, ciclo de vida y materiales; no compartir motores.\n5. **Dónde vive el código.** ¿Repos separados más un repo de programa, o un monorepo? Recomendación: repos de capacidad separados y un repo de programa cuando empiece SMC-F8.\n\n## Riesgos\n\n- Integrar ahora retrasaría las dos 1.0 y mezclaría contratos inestables.\n- Un documento híbrido foto+sesión complicaría undo, UTI y Quick Look.\n- Bajar Picnais a macOS 13 o subir Simuca a macOS 26 cambia pruebas, Liquid Glass y Audio Units.\n- El spike HEVC de Simuca no alcanzó 10× tiempo real a 1080p; eso hay que cerrarlo en Simuca 1.0, no en la integración.\n- La galería canónica de la DJ sigue siendo un hueco de producto de Simuca, no del programa.\n- Para ver este plan en `masific.com/admin#ownais/simuca` hace falta publicar Ownais y añadir la pestaña en Plasmia, con aprobación del propietario.\n"
+  },
+  {
+   "id": "apps/simuca/docs/reports/2026-12-20-programa-escalable",
+   "path": "apps/simuca/docs/reports/2026-12-20-programa-escalable.md",
+   "title": "Programa escalable para más integraciones",
+   "application": "simuca",
+   "section": "reports",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Objetivo",
+     "anchor": "objetivo"
+    },
+    {
+     "level": 2,
+     "text": "Alcance",
+     "anchor": "alcance"
+    },
+    {
+     "level": 2,
+     "text": "Fases y tareas propuestas",
+     "anchor": "fases-y-tareas-propuestas"
+    },
+    {
+     "level": 3,
+     "text": "1. Anfitrión",
+     "anchor": "1-anfitrion"
+    },
+    {
+     "level": 3,
+     "text": "2. Capacidad",
+     "anchor": "2-capacidad"
+    },
+    {
+     "level": 3,
+     "text": "3. Servicios compartidos",
+     "anchor": "3-servicios-compartidos"
+    },
+    {
+     "level": 3,
+     "text": "4. Límites",
+     "anchor": "4-limites"
+    },
+    {
+     "level": 3,
+     "text": "5. Tareas futuras",
+     "anchor": "5-tareas-futuras"
+    },
+    {
+     "level": 2,
+     "text": "Decisiones que necesita el propietario",
+     "anchor": "decisiones-que-necesita-el-propietario"
+    },
+    {
+     "level": 2,
+     "text": "Riesgos",
+     "anchor": "riesgos"
+    }
+   ],
+   "content": "# Programa escalable para más integraciones\n\nInforme de planificación. Define cómo debe crecer el programa después de unir Picnais y Simuca, para que una tercera o cuarta capacidad no obligue a reescribir el anfitrión.\n\n## Objetivo\n\nDejar una arquitectura de programa en la que cada integración nueva sea un módulo con manifiesto, no un fork de la aplicación.\n\n## Alcance\n\nIncluye el modelo de anfitrión, el registro de capacidades, las reglas de documento y el orden de trabajo futuro.\n\nNo incluye implementar el anfitrión ahora, ni inventar todavía la tercera capacidad.\n\n## Fases y tareas propuestas\n\n### 1. Anfitrión\n\nEl anfitrión posee `NSApplication`, ventanas, menú principal, ciclo de vida, sandbox y la cola de exportación. No conoce matrices de cámara ni DSP de audio.\n\n### 2. Capacidad\n\nCada capacidad declara:\n\n```text\nid\nnombre visible\nUTType y extensiones de documento\nfábrica de documento\nfábrica de ventana o espacio de trabajo\nentradas de menú\nmotor\n```\n\nPicnais sería la capacidad `photo`. Simuca sería la capacidad `session`. Una integración posterior añade otro `id`.\n\n### 3. Servicios compartidos\n\nSolo estos servicios pueden vivir en el anfitrión:\n\n- acceso a archivos y bookmarks\n- registro de documentos abiertos\n- enrutado de undo hacia el documento activo\n- materiales y accesibilidad\n- diagnóstico local sin datos de usuario\n- preferencias del programa\n\n### 4. Límites\n\n- Un motor no importa el motor de otra capacidad.\n- Un documento no embebe el formato de otra capacidad.\n- Un cambio de contrato compartido pasa por el integrador y un ADR.\n- El panel de Ownais puede seguir mostrando cada capacidad como aplicación, o más adelante una aplicación `programa`. Esa decisión es del propietario.\n\n### 5. Tareas futuras\n\n| Tarea | Fase | Resultado |\n| --- | --- | --- |\n| SMC-INT-01 | SMC-F8 | Contrato del anfitrión congelado |\n| SMC-INT-02 | SMC-F8 | Foto y sesión dentro del mismo programa |\n| SMC-INT-03 | SMC-F9 | Manifiesto listo para un tercer módulo |\n\n## Decisiones que necesita el propietario\n\n1. Si el programa unificado sustituye a las apps sueltas o convive con ellas.\n2. Si Ownais sigue siendo solo planificación o también nombra el programa.\n3. Si una capacidad futura puede ser de otro medio (por ejemplo vídeo no musical) o solo del mismo estudio creativo.\n4. Si el identificador de paquete del programa será nuevo (`com.masific.<programa>`) o reutilizará `com.masific.picnais`.\n\n## Riesgos\n\n- Si el anfitrión absorbe lógica de foto o de sesión, la tercera integración volverá a romper el núcleo.\n- Si cada capacidad inventa su propio sistema de paneles, el programa se verá como dos apps pegadas.\n- Si el panel de Masific mezcla el progreso de Picnais 1.0 con el de la integración, el porcentaje dejará de ser interpretable. Por eso la integración permanece en alcance futuro.\n- Añadir capacidades sin manifiesto repetirá el trabajo de esta unificación.\n"
+  },
+  {
+   "id": "apps/simuca/docs/repository-layout",
+   "path": "apps/simuca/docs/repository-layout.md",
+   "title": "Simuca code repository layout",
+   "application": "simuca",
+   "section": "general",
+   "headings": [],
+   "content": "# Simuca code repository layout\n\nConstruction prompts own paths in this tree. The Xcode workspace is not stored in Ownais.\n\n```text\nSimuca.xcworkspace\nSimuca.xcodeproj\nSimuca/                         AppKit host, document, store, export coordinator\nPackages/SessionForgeDomain     value models, commands, errors\nPackages/SessionForgeDSP        C/C++17 real-time core and Swift bridge\nPackages/SessionForgeAudio      decode, playback, loudness, AU host, audio export\nPackages/SessionForgeVideo      cover processor and HEVC writer\nPackages/SessionForgePersistence .simuca repository, bookmarks, caches\nPackages/SessionForgeUI         AppKit workspace, timeline, mixer, themes\nPackages/SessionForgeTestSupport RT harness and fixtures\nThirdParty/                     libogg, libvorbis, libFLAC\nTools/NoCommentsCheck\nscripts/                        comment, boundary and lint gates\ndocs/                           frozen Docs 00-10 and reviews\n.github/workflows/ci-macos.yml\n```\n\nOwnais holds only planning sources under `apps/simuca/`.\n"
+  },
+  {
+   "id": "apps/simuca/docs/requirements",
+   "path": "apps/simuca/docs/requirements.md",
+   "title": "Simuca requirements",
+   "application": "simuca",
+   "section": "general",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Functional",
+     "anchor": "functional"
+    },
+    {
+     "level": 2,
+     "text": "Non-functional",
+     "anchor": "non-functional"
+    },
+    {
+     "level": 2,
+     "text": "Constraints",
+     "anchor": "constraints"
+    },
+    {
+     "level": 2,
+     "text": "Traceability",
+     "anchor": "traceability"
+    }
+   ],
+   "content": "# Simuca requirements\n\nRequirement IDs keep the frozen Simuca register `REQ-001`–`REQ-083`. Detailed acceptance text lives in the Simuca code repository `docs/01-product-requirements.md`. This file is the Ownais traceability view.\n\n## Functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-001–REQ-004 | Import Finder drops and folders; accept MP3, WAV, OGG and FLAC; keep order and UUIDs; validate off the main thread. | SMC-LIB-01, SMC-LIB-02 |\n| REQ-005–REQ-011 | Timeline fields, missing/modified sources, zoom, scroll, edit, relink, undo. | SMC-TML-01, SMC-TML-02, SMC-TML-03, SMC-LIB-02 |\n| REQ-012–REQ-013 | Play from any frame; locate by time stored as `Int64` frames. | SMC-TML-02, SMC-TML-03 |\n| REQ-015–REQ-021 | Volume curves, shelves, ordered stack, influence, duration, factory and user presets. | SMC-DSP-03, SMC-DSP-04, SMC-DSP-05, SMC-DSP-06 |\n| REQ-023–REQ-027 | Channel stages, loudness, auto-level, master bus, meters. | SMC-MIX-01, SMC-MIX-02, SMC-MIX-03 |\n| REQ-028–REQ-030 | Discover, host, persist and survive AUv2/AUv3. | SMC-PLG-01, SMC-PLG-02, SMC-PLG-03 |\n| REQ-032–REQ-036 | WAV/FLAC export, SRC, dither, RT/offline parity, honesty copy. | SMC-EXP-02, SMC-EXP-03, SMC-EXP-04 |\n| REQ-037–REQ-050 | Still-cover video presets, 8K gate, HEVC, DJ cover framing. | SMC-VID-01 |\n| REQ-055–REQ-060 | AppKit workspace, Spanish UI, dual themes, WCAG AA. | SMC-UI-02, SMC-UI-03, SMC-QLT-01 |\n| REQ-061–REQ-063 | `.simuca` package, migration, bookmarks. | SMC-FND-05, SMC-QLT-03 |\n| REQ-071 | Never modify source audio or images. | SMC-LIB-02, SMC-EXP-03 |\n\nv1.1 items stay out of current tasks: REQ-014 beat grid, REQ-022 extra filters, REQ-031 VST3, REQ-053 MP3 tags, REQ-069 English UI, REQ-076 ProRes templates.\n\n## Non-functional\n\n| ID | Requirement | Tasks |\n| --- | --- | --- |\n| REQ-PER-01 | Main-thread blockage ≤ 250 ms; timeline p95 near 16.7 ms on the reference Mac. | SMC-LIB-02, SMC-TML-03, SMC-QLT-02 |\n| REQ-MEM-01 | At most four open decoders; 4 h / 100 tracks within the documented RSS budget. | SMC-TML-02, SMC-QLT-02 |\n| REQ-PAR-01 | Real-time and offline audio null within −110 dBFS on the internal path. | SMC-DSP-06, SMC-EXP-02 |\n| REQ-ACC-01 | VoiceOver, keyboard, Increase Contrast, Reduce Motion. | SMC-QLT-01 |\n| REQ-SEC-01 | Developer ID and Hardened Runtime; plugin isolation; no secrets in the repo. | SMC-FND-04, SMC-QLT-03 |\n| REQ-PRV-01 | No runtime network and no telemetry. | SMC-UI-02, SMC-QLT-02 |\n| REQ-SRC-01 | Zero comments in authored source. | SMC-FND-04 |\n\n## Constraints\n\n- Current Simuca 1.0 baseline remains macOS 13 Universal 2 until the owner changes it.\n- AppKit host; C/C++17 real-time DSP core.\n- Planning and publication follow Ownais. Code stays in `acmisrs/simuca`.\n\n## Traceability\n\nEvery current-scope task in `plan/tasks.json` maps to one prompt. Historical tasks SMC-PLN-01 to SMC-UI-02 are done from the Simuca M0/M1 record. Integration tasks SMC-INT-* are future scope.\n"
+  },
+  {
+   "id": "apps/simuca/docs/specs/00_MASTER_ARCHITECTURE",
+   "path": "apps/simuca/docs/specs/00_MASTER_ARCHITECTURE.md",
+   "title": "Simuca architecture",
+   "application": "simuca",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Scope and decisions",
+     "anchor": "scope-and-decisions"
+    },
+    {
+     "level": 2,
+     "text": "Dependency graph",
+     "anchor": "dependency-graph"
+    },
+    {
+     "level": 2,
+     "text": "Values and boundaries",
+     "anchor": "values-and-boundaries"
+    },
+    {
+     "level": 2,
+     "text": "Data flow",
+     "anchor": "data-flow"
+    },
+    {
+     "level": 2,
+     "text": "Persistence and concurrency",
+     "anchor": "persistence-and-concurrency"
+    },
+    {
+     "level": 2,
+     "text": "Delivery gates",
+     "anchor": "delivery-gates"
+    }
+   ],
+   "content": "# Simuca architecture\n\n## Scope and decisions\n\nSimuca is a native macOS session studio. It imports audio, builds a non-destructive timeline, renders transitions and mix in a real-time-safe DSP core, hosts Audio Units, and exports lossless audio plus still-cover HEVC video. The frozen source specifications are Docs 00–10 in the Simuca code repository. This document is the Ownais architecture import.\n\nCurrent 1.0 baseline: macOS 13+, Universal 2, AppKit, C/C++17 DSP, `.simuca` package, bundle ID `com.masific.simuca`.\n\n## Dependency graph\n\nArrows point from consumer to dependency.\n\n```text\nSimucaApp -> SessionForgeUI, SessionForgeAudio, SessionForgeVideo, SessionForgePersistence, SessionForgeDomain\nSessionForgeUI -> SessionForgeDomain, SessionForgeInfrastructure\nSessionForgeAudio -> SessionForgeDomain, SessionForgeDSP, SessionForgeInfrastructure\nSessionForgeVideo -> SessionForgeDomain, SessionForgeInfrastructure\nSessionForgePersistence -> SessionForgeDomain, SessionForgeInfrastructure\nSessionForgeDSP -> C++17, Accelerate\nSessionForgeDomain -> Foundation\n```\n\nUI never imports audio, video or persistence frameworks. Domain imports Foundation only. Audio and video meet only in the app export coordinator.\n\n## Values and boundaries\n\nSession time is `Int64` frames at the session sample rate. Sources are referenced, never copied into the package. Cross-thread payloads are Sendable snapshots. The RT callback allocates nothing, takes no locks and performs no I/O.\n\n## Data flow\n\n```text\nFinder drop -> import probe -> Track UUID + bookmark\n  -> timeline / mixer / transitions\n  -> SessionRenderSnapshot\n  -> RT playback or offline AudioRenderer\n  -> optional VideoExportManager\n  -> atomic output file\n```\n\n## Persistence and concurrency\n\n`.simuca` is a directory package: `manifest.json`, backups, plugin states, artwork, disposable cache. Saves are atomic. Playback uses at most four open decoders. Analysis and export run off the main thread.\n\n## Delivery gates\n\n- M1 foundation: done with conditions.\n- Later gates follow SMC-F1 to SMC-F7.\n- Program integration is specified only as future work in [ADR-0002](../adr/ADR-0002-modular-program-host.md).\n"
+  },
+  {
+   "id": "apps/simuca/docs/specs/01_SESSION_AND_DSP",
+   "path": "apps/simuca/docs/specs/01_SESSION_AND_DSP.md",
+   "title": "Session and DSP",
+   "application": "simuca",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# Session and DSP\n\n## Responsibility\n\nOwn the session model, streaming decode, playback, transitions, mixer and loudness. The numerical authority remains the frozen Simuca Docs 03 and 04.\n\n## Public API\n\n- Domain values: `Session`, `Track`, `AudioSource`, `TransitionJunction`, `TransitionLayer`, `MixerState`.\n- Time: `FrameIndex` as `Int64`.\n- DSP: C ABI render of one block from an immutable snapshot.\n- Audio: decoder pool, playback engine, offline renderer, loudness analyser.\n\n## Errors\n\nUnsupported codec, channel count above 2, missing source, decode failure, RT underrun. Diagnostics never include file contents.\n\n## Resources\n\nAt most four open decoders. Waveform caches are disposable. No full-session PCM resident set.\n\n## Tests\n\nGolden transition vectors, RT allocation trap, 100-track persistence already measured at M1, later 4-hour stress in SMC-P35.\n\n## How to change\n\nA signal-chain or time-base change needs a DEC in the Simuca decision log and an Ownais ADR if it affects the future program host.\n"
+  },
+  {
+   "id": "apps/simuca/docs/specs/02_UI_EXPORT_VIDEO",
+   "path": "apps/simuca/docs/specs/02_UI_EXPORT_VIDEO.md",
+   "title": "UI, export and video",
+   "application": "simuca",
+   "section": "specs",
+   "headings": [
+    {
+     "level": 2,
+     "text": "Responsibility",
+     "anchor": "responsibility"
+    },
+    {
+     "level": 2,
+     "text": "Public API",
+     "anchor": "public-api"
+    },
+    {
+     "level": 2,
+     "text": "Errors",
+     "anchor": "errors"
+    },
+    {
+     "level": 2,
+     "text": "Resources",
+     "anchor": "resources"
+    },
+    {
+     "level": 2,
+     "text": "Tests",
+     "anchor": "tests"
+    },
+    {
+     "level": 2,
+     "text": "How to change",
+     "anchor": "how-to-change"
+    }
+   ],
+   "content": "# UI, export and video\n\n## Responsibility\n\nOwn the AppKit workspace, themes, export sheet, metadata and still-cover HEVC writer. The numerical and visual authority remains the frozen Simuca Doc 05.\n\n## Public API\n\n- Workspace: 7-zone AppKit shell already delivered in P13.\n- Themes: Glassmorphism and Neumorphism with WCAG AA tokens.\n- Export: WAV/FLAC plus MP4 HEVC/AAC and MOV HEVC/PCM.\n- Cover: Fit, Fill, Stretch, Custom, optional blur; no generative image calls.\n\n## Errors\n\nExport cancel leaves no temporary files. HEVC hardware failure offers a lower preset. Missing cover blocks video export only.\n\n## Resources\n\nVideo encode never runs on the main thread or the audio RT thread. 8K requires a hardware probe and explicit acknowledgement.\n\n## Tests\n\nP13 shell tests already pass. Product export, theme completion and accessibility close in SMC-P31 to SMC-P34.\n\n## How to change\n\nTheme tokens and export presets change through Doc 05 and an Ownais note in contract gaps.\n"
   }
  ]
 }

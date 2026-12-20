@@ -15,7 +15,7 @@ checks: [swift test --package-path Packages/PicnaisKit --filter MetalKernelsTest
 ---
 ## Objective
 
-Create the GPU execution base and the kernels for matrix and tone, Gaussian, unsharp, vignette and bloom, each proven against the CPU reference.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P06 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

@@ -88,7 +88,8 @@ test("future phases are excluded from the current figure", () => {
   const result = build(ROOT);
   const app = result.plan.applications.find((item) => item.id === "picnais");
   const futureTasks = app.tasks.filter((task) => task.scope === "future").length;
+  const allFutureTasks = result.plan.applications.reduce((sum, item) => sum + item.tasks.filter((task) => task.scope === "future").length, 0);
   assert.ok(futureTasks > 0);
   assert.equal(app.progress.current.tasks + app.progress.future.tasks, app.tasks.length);
-  assert.equal(result.plan.progress.future.tasks, futureTasks);
+  assert.equal(result.plan.progress.future.tasks, allFutureTasks);
 });

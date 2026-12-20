@@ -1,0 +1,111 @@
+{
+ "schemaVersion": 1,
+ "id": "simuca",
+ "name": "Simuca",
+ "prefix": "SMC",
+ "description": "Aplicación macOS para montar sesiones musicales continuas, no destructivas, y exportarlas como audio sin pérdida y vídeo HEVC. Es la segunda aplicación de Ownais. La integración con Picnais se planifica en Informes y queda fuera del alcance 1.0.",
+ "codeRepository": "https://github.com/acmisrs/simuca (private; local working copy at ~/Documents/Code/Mac/Ownais/Simuca/Simuca)",
+ "architecture": "apps/simuca/docs/specs/00_MASTER_ARCHITECTURE.md",
+ "platforms": [
+  {
+   "id": "macos",
+   "name": "macOS 13+ Universal 2",
+   "scope": "current"
+  }
+ ],
+ "modules": [
+  {
+   "id": "PLN",
+   "name": "Planificación",
+   "summary": "Importación del plan de Simuca al formato Ownais y registro de prompts.",
+   "platform": "shared"
+  },
+  {
+   "id": "FND",
+   "name": "Cimientos",
+   "summary": "Investigación, arquitectura de persistencia, workspace, CI y modelos de dominio.",
+   "platform": "macos"
+  },
+  {
+   "id": "LIB",
+   "name": "Biblioteca",
+   "summary": "Decodificación e importación de MP3, WAV, OGG y FLAC.",
+   "platform": "macos"
+  },
+  {
+   "id": "TML",
+   "name": "Timeline",
+   "summary": "Formas de onda, reproducción en streaming y lienzo virtualizado.",
+   "platform": "macos"
+  },
+  {
+   "id": "DSP",
+   "name": "DSP y transiciones",
+   "summary": "Núcleo C/C++17, curvas, estanterías y pila de transiciones.",
+   "platform": "macos"
+  },
+  {
+   "id": "MIX",
+   "name": "Mixer",
+   "summary": "Canales, BS.1770, limitador y panel de mezcla.",
+   "platform": "macos"
+  },
+  {
+   "id": "PLG",
+   "name": "Plugins",
+   "summary": "Alojamiento AUv2/AUv3, estado y recuperación ante caída.",
+   "platform": "macos"
+  },
+  {
+   "id": "EXP",
+   "name": "Exportación",
+   "summary": "WAV, FLAC, metadatos, progreso y cancelación.",
+   "platform": "macos"
+  },
+  {
+   "id": "VID",
+   "name": "Vídeo",
+   "summary": "Carátula estática y exportación HEVC.",
+   "platform": "macos"
+  },
+  {
+   "id": "UI",
+   "name": "Interfaz",
+   "summary": "Cascarón AppKit, temas y catálogo en español.",
+   "platform": "macos"
+  },
+  {
+   "id": "QLT",
+   "name": "Calidad",
+   "summary": "Accesibilidad, estrés, firma y lanzamiento 1.0.",
+   "platform": "macos"
+  },
+  {
+   "id": "OWN",
+   "name": "Decisiones",
+   "summary": "Decisiones del propietario sobre el programa unificado.",
+   "platform": "shared"
+  },
+  {
+   "id": "INT",
+   "name": "Integración",
+   "summary": "Anfitrión modular e integración futura con Picnais y más capacidades.",
+   "platform": "shared"
+  }
+ ],
+ "docs": [
+  "apps/simuca/docs/product-vision.md",
+  "apps/simuca/docs/requirements.md",
+  "apps/simuca/docs/construction-plan.md",
+  "apps/simuca/docs/repository-layout.md",
+  "apps/simuca/docs/contract-gaps.md",
+  "apps/simuca/docs/adr/ADR-0001-keep-simuca-1-0-scope.md",
+  "apps/simuca/docs/adr/ADR-0002-modular-program-host.md",
+  "apps/simuca/docs/specs/00_MASTER_ARCHITECTURE.md",
+  "apps/simuca/docs/specs/01_SESSION_AND_DSP.md",
+  "apps/simuca/docs/specs/02_UI_EXPORT_VIDEO.md",
+  "apps/simuca/docs/reports/2026-12-20-integracion-programa.md",
+  "apps/simuca/docs/reports/2026-12-20-programa-escalable.md",
+  "apps/simuca/docs/reports/2026-12-20-continuacion-simcas.md"
+ ]
+}

@@ -468,6 +468,734 @@
    ],
    "summary": "He implementado las etapas de referencia CPU para bloom separable vertical y radial, flujo aleatorio determinista de 32 bits con ruido YCbCr y simulación JPEG (444/422/420, DCT 8x8, redondeo lejos de cero y evaluación por teselas anclada a la rejilla del sensor), junto con las conformidades a los protocolos solicitados por claude en R-006 y la tabla publicada de 64 valores en Tests/CPUReferenceTests/Noise. Las 42 pruebas de CPUReferenceTests (20 nuevas de PCN-P09, incluyendo 1 000 000 de muestras de ruido y teselado 420 en dimensiones impares), la compilación estricta sin avisos, SourceCheck (0 comentarios en 129 archivos) y swift-format --strict han pasado en verde.",
    "handoff": "Hecho: PCN-IMG-04 (Bloom separable vertical/radial + BloomStageEvaluator), PCN-IMG-05 (NoiseHash 32-bit, flujo Irwin-Hall de 12 muestras, ruido YCbCr, tabla publicada de 64 valores en NoiseReferenceTable.swift, verificación estadística de 1 000 000 de muestras + NoiseStageEvaluator) y PCN-IMG-06 (YCbCr, 444/422/420, DCT 8x8 con escala DC exacta 0.125, redondeo lejos de cero, ejemplos numéricos -4->0 y 1016->64, teselado anclado a la rejilla igual bit a bit al fotograma completo en dimensiones impares + JPEGStageEvaluator) terminadas con evidencia completa: 42/42 pruebas en 9 suites de CPUReferenceTests en verde, compilación de CPUReference con -warnings-as-errors limpia, source-check 0 violaciones en 129 archivos y swift-format --strict con 0 avisos.\nPendiente: ninguna tarea de PCN-P09; queda que claude cierre R-006 como answered y conecte BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator como implementaciones por defecto de CPUStageRegistry durante la integración del grupo G1 de PCN-F2.\nBloqueos: ninguno.\nDecisiones: D-018 (respuesta a R-006 con las conformidades BloomStageEvaluator, NoiseStageEvaluator y JPEGStageEvaluator sobre SensorStageContext y cálculo de halo exacto para teselado JPEG) y D-019 (fórmula de tolerancia estadística de ruido para 1 000 000 de muestras: meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(N) y varianceRelativeTolerance = 0.0075 con curtosis en exceso -0.1).\nSiguiente paso: integración por claude del grupo G1 de PCN-F2 (PCN-P07, PCN-P08, PCN-P09 y PCN-P10) y cierre de R-006."
+  },
+  {
+   "id": "gemini-2026-12-12-2",
+   "date": "2026-12-12",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P00",
+   "tasks": [
+    "SMC-PLN-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-PLN-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-12T09:00:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-12T09:10:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-12T09:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "docs/00-master-context.md and reviews/R0-brief-audit.md exist; DEC-001 approved.",
+       "result": "Historical Simuca P00 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "docs/00-master-context.md and reviews/R0-brief-audit.md exist; DEC-001 approved.",
+       "result": "Historical Simuca P00 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P00 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P00 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-PLN-01 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-12-3",
+   "date": "2026-12-12",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P01",
+   "tasks": [
+    "SMC-FND-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-FND-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-12T09:30:00+01:00"
+    },
+    {
+     "task": "SMC-FND-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-12T09:40:00+01:00"
+    },
+    {
+     "task": "SMC-FND-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-12T09:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "research-register.md RR-001 to RR-030 and Doc 02 sections 4.1 to 4.3.",
+       "result": "Historical Simuca P01 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "research-register.md RR-001 to RR-030 and Doc 02 sections 4.1 to 4.3.",
+       "result": "Historical Simuca P01 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P01 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P01 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-FND-01 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-12-4",
+   "date": "2026-12-12",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P02",
+   "tasks": [
+    "SMC-FND-02"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-FND-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-12T10:00:00+01:00"
+    },
+    {
+     "task": "SMC-FND-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-12T10:10:00+01:00"
+    },
+    {
+     "task": "SMC-FND-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-12T10:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "RR-031 to RR-044, DEP-001 to DEP-010, RISK-001 to RISK-018, DEC-004.",
+       "result": "Historical Simuca P02 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "RR-031 to RR-044, DEP-001 to DEP-010, RISK-001 to RISK-018, DEC-004.",
+       "result": "Historical Simuca P02 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P02 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P02 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-FND-02 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-5",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P03",
+   "tasks": [
+    "SMC-PLN-02"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-PLN-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T09:00:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T09:10:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T09:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Doc 01 contains REQ-001 to REQ-083; Phase 1 exit checklist is green.",
+       "result": "Historical Simuca P03 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "Doc 01 contains REQ-001 to REQ-083; Phase 1 exit checklist is green.",
+       "result": "Historical Simuca P03 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P03 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P03 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-PLN-02 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-6",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P04",
+   "tasks": [
+    "SMC-FND-03"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-FND-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T09:30:00+01:00"
+    },
+    {
+     "task": "SMC-FND-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T09:40:00+01:00"
+    },
+    {
+     "task": "SMC-FND-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T09:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Doc 03 0.2.0 with ST-001 to ST-021; DEC-002 and DEC-014 to DEC-017 approved.",
+       "result": "Historical Simuca P04 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "Doc 03 0.2.0 with ST-001 to ST-021; DEC-002 and DEC-014 to DEC-017 approved.",
+       "result": "Historical Simuca P04 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P04 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P04 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-FND-03 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-7",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P05",
+   "tasks": [
+    "SMC-DSP-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-DSP-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T10:00:00+01:00"
+    },
+    {
+     "task": "SMC-DSP-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T10:10:00+01:00"
+    },
+    {
+     "task": "SMC-DSP-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T10:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Doc 04 with DSP-001 to DSP-010, TRN/MIX/PLG rows and TV vectors; DEC-018 to DEC-020.",
+       "result": "Historical Simuca P05 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "Doc 04 with DSP-001 to DSP-010, TRN/MIX/PLG rows and TV vectors; DEC-018 to DEC-020.",
+       "result": "Historical Simuca P05 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P05 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P05 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-DSP-01 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-8",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P06",
+   "tasks": [
+    "SMC-UI-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-UI-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T10:30:00+01:00"
+    },
+    {
+     "task": "SMC-UI-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T10:40:00+01:00"
+    },
+    {
+     "task": "SMC-UI-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T10:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Doc 05 with VID-001 to VID-014, UI-001 to UI-006 and WCAG token checks; DEC-021 to DEC-023.",
+       "result": "Historical Simuca P06 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "Doc 05 with VID-001 to VID-014, UI-001 to UI-006 and WCAG token checks; DEC-021 to DEC-023.",
+       "result": "Historical Simuca P06 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P06 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P06 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-UI-01 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-9",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P07",
+   "tasks": [
+    "SMC-PLN-03"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-PLN-03",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T11:00:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-03",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T11:10:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-03",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T11:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "Doc 06, Doc 07 and Doc 08 at 0.2.0; DEC-024 approved.",
+       "result": "Historical Simuca P07 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "Doc 06, Doc 07 and Doc 08 at 0.2.0; DEC-024 approved.",
+       "result": "Historical Simuca P07 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P07 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P07 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-PLN-03 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-14-10",
+   "date": "2026-12-14",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P08",
+   "tasks": [
+    "SMC-PLN-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-PLN-04",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-14T11:30:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-14T11:40:00+01:00"
+    },
+    {
+     "task": "SMC-PLN-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-14T11:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "R1 GO; Docs 00-09 approved at 1.0.0; DEC-025 approved.",
+       "result": "Historical Simuca P08 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "R1 GO; Docs 00-09 approved at 1.0.0; DEC-025 approved.",
+       "result": "Historical Simuca P08 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P08 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P08 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-PLN-04 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-15-11",
+   "date": "2026-12-15",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P10",
+   "tasks": [
+    "SMC-DSP-02"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-DSP-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-15T09:30:00+01:00"
+    },
+    {
+     "task": "SMC-DSP-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-15T09:40:00+01:00"
+    },
+    {
+     "task": "SMC-DSP-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-15T09:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "R2: parity -inf dBFS, 0 RT allocs; DEC-028; commit 878ffec.",
+       "result": "Historical Simuca P10 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "R2: parity -inf dBFS, 0 RT allocs; DEC-028; commit 878ffec.",
+       "result": "Historical Simuca P10 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P10 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P10 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-DSP-02 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-15-12",
+   "date": "2026-12-15",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P11",
+   "tasks": [
+    "SMC-EXP-01"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-EXP-01",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-15T10:00:00+01:00"
+    },
+    {
+     "task": "SMC-EXP-01",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-15T10:10:00+01:00"
+    },
+    {
+     "task": "SMC-EXP-01",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-15T10:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "R3: Xiph archives 1375776 B; HEVC 1080p below 10x RT recorded for P32; DEC-007 and DEC-029.",
+       "result": "Historical Simuca P11 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "R3: Xiph archives 1375776 B; HEVC 1080p below 10x RT recorded for P32; DEC-007 and DEC-029.",
+       "result": "Historical Simuca P11 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P11 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P11 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-EXP-01 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-15-13",
+   "date": "2026-12-15",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P12",
+   "tasks": [
+    "SMC-FND-05"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-FND-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-15T10:30:00+01:00"
+    },
+    {
+     "task": "SMC-FND-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-15T10:40:00+01:00"
+    },
+    {
+     "task": "SMC-FND-05",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-15T10:50:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "29 SwiftPM tests green; 100-track save median 11.483 ms; DEC-027.",
+       "result": "Historical Simuca P12 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "29 SwiftPM tests green; 100-track save median 11.483 ms; DEC-027.",
+       "result": "Historical Simuca P12 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P12 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P12 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-FND-05 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
+  },
+  {
+   "id": "gemini-2026-12-15-14",
+   "date": "2026-12-15",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "SMC-P13",
+   "tasks": [
+    "SMC-UI-02"
+   ],
+   "statusChanges": [
+    {
+     "task": "SMC-UI-02",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-15T11:00:00+01:00"
+    },
+    {
+     "task": "SMC-UI-02",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-15T11:10:00+01:00"
+    },
+    {
+     "task": "SMC-UI-02",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-15T11:20:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "file",
+       "value": "P13: 15/15 hosted tests; first window median 252.5 ms; M1 READY WITH CONDITIONS; commit 97043d5.",
+       "result": "Historical Simuca P13 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      },
+      {
+       "criterion": 2,
+       "kind": "file",
+       "value": "P13: 15/15 hosted tests; first window median 252.5 ms; M1 READY WITH CONDITIONS; commit 97043d5.",
+       "result": "Historical Simuca P13 is recorded DONE in docs/07-prompt-registry.md and docs/10-status-decision-log.md."
+      }
+     ]
+    }
+   ],
+   "decisions": [],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [],
+   "verification": [
+    {
+     "command": "docs/07-prompt-registry.md",
+     "result": "P13 marked DONE"
+    }
+   ],
+   "summary": "Se importa al registro de Ownais el cierre histórico de SMC-P13 de Simuca, ya documentado en el repositorio de código.",
+   "handoff": "Hecho: SMC-UI-02 queda done con la evidencia histórica de Simuca.\nPendiente: ninguno de este prompt.\nBloqueos: ninguno.\nDecisiones: se conserva el alcance 1.0 de Simuca.\nSiguiente paso: continuar el plan Ownais de Simuca desde el primer prompt pendiente."
   }
  ]
 }

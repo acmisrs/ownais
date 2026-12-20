@@ -1,0 +1,144 @@
+{
+ "schemaVersion": 1,
+ "phases": [
+  {
+   "id": "SMC-F0",
+   "order": 0,
+   "name": "Fase 0 · Cimientos y especificación",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [],
+   "objective": "Importar el plan a Ownais y conservar el estado real: especificación congelada y cimientos M1 de Simuca.",
+   "completion": [
+    "Ownais lists Simuca as an application with a validated plan.",
+    "P00-P13 evidence is recorded and M1 remains READY WITH CONDITIONS."
+   ]
+  },
+  {
+   "id": "SMC-F1",
+   "order": 1,
+   "name": "Fase 1 · Importación, streaming y timeline",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F0"
+   ],
+   "objective": "Decodificar, importar, reproducir y mostrar una sesión larga.",
+   "completion": [
+    "A 100-track session imports, plays and scrolls on the timeline."
+   ]
+  },
+  {
+   "id": "SMC-F2",
+   "order": 2,
+   "name": "Fase 2 · DSP y transiciones",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F1"
+   ],
+   "objective": "Implementar curvas, estanterías, pila ordenada y el editor de transiciones.",
+   "completion": [
+    "RT and offline transition renders match within -110 dBFS."
+   ]
+  },
+  {
+   "id": "SMC-F3",
+   "order": 3,
+   "name": "Fase 3 · Mixer y sonoridad",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F2"
+   ],
+   "objective": "Canales, BS.1770, limitador y panel de mixer.",
+   "completion": [
+    "Auto-level and meters meet the Doc 01 loudness tolerances."
+   ]
+  },
+  {
+   "id": "SMC-F4",
+   "order": 4,
+   "name": "Fase 4 · Audio Units",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F3"
+   ],
+   "objective": "Alojar AUv2/AUv3 con estado persistente y recuperación ante caída.",
+   "completion": [
+    "A test AU round-trips state and an out-of-process kill bypasses within one buffer."
+   ]
+  },
+  {
+   "id": "SMC-F5",
+   "order": 5,
+   "name": "Fase 5 · Exportación de audio",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F4"
+   ],
+   "objective": "Exportar WAV/FLAC con metadatos, progreso y cancelación.",
+   "completion": [
+    "A mixed-format session exports lossless audio matching playback."
+   ]
+  },
+  {
+   "id": "SMC-F6",
+   "order": 6,
+   "name": "Fase 6 · Vídeo, temas y accesibilidad",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F5"
+   ],
+   "objective": "Exportar vídeo HEVC con carátula y completar temas y accesibilidad.",
+   "completion": [
+    "Still-cover HEVC export and both themes pass the joint R5 gate."
+   ]
+  },
+  {
+   "id": "SMC-F7",
+   "order": 7,
+   "name": "Fase 7 · Calidad y lanzamiento 1.0",
+   "scope": "current",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F6"
+   ],
+   "objective": "Estrés, firma, notarización y aceptación de Simuca 1.0.",
+   "completion": [
+    "A notarized Simuca 1.0 build passes the owner acceptance test."
+   ]
+  },
+  {
+   "id": "SMC-F8",
+   "order": 8,
+   "name": "Futuro · Integración en un programa",
+   "scope": "future",
+   "platform": "macos",
+   "dependsOn": [
+    "SMC-F7"
+   ],
+   "objective": "Unir Picnais y Simuca en un programa modular después de las decisiones del propietario.",
+   "completion": [
+    "One macOS program hosts photo and session capabilities behind a shared host."
+   ]
+  },
+  {
+   "id": "SMC-F9",
+   "order": 9,
+   "name": "Futuro · Extensión del programa",
+   "scope": "future",
+   "platform": "shared",
+   "dependsOn": [
+    "SMC-F8"
+   ],
+   "objective": "Dejar el registro de capacidades listo para más integraciones.",
+   "completion": [
+    "A third capability can be registered from a manifest without rewriting existing engines."
+   ]
+  }
+ ]
+}

@@ -15,7 +15,7 @@ checks: [swift run --package-path Tools/Benchmarks interaction-trace, xcodebuild
 ---
 ## Objective
 
-Measure, on a named Apple Silicon Mac owned by the user, the performance and memory targets of the specifications and record the reports that gate the release.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P18 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 

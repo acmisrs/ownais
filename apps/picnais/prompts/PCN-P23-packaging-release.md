@@ -15,7 +15,7 @@ checks: [codesign --verify --deep --strict on the exported app, xcrun notarytool
 ---
 ## Objective
 
-Produce a signed, notarized, arm64-only distribution of Picnais 1.0 and validate it against a reproducible release checklist before the owner's acceptance test.
+This Picnais prompt is superseded. Do not implement the photo-only Picnais 1.0 host. First run SCS-P21 to unify Picnais and Simuca and rename the program to Simcas. Then continue in SCS-P20 under the Simcas plan. Keep look mathematics in the Picnais specifications.
 
 ## Required reading
 
