@@ -197,6 +197,107 @@
    ],
    "summary": "He sustituido la plantilla multiplataforma SwiftUI de Picnais por un host AppKit puro solo para macOS 26.0 y Apple Silicon (arm64), con identificador com.masific.picnais, sandbox y bookmarks de alcance de aplicación, .gitignore sin xcuserdata versionado e icono AppIcon en variantes clara y oscura sin advertencias de actool. El repositorio privado acmisrs/picnais ya está subido en el commit 4f640e9.",
    "handoff": "Hecho: PCN-FND-01, PCN-FND-02, PCN-FND-03, PCN-FND-04 y PCN-FND-08 terminadas con evidencia completa y subidas a acmisrs/picnais (commit 4f640e9).\nPendiente: ninguno de PCN-P01.\nBloqueos: ninguno.\nDecisiones: D-004 (ADR-0002: acmisrs/picnais, com.masific.picnais, macOS 26.0) y D-005 (variantes clara y oscura del icono sin advertencias de actool).\nSiguiente paso: ejecutar en paralelo el grupo G2 de PCN-F0 (PCN-P02 paquete PicnaisKit y pruebas, y PCN-P03 SourceCheck)."
+  },
+  {
+   "id": "gemini-2026-12-20-2",
+   "date": "2026-12-20",
+   "model": "Gemini Neon",
+   "tool": "Antigravity",
+   "prompt": "PCN-P06",
+   "tasks": [
+    "PCN-CTR-05",
+    "PCN-CTR-06"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-CTR-05",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:35:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-06",
+     "from": "pending",
+     "to": "in-progress",
+     "at": "2026-12-20T18:40:00+01:00"
+    },
+    {
+     "task": "PCN-CTR-05",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:46:40+01:00"
+    },
+    {
+     "task": "PCN-CTR-06",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:46:50+01:00"
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-013",
+     "text": "Platform-neutral v1 fixture corpus format (Fixtures/v1/manifest.json + Fixtures/v1/rasters/<id>.{input,expected}.f32rgba): headerless little-endian IEEE 754 float32 RGBA in extended linear Rec.709 (D65) with straight alpha and top-left row-major origin, overflow-checked byte count (width*height*16), finite sample validation, lowercase SHA-256 per raster file, explicit tagged operation JSON (no Swift enum synthesis), and UInt64 seeds serialized as decimal strings."
+    },
+    {
+     "id": "D-014",
+     "text": "Reconciled contract-gaps.md numeric items for PCN-CTR-06: (1) JPEG quantization index standardized on 02_IMAGE_PROCESSING_PIPELINE.md row-major convention Q[8*v+u] (u horizontal, v vertical) verified by asymmetric fixture jpeg-quant-orientation; (2) float32 DCT DC scale fixed to exact dyadic 0.125 when u==0 && v==0 so Float(1/sqrt(2))^2 rounding cannot tip exact half-tie 63.5 down to 63 instead of 64; (3) 1,000,000-sample Irwin-Hall noise tolerances fixed at meanAbsoluteTolerance = 5 * max(sigma_Y, sigma_C) / sqrt(1_000_000) and varianceRelativeTolerance = 0.0075 (>5.4 sigma); (4) ICC acceptance thresholds proposed at 1e-6 (sRGB round-trip), 0.002 (in-gamut matrix-shaper ICC to linear Rec.709), and 0.005 (LUT/relative-colorimetric out-of-gamut)."
+    }
+   ],
+   "problems": [],
+   "requests": [
+    {
+     "id": "R-005",
+     "to": "claude",
+     "text": "PCN-P06 integration & Ownais spec filing: please file the proposed platform-neutral fixture corpus specification drafted in Picnais/Fixtures/README.md into the Ownais repository (for example apps/picnais/docs/specs/03_FIXTURE_CORPUS.md or apps/picnais/docs/fixture-format.md), replace Picnais/Fixtures/README.md with a short pointer if preferred, mark the PCN-CTR-05 and PCN-CTR-06 rows resolved in apps/picnais/docs/contract-gaps.md (fixture format, Q[8*v+u] quantization index reconciliation, noise statistical tolerance and ICC thresholds), wire `swift run --package-path Tools/Fixtures generate-fixtures --verify` into CI if desired, and promote PCN-CTR-05 and PCN-CTR-06 from review to done. Evidence already verified: Fixtures/v1/manifest.json SHA-256 = baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73 (17 vectors, 34 headerless float32-le RGBA rasters, 612 KiB total), 11/11 FixtureKitTests passing (including corrupted-byte digest failure), byte-identical regeneration via `generate-fixtures --output <tmp> && diff -ru`, 0 comment violations across all 11 owned Swift files, and 0 swift-format lint diagnostics.",
+     "status": "answered"
+    }
+   ],
+   "changedFiles": [
+    "Picnais/Fixtures/README.md",
+    "Picnais/Fixtures/v1/manifest.json",
+    "Picnais/Fixtures/v1/rasters/",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/Fixture.swift",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/FixtureManifest.swift",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/FixtureRaster.swift",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/FixtureCorpus.swift",
+    "Picnais/Packages/PicnaisKit/Sources/FixtureKit/FixtureComparison.swift",
+    "Picnais/Packages/PicnaisKit/Tests/FixtureKitTests/FixtureKitTests.swift",
+    "Picnais/Tools/Fixtures/Package.swift",
+    "Picnais/Tools/Fixtures/Sources/GenerateFixtures/ReferenceMath.swift",
+    "Picnais/Tools/Fixtures/Sources/GenerateFixtures/VectorFactory.swift",
+    "Picnais/Tools/Fixtures/Sources/GenerateFixtures/CorpusBuilder.swift",
+    "Picnais/Tools/Fixtures/Sources/GenerateFixtures/Main.swift",
+    "logs/gemini.json"
+   ],
+   "verification": [
+    {
+     "command": "swift test --package-path Packages/PicnaisKit --filter FixtureKitTests -Xswiftc -warnings-as-errors",
+     "result": "11 tests in 1 suite passed in 0.033s (zero warnings): loads/verifies all 17 v1 fixtures and digests, verifies numerical invariants, fails with FixtureError.digestMismatch on single-bit input and expected raster corruption, validates little-endian float32 RGBA round-trip, rejects NaN/truncated/escaping/unsupported manifests"
+    },
+    {
+     "command": "swift run --package-path Tools/Fixtures generate-fixtures --verify",
+     "result": "exit 0: generate-fixtures verify ok: version=v1 fixtures=17 manifestSHA256=baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73"
+    },
+    {
+     "command": "swift run --package-path Tools/Fixtures generate-fixtures --output <tmpdir> && diff -ru Fixtures/v1 <tmpdir>/v1",
+     "result": "exit 0: byte-for-byte identical manifest.json (baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73) and all 34 .f32rgba raster files"
+    },
+    {
+     "command": "swift run --package-path Tools/SourceCheck source-check Packages/PicnaisKit/Sources/FixtureKit Packages/PicnaisKit/Tests/FixtureKitTests Tools/Fixtures",
+     "result": "exit 0: source-check ok: 11 file(s) checked, 0 exempted, 0 violations"
+    },
+    {
+     "command": "xcrun swift-format lint --strict --recursive Packages/PicnaisKit/Sources/FixtureKit Packages/PicnaisKit/Tests/FixtureKitTests Tools/Fixtures",
+     "result": "exit 0: zero diagnostics"
+    },
+    {
+     "command": "npm run build && npm run verify (Ownais)",
+     "result": "passed: ownais build & verify ok, source policy ok (23 files), 45 of 45 tests green"
+    }
+   ],
+   "summary": "He definido el formato neutral por plataforma del corpus de fixtures (manifiesto JSON y rasters float32 RGBA little-endian sin cabecera con SHA-256 por archivo), ampliado FixtureKit para leer el manifiesto y verificar todos los resúmenes y construido el generador determinista Tools/Fixtures con los 17 vectores de aceptación v1 (resumen del manifiesto baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73). Las 11 pruebas de FixtureKitTests, la verificación de regeneración bit a bit, SourceCheck y swift-format estricto pasan sin errores; dejo PCN-CTR-05 y PCN-CTR-06 en review y envío la solicitud R-005 a claude para archivar la especificación Markdown en Ownais y cerrar las brechas de contrato.",
+   "handoff": "Hecho: formato del corpus v1, FixtureKit (lector de manifiesto, códec float32-le RGBA, verificador SHA-256 y comparador), generador determinista Tools/Fixtures (`generate-fixtures --verify`), corpus Fixtures/v1 con 17 vectores de aceptación (manifest SHA-256 `baba362a92fc3bed06c207ce45995ff4d2680f810001d57c7fafd3df502bca73`), especificación borrador en Picnais/Fixtures/README.md y 11/11 pruebas en verde en FixtureKitTests (incluyendo fallo de resumen por byte corrupto), 0 comentarios en 11 archivos Swift y 0 avisos de swift-format.\nPendiente: integración de G1 por claude para archivar la especificación del formato en el repositorio Ownais (criterio 1 de PCN-CTR-05), actualizar apps/picnais/docs/contract-gaps.md y promover PCN-CTR-05 y PCN-CTR-06 de review a done.\nBloqueos: ninguno; enviada la solicitud R-005 a claude.\nDecisiones: D-013 (formato binario float32-le RGBA sin cabecera + manifiesto JSON v1) y D-014 (índice de cuantización canónico Q[8*v+u], factor DC exacto 0.125 en float32 para u=v=0, tolerancias estadísticas de ruido sobre 1 000 000 de muestras y umbrales ICC).\nSiguiente paso: integración por claude de PCN-P05 y PCN-P06 (grupo G1 de PCN-F1) atendiendo R-005 para habilitar Fase 2 (PCN-P08 y PCN-P09)."
   }
  ]
 }

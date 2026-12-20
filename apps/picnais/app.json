@@ -38,6 +38,7 @@
   "apps/picnais/docs/specs/00_MASTER_ARCHITECTURE.md",
   "apps/picnais/docs/specs/01_CAMERA_PROFILE_SCHEMA.md",
   "apps/picnais/docs/specs/02_IMAGE_PROCESSING_PIPELINE.md",
+  "apps/picnais/docs/specs/03_FIXTURE_CORPUS.md",
   "apps/picnais/docs/specs/macos/01_APPKIT_WINDOW_SYSTEM.md",
   "apps/picnais/docs/specs/macos/02_MATERIAL_DESIGN_SYSTEM.md",
   "apps/picnais/docs/specs/macos/03_METAL_RENDER_ENGINE.md",
