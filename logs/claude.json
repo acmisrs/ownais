@@ -162,7 +162,7 @@
      "id": "R-002",
      "to": "acmis",
      "text": "PCN-PLN-04: revisar y aprobar el pull request de Masific que publica el panel de Ownais; al fusionarlo se despliega automáticamente.",
-     "status": "open"
+     "status": "answered"
     }
    ],
    "changedFiles": [
@@ -501,6 +501,73 @@
    ],
    "summary": "He integrado previamente PCN-P03 (Tools/SourceCheck en 3559cf2 y logs/grok.json en ebdf55e) y completado PCN-P04 (PCN-FND-09 y PCN-FND-10): .swift-format con todas las reglas desactivadas documentadas en apps/picnais/docs/repository-layout.md y .github/workflows/ci.yml en el runner Apple Silicon xcode-27. El PR #1 pasó todas las comprobaciones en verde (run 50649045430, fusionado en main en 3751178) y el PR borrador #2 con un comentario Swift falló en el paso source-check (run 50649574193) antes de cerrarse y borrarse.",
    "handoff": "Hecho: PCN-P03 integrado (3559cf2 / ebdf55e) y PCN-P04 (PCN-FND-09 y PCN-FND-10) completado con evidencia completa: .swift-format y .github/workflows/ci.yml fusionados en main (3751178), PR verde https://github.com/acmisrs/picnais/actions/runs/50649045430 en xcode-27 arm64, PR negativo con comentario Swift fallando en source-check https://github.com/acmisrs/picnais/actions/runs/50649574193, reglas desactivadas documentadas en apps/picnais/docs/repository-layout.md y build/panel regenerado en acmisrs/ownais.\nPendiente: ninguna tarea de PCN-P04; en PCN-F0 solo queda la confirmación del propietario para PCN-PLN-04 (R-002) y, si acmis lo aprueba, ejecutar npm run publish:masific para republicar el panel en Masific.\nBloqueos: ninguno (X-003 resuelto migrando el runner de macos-26 a xcode-27; R-004 de grok respondida en D-009).\nDecisiones: D-009 (runner Apple Silicon xcode-27 en ci.yml con firma ad-hoc para xcodebuild test) y D-010 (.swift-format con 4 espacios, 140 columnas y 7 reglas desactivadas documentadas en Markdown).\nSiguiente paso: republicar el panel en Masific con aprobación del propietario (npm run publish:masific) y comenzar Fase 1 (PCN-F1 · Contratos, esquemas y fixtures) con PCN-P05."
+  },
+  {
+   "id": "claude-2026-12-20-4",
+   "date": "2026-12-20",
+   "model": "Claude Opus 5.5",
+   "tool": "Antigravity",
+   "tasks": [
+    "PCN-PLN-04"
+   ],
+   "statusChanges": [
+    {
+     "task": "PCN-PLN-04",
+     "from": "in-progress",
+     "to": "review",
+     "at": "2026-12-20T18:27:30+01:00"
+    },
+    {
+     "task": "PCN-PLN-04",
+     "from": "review",
+     "to": "done",
+     "at": "2026-12-20T18:28:00+01:00",
+     "evidence": [
+      {
+       "criterion": 1,
+       "kind": "test",
+       "value": "acmisrs/masific PR #2 (c413243a4b8410c4ae46e5f323bad1c936d511c1): npm run cloudflare:check; npm test; wrangler dev direct URL checks",
+       "result": "109 of 109 tests passed; /ownais/* and direct top-level navigations redirect to /admin#ownais/picnais and /admin/ownais/* returns 401 without an authenticated acmis session"
+      },
+      {
+       "criterion": 2,
+       "kind": "url",
+       "value": "https://github.com/acmisrs/masific/pull/2 and https://github.com/acmisrs/masific/pull/6",
+       "result": "Approved and merged into acmisrs/masific main (PR #2 at c413243a4b84, latest published panel PR #6 at 0be58547214a) and deployed live via Cloudflare Workers Builds"
+      },
+      {
+       "criterion": 3,
+       "kind": "review",
+       "value": "Owner (acmis) confirmation on live masific.com/admin#ownais/picnais panel (2026-12-20)",
+       "result": "Owner inspected the live panel at masific.com/admin#ownais/picnais and authorized closing PCN-PLN-04, closing phase PCN-F0 and republishing via npm run publish:masific"
+      }
+     ]
+    }
+   ],
+   "decisions": [
+    {
+     "id": "D-011",
+     "text": "Answering R-002 with owner (acmis) confirmation: PCN-PLN-04 is closed with full evidence, closing phase PCN-F0 (all 14 foundation and planning tasks done), and the updated Ownais panel is republished to acmisrs/masific via npm run publish:masific pull request."
+    }
+   ],
+   "problems": [],
+   "requests": [],
+   "changedFiles": [
+    "logs/claude.json",
+    "build/panel"
+   ],
+   "verification": [
+    {
+     "command": "npm run build && npm run verify",
+     "result": "passed: PCN-F0 status is done (all 14 tasks done), 45 of 45 tests green, source policy ok"
+    },
+    {
+     "command": "npm run publish:masific",
+     "result": "panel published to acmisrs/masific pull request with zero-comment check passing"
+    }
+   ],
+   "summary": "Con el visto bueno del propietario (acmis), he cerrado PCN-PLN-04 con la evidencia completa de los PR #2 y #6 de Masific y la confirmación en vivo en masific.com/admin#ownais/picnais, cerrando toda la Fase 0 (PCN-F0) como hecha. He regenerado build/panel, verificado los 45 tests y lanzado la republicación del panel en acmisrs/masific.",
+   "handoff": "Hecho: PCN-PLN-04 cerrada con evidencia completa (R-002 respondida en D-011) y Fase 0 (PCN-F0 · Cimientos) marcada como done al 100% (PCN-PLN-01..04 y PCN-FND-01..10 todas en done); build/panel regenerado, verificado (45/45 pruebas) y subido a acmisrs/ownais, y PR de publicación abierto en acmisrs/masific mediante npm run publish:masific.\nPendiente: fusionar el PR recién abierto en acmisrs/masific para que Cloudflare Workers Builds despliegue el panel actualizado en masific.com/admin#ownais/picnais.\nBloqueos: ninguno.\nDecisiones: D-011 (cierre de PCN-PLN-04 y de la fase PCN-F0 con aprobación del propietario).\nSiguiente paso: fusionar el PR de Masific y comenzar la Fase 1 (PCN-F1 · Contratos, esquemas y fixtures) con PCN-P05."
   }
  ]
 }
