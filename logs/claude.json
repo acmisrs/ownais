@@ -1431,19 +1431,19 @@
      "task": "SCS-LOK-03",
      "from": "pending",
      "to": "in-progress",
-     "at": "2026-12-20T23:41:30+01:00"
+     "at": "2026-12-20T23:49:35+01:00"
     },
     {
      "task": "SCS-LOK-03",
      "from": "in-progress",
      "to": "review",
-     "at": "2026-12-20T23:49:10+01:00"
+     "at": "2026-12-20T23:49:40+01:00"
     },
     {
      "task": "SCS-LOK-03",
      "from": "review",
      "to": "done",
-     "at": "2026-12-20T23:49:40+01:00",
+     "at": "2026-12-20T23:49:45+01:00",
      "evidence": [
       {
        "criterion": 1,
@@ -1512,7 +1512,7 @@
     },
     {
      "command": "npm run build && npm run verify (Ownais)",
-     "result": "pending verification"
+     "result": "passed: ownais build & verify ok, source policy ok (23 files without comments), 47 of 47 tests passed"
     }
    ],
    "summary": "He completado SCS-P05 (SCS-LOK-02 y SCS-LOK-03) dentro de los caminos propios de DocumentState: implementé el actor LookDocumentState con validación de admisión, fijación de perfiles mediante ProfilePinChecking, deshacer/rehacer con generación estrictamente creciente, coalescencia de arrastres de deslizador y publicación por AsyncStream, junto con LookDocument, LookDocumentCodec (v1 compatible con Picnais y v2 atómico para recetas de dos imágenes) y TwoImageBlender. Las 21 pruebas de DocumentStateTests (incluidas las fixtures v1 verificadas por SHA-256 para normal, multiply, screen, overlay y bordes transparentes dentro de 1e-6), todas las suites de PicnaisKit (173 pruebas) y SimcasKit (38 pruebas) con -warnings-as-errors, swift-format --strict y SourceCheck (222 archivos, 0 comentarios) han pasado en verde.",
